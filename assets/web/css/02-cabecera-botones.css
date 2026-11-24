@@ -1,0 +1,54 @@
+/* Logo (manual de marca: BETTER 500 + YOU 800 con degradado Evolución) */
+.logo{display:inline-flex;text-decoration:none;font-family:var(--f-display);font-weight:500;font-size:21px;letter-spacing:.05em;line-height:1;white-space:nowrap}
+.logo b{font-weight:800;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo{flex-direction:column;align-items:stretch;gap:5px}
+.logo .lw{display:block}
+.logo .lt{display:flex;justify-content:space-between;font-size:max(9px,.42em);font-weight:700;letter-spacing:0;color:var(--night-muted);line-height:1}
+.logo .lt::before,.logo .lt::after{content:"";flex:1;height:1px;background:currentColor;opacity:.5;align-self:center}
+.logo .lt::before{margin-right:.6em}.logo .lt::after{margin-left:.6em}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;font:700 16px var(--f);text-decoration:none;border-radius:999px;padding:15px 28px;border:1px solid transparent;cursor:pointer;transition:transform .15s ease, box-shadow .15s ease}
+.btn:hover{transform:translateY(-2px)}
+.btn.primary{background:linear-gradient(135deg,#7A3FB0,#B84B66);color:#FFFFFF;box-shadow:0 12px 30px -12px rgba(122,63,176,.7)}
+.btn.light{background:#FFFFFF;color:#1A1420}
+.btn.outline{border-color:rgba(255,255,255,.3);color:var(--night-ink)}
+.btn.ghost{border-color:var(--line);color:var(--ink);background:var(--surface)}
+
+/* Announcement */
+.announce{background:linear-gradient(90deg,#4A2B6E,#7A3FB0 50%,#4A2B6E);color:#FFFFFF;font-size:14px;font-weight:600}
+.announce .wrap{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;padding-block:9px;text-align:center}
+.announce .pill{background:var(--gold);color:#2B1606;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800;letter-spacing:.08em}
+
+/* Nav */
+header.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:40;background:color-mix(in srgb,var(--night) 94%,transparent);backdrop-filter:blur(14px);color:var(--night-ink);border-bottom:1px solid var(--night-line)}
+.nav .wrap{display:flex;align-items:center;gap:28px;padding-block:14px}
+.nav .logo{color:#FFFFFF}
+.menu{display:flex;align-items:center;gap:4px;font-size:15px;font-weight:600}
+.menu > a, .menu .dd > button{color:var(--night-muted);text-decoration:none;background:none;border:0;font:inherit;padding:9px 12px;border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.menu > a:hover, .menu .dd > button:hover, .menu > a[aria-current="page"], .menu .dd > button.active{color:#FFFFFF;background:rgba(255,255,255,.06)}
+.dd{position:relative}
+.dd > button svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.4;transition:transform .2s}
+.dd > button[aria-expanded="true"] svg{transform:rotate(180deg)}
+.dd-panel{position:absolute;top:calc(100% + 10px);left:-12px;width:340px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:10px;box-shadow:0 30px 60px -20px rgba(0,0,0,.45);display:grid;gap:2px}
+.dd-panel a{display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:center;padding:10px;border-radius:12px;text-decoration:none}
+.dd-panel a:hover, .dd-panel a[aria-current="page"]{background:var(--soft)}
+.dd-panel .ic{width:40px;height:40px;border-radius:11px;background:var(--soft);display:grid;place-items:center}
+.dd-panel .ic svg{width:20px;height:20px;stroke:var(--blue-ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dd-panel b{display:block;font-size:15px}
+.dd-panel small{display:block;font-size:13px;color:var(--muted);font-weight:500;line-height:1.35}
+.dd-panel hr{border:0;border-top:1px solid var(--line);margin:6px 4px}
+.nav .right{margin-left:auto;display:flex;align-items:center;gap:12px}
+.lang{display:flex;border:1px solid var(--night-line);border-radius:999px;overflow:hidden}
+.lang button{font:700 12px var(--f);letter-spacing:.06em;background:none;border:0;color:var(--night-muted);padding:7px 11px;cursor:pointer}
+.lang button[aria-pressed="true"]{background:#FFFFFF;color:#1A1420}
+.nav .btn{padding:10px 18px;font-size:14px}
+.burger{display:none;background:none;border:1px solid var(--night-line);border-radius:10px;color:#FFFFFF;width:42px;height:40px;cursor:pointer;place-items:center}
+.burger svg{width:20px;height:20px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round}
+.mobile{border-top:1px solid var(--night-line);background:var(--night);padding-block:12px 20px}
+.mobile a{display:block;padding:12px 4px;text-decoration:none;color:var(--night-ink);font-weight:600;border-bottom:1px solid var(--night-line)}
+.mobile .sub{padding-left:18px;color:var(--night-muted);font-weight:500}
+.mobile .grp{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);padding:16px 4px 4px}
+@media (max-width:980px){.menu{display:none}.burger{display:grid}}
+@media (max-width:480px){.nav .btn{display:none}}
+

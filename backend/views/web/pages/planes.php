@@ -1,0 +1,30 @@
+<!-- ================= PLANES ================= -->
+<div class="view" data-view="planes" hidden>
+  <section class="block" style="padding-top:clamp(40px,5vw,72px)">
+    <div class="wrap">
+      <div class="idea">
+        <div>
+          <span class="k">Nuestra idea</span>
+          <h2>Una decisión al día.</h2>
+          <p>Todo The Value cabe en este gesto. No te pedimos cambiar tu vida de golpe: cada día, una sola decisión que te acerca a tu mejor versión.</p>
+          <div style="margin-top:32px"><div class="promise">
+          <span class="k" style="font-size:15px;font-weight:700;letter-spacing:-0.005em;color:var(--gold)">Nuestra promesa</span>
+          <div class="row"><span class="ic">1</span><div><b>Cada día sabrás qué decisión tomar.</b><span>Clara, concreta y pensada para tu fase.</span></div></div>
+          <div class="row"><span class="ic">7</span><div><b>Cada semana verás tu ICP.</b><span>Con tus propios datos, sin promesas milagro.</span></div></div>
+          </div>
+          </div>
+        </div>
+        <form class="pay" id="pay2" aria-label="Elige tu plan">
+          <div class="pay-img pay-art" aria-hidden="true"><span class="pa-ring"><svg viewBox="0 0 64 64"><defs><linearGradient id="pa-grad-2" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#F39143"/><stop offset=".55" stop-color="#E2687A"/><stop offset="1" stop-color="#C99BEA"/></linearGradient></defs><circle class="t" cx="32" cy="32" r="26"/><circle class="v" cx="32" cy="32" r="26" stroke="url(#pa-grad-2)"/></svg><span><span data-i18n="pa.day">Día</span><b>1</b><span data-i18n="pa.of">de 300</span></span></span><span class="pa-tx"><b data-i18n="pa.t">Tu programa de 300 días</b><span data-i18n="pa.l">Lecciones, tareas diarias, tu ICP cada semana y la comunidad.</span></span></div>
+          <label class="opt"><input type="radio" name="plan2" value="completo" checked><span class="flag">Black Friday · Ahorra 40 %</span><span class="dot"></span><span class="nm"><b><em class="tier pro" data-plan-tier="pro">Pro</em> Programa completo</b><small>Todo incluido · 300 días · pago único</small></span><span class="pr" data-plan-price="pro"><s>107,40 €</s> <b>64,44 €</b></span></label>
+          <label class="opt"><input type="radio" name="plan2" value="mensual"><span class="dot"></span><span class="nm"><b><em class="tier" data-plan-tier="basico">Básico</em> Mensual</b><small>Prácticas esenciales · se cobra cada mes</small></span><span class="pr" data-plan-price="basico"><b>9,99 €</b><small>/mes</small></span></label>
+          <a class="pay-cta" id="pay-cta2" href="#membresia">Conseguir esta oferta</a>
+          <p class="pay-trial" data-trial-only><svg viewBox="0 0 24 24"><path d="M20 12v8H4v-8M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7z"/></svg><span>Lanzamiento: empiezas con <b><span data-trial-days>10</span> días de Pro gratis</b>, sin tarjeta.</span></p><p class="pay-g"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>Garantía de devolución de 15 días</p>
+          <div class="pay-m"><span>VISA</span><span>Mastercard</span><span>AMEX</span><span>Apple Pay</span><span>Google Pay</span><span>PayPal</span></div>
+          <p class="pay-f">Pago seguro con Stripe o PayPal · IVA incluido según tu país</p>
+        </form>
+      </div>
+    </div>
+  </section>
+</div>
+

@@ -1,0 +1,17 @@
+# Secretos
+.env
+.env.*
+!.env.example
+
+# Datos y registros del servidor
+backend/storage/logs/*
+backend/storage/cache/*
+backend/storage/media-tmp/*
+!backend/storage/**/.gitkeep
+*.sqlite
+*.sqlite3
+
+# Archivos subidos por el administrador
+uploads/*
+!uploads/.htaccess
+!uploads/index.html

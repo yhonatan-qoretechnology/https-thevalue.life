@@ -1,0 +1,357 @@
+{
+    "version": 1,
+    "caps": {
+        "tareas": 420,
+        "icp": 420,
+        "cuerpo": 315,
+        "lecciones": 315,
+        "retos": 315,
+        "comunidad": 210,
+        "evolucion": 105
+    },
+    "actions": {
+        "checkin": {
+            "dim": "tareas",
+            "exp": 10,
+            "period": "day",
+            "max": 1,
+            "label": "Check-in del día"
+        },
+        "practica": {
+            "dim": "tareas",
+            "exp": 8,
+            "period": "day",
+            "max": 6,
+            "label": "Práctica de Tareas diarias"
+        },
+        "pensamiento": {
+            "dim": "tareas",
+            "exp": 8,
+            "period": "day",
+            "max": 2,
+            "label": "Pensamiento con reencuadre"
+        },
+        "emocion": {
+            "dim": "tareas",
+            "exp": 8,
+            "period": "day",
+            "max": 2,
+            "label": "Emoción registrada"
+        },
+        "perdon_registro": {
+            "dim": "tareas",
+            "exp": 8,
+            "period": "day",
+            "max": 1,
+            "label": "Registro de perdón"
+        },
+        "mapavida_momento": {
+            "dim": "tareas",
+            "exp": 8,
+            "period": "day",
+            "max": 2,
+            "label": "Momento del Mapa de tu vida"
+        },
+        "capacidad_eval": {
+            "dim": "tareas",
+            "exp": 8,
+            "period": "day",
+            "max": 1,
+            "label": "Capacidad evaluada"
+        },
+        "meditacion": {
+            "dim": "tareas",
+            "exp": 15,
+            "period": "day",
+            "max": 2,
+            "label": "Meditación completada"
+        },
+        "diario_entrada": {
+            "dim": "tareas",
+            "exp": 15,
+            "period": "day",
+            "max": 1,
+            "label": "Entrada del diario personal"
+        },
+        "dia_completo": {
+            "dim": "tareas",
+            "exp": 25,
+            "period": "day",
+            "max": 1,
+            "label": "Día completo"
+        },
+        "icp_test": {
+            "dim": "icp",
+            "exp": 150,
+            "period": "once",
+            "label": "Test inicial de un programa ICP",
+            "maxRefs": 30
+        },
+        "icp_reeval": {
+            "dim": "icp",
+            "exp": 40,
+            "period": "month",
+            "max": 11,
+            "label": "Reevaluación ICP"
+        },
+        "icp_mejora": {
+            "dim": "icp",
+            "exp": 25,
+            "period": "month",
+            "max": 11,
+            "label": "Evolución demostrada"
+        },
+        "icp_avance": {
+            "dim": "icp",
+            "exp": 15,
+            "period": "day",
+            "max": 5,
+            "label": "Avance de práctica ICP"
+        },
+        "proposito_logro": {
+            "dim": "icp",
+            "exp": 100,
+            "period": "once",
+            "label": "Objetivo de propósito logrado",
+            "maxRefs": 100
+        },
+        "capacidad_objetivo": {
+            "dim": "icp",
+            "exp": 100,
+            "period": "once",
+            "label": "Capacidad en su nivel objetivo",
+            "maxRefs": 100
+        },
+        "ruta_mision": {
+            "dim": "icp",
+            "exp": 100,
+            "period": "once",
+            "label": "Misión de la Ruta de maestría",
+            "maxRefs": 100
+        },
+        "ruta_etapa": {
+            "dim": "icp",
+            "exp": 300,
+            "period": "once",
+            "label": "Etapa de la Ruta de maestría",
+            "maxRefs": 20
+        },
+        "ruta_completa": {
+            "dim": "icp",
+            "exp": 1000,
+            "period": "once",
+            "label": "Ruta de maestría completa",
+            "maxRefs": 3
+        },
+        "icp_leccion": {
+            "dim": "lecciones",
+            "exp": 10,
+            "period": "once",
+            "label": "Lección leída",
+            "maxRefs": 1500
+        },
+        "icp_quiz": {
+            "dim": "lecciones",
+            "exp": 25,
+            "period": "once",
+            "label": "Quiz de lección aprobado",
+            "maxRefs": 1500
+        },
+        "icp_ejercicio": {
+            "dim": "lecciones",
+            "exp": 45,
+            "period": "once",
+            "label": "Ejercicio aplicado",
+            "maxRefs": 1500
+        },
+        "icp_eval_final": {
+            "dim": "lecciones",
+            "exp": 200,
+            "period": "once",
+            "label": "Evaluación final aprobada",
+            "maxRefs": 40
+        },
+        "icp_eval_excelente": {
+            "dim": "lecciones",
+            "exp": 50,
+            "period": "once",
+            "label": "Evaluación final con 90 % o más",
+            "maxRefs": 40
+        },
+        "icp_programa": {
+            "dim": "lecciones",
+            "exp": 400,
+            "period": "once",
+            "label": "Programa completo",
+            "maxRefs": 40
+        },
+        "taller_sesion": {
+            "dim": "lecciones",
+            "exp": 15,
+            "period": "day",
+            "max": 2,
+            "label": "Sesión de taller"
+        },
+        "taller_completo": {
+            "dim": "lecciones",
+            "exp": 200,
+            "period": "once",
+            "label": "Taller completado",
+            "maxRefs": 100
+        },
+        "entreno": {
+            "dim": "cuerpo",
+            "exp": 35,
+            "period": "day",
+            "max": 1,
+            "label": "Entrenamiento"
+        },
+        "entreno_extra": {
+            "dim": "cuerpo",
+            "exp": 15,
+            "period": "day",
+            "max": 1,
+            "label": "Segundo entrenamiento del día"
+        },
+        "medidas": {
+            "dim": "cuerpo",
+            "exp": 20,
+            "period": "week",
+            "max": 1,
+            "label": "Medidas corporales"
+        },
+        "alimentacion": {
+            "dim": "cuerpo",
+            "exp": 10,
+            "period": "day",
+            "max": 1,
+            "label": "Alimentación registrada"
+        },
+        "dieta_cumplida": {
+            "dim": "cuerpo",
+            "exp": 10,
+            "period": "day",
+            "max": 1,
+            "label": "Dieta del día cumplida"
+        },
+        "sueno": {
+            "dim": "cuerpo",
+            "exp": 5,
+            "period": "day",
+            "max": 1,
+            "label": "Sueño registrado"
+        },
+        "sueno_bueno": {
+            "dim": "cuerpo",
+            "exp": 5,
+            "period": "day",
+            "max": 1,
+            "label": "Buen descanso (7 h o más)"
+        },
+        "semana_activa": {
+            "dim": "cuerpo",
+            "exp": 40,
+            "period": "week",
+            "max": 1,
+            "label": "Semana activa (3 entrenamientos)"
+        },
+        "reto_diario": {
+            "dim": "retos",
+            "exp": 20,
+            "period": "once",
+            "capped": true,
+            "label": "Reto diario completado"
+        },
+        "reto_semanal": {
+            "dim": "retos",
+            "exp": 70,
+            "period": "once",
+            "capped": true,
+            "label": "Reto semanal completado"
+        },
+        "reto_mensual": {
+            "dim": "retos",
+            "exp": 250,
+            "period": "once",
+            "capped": true,
+            "label": "Reto mensual completado"
+        },
+        "reto_personal": {
+            "dim": "retos",
+            "exp": 20,
+            "period": "day",
+            "max": 1,
+            "label": "Reto personalizado completado"
+        },
+        "reto_colectivo": {
+            "dim": "retos",
+            "exp": 150,
+            "period": "once",
+            "label": "Reto colectivo completado",
+            "maxRefs": 300
+        },
+        "reto_300": {
+            "dim": "retos",
+            "exp": 3000,
+            "period": "once",
+            "label": "Reto de 300 días completado",
+            "maxRefs": 3
+        },
+        "com_publicacion": {
+            "dim": "comunidad",
+            "exp": 15,
+            "period": "day",
+            "max": 1,
+            "label": "Publicación de avance o aprendizaje"
+        },
+        "com_comentario": {
+            "dim": "comunidad",
+            "exp": 5,
+            "period": "day",
+            "max": 3,
+            "label": "Comentario de apoyo"
+        },
+        "com_aporte_mapa": {
+            "dim": "comunidad",
+            "exp": 25,
+            "period": "week",
+            "max": 2,
+            "label": "Aporte aceptado en un Mapa de vida"
+        },
+        "com_grupo": {
+            "dim": "comunidad",
+            "exp": 50,
+            "period": "once",
+            "label": "Grupo con 3 o más miembros",
+            "maxRefs": 50
+        },
+        "informe": {
+            "dim": "evolucion",
+            "exp": 20,
+            "period": "month",
+            "max": 1,
+            "label": "Informe de evolución revisado"
+        },
+        "semana_equilibrada": {
+            "dim": "evolucion",
+            "exp": 60,
+            "period": "week",
+            "max": 1,
+            "label": "Semana equilibrada (5 de 7 dimensiones)"
+        },
+        "racha": {
+            "dim": "evolucion",
+            "exp": 0,
+            "period": "once",
+            "label": "Hito de racha",
+            "byRef": {
+                "7": 50,
+                "30": 200,
+                "100": 500,
+                "200": 800,
+                "365": 1500
+            }
+        }
+    },
+    "_maxRefs": "Acciones once sin techo semanal: máximo de refs distintas por persona (impide sumar EXP infinitos inventando refs). Ajustable."
+}

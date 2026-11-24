@@ -1,0 +1,132 @@
+/* ==========================================================================
+   Pulido estilo Apple (apple-design)
+   1. Material: cabecera y menús translúcidos (desenfoque + saturación), con un
+      borde suave solo cuando hay contenido debajo.
+   2. Menús que nacen de su botón y vuelven a él por el mismo camino.
+   3. Respuesta al pulsar (no al soltar) y hover solo donde hay ratón.
+   4. Tipografía: etiquetas con mayúscula inicial y tracking según el tamaño.
+   5. Esquinas concéntricas: radio interior = radio exterior − margen.
+   6. Accesibilidad: menos movimiento, menos transparencia y más contraste.
+   ========================================================================== */
+:root{
+  --ap-ease:cubic-bezier(.22,1,.36,1);          /* sale rápido y llega suave */
+  --ap-ease-in:cubic-bezier(.64,0,.78,0);       /* el mismo camino, al revés (cierre) */
+  --ap-glass:color-mix(in srgb,var(--surface) 78%,transparent);
+  --ap-menu:color-mix(in srgb,var(--surface) 84%,transparent);
+  --ap-edge:color-mix(in srgb,var(--ink) 10%,transparent);
+  --ap-pop-shadow:0 28px 60px -22px rgb(26 20 32 / .34),0 2px 8px -2px rgb(26 20 32 / .08);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ap-edge:rgb(255 255 255 / .08);--ap-pop-shadow:0 28px 60px -20px rgb(0 0 0 / .7),0 2px 8px -2px rgb(0 0 0 / .4)}}
+:root[data-theme="dark"]{--ap-edge:rgb(255 255 255 / .08);--ap-pop-shadow:0 28px 60px -20px rgb(0 0 0 / .7),0 2px 8px -2px rgb(0 0 0 / .4)}
+
+/* ---------- 1. Cabecera de cristal ----------
+   El desenfoque vive en una capa propia (::before) y no en la cabecera: así el menú
+   desplegable, que está dentro, también puede desenfocar lo que tiene detrás. */
+header.nav{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom-color:transparent;transition:box-shadow .3s ease,border-color .3s ease}
+header.nav::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--ap-glass);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
+header.nav.scrolled{box-shadow:0 1px 0 var(--ap-edge),0 16px 32px -28px rgb(26 20 32 / .5)}
+header.nav.scrolled .wrap{padding-block:14px}      /* la barra no cambia de alto: el contenido no salta */
+.menu > a,.menu .dd > button,.icon-btn,.langdd > button,.login{transition:background-color .2s ease,color .2s ease,transform .2s var(--ap-ease)}
+.menu .dd > button[aria-expanded="true"]{color:var(--ink);background:var(--soft)}
+
+/* ---------- 2. Menús desplegables: material y movimiento anclado ---------- */
+.dd-panel,.lang-panel{
+  background:var(--ap-menu);-webkit-backdrop-filter:saturate(180%) blur(28px);backdrop-filter:saturate(180%) blur(28px);
+  border-color:color-mix(in srgb,var(--line) 70%,transparent);box-shadow:var(--ap-pop-shadow);
+  transform-origin:var(--pop-ox,50%) var(--pop-oy,0px);
+  opacity:0;transform:translateY(-4px) scale(.96);
+  transition:opacity .14s var(--ap-ease-in),transform .18s var(--ap-ease-in);
+}
+.dd-panel{z-index:5}                               /* por encima de todo lo de la cabecera */
+.dd-panel.in,.lang-panel.in{opacity:1;transform:none;transition:opacity .18s var(--ap-ease),transform .34s var(--ap-ease)}
+.dd-panel::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:14px}   /* puente: cruzar el hueco no lo cierra */
+.dd > button svg{transition:transform .34s var(--ap-ease)}
+.dd-panel a,.lang-panel button{transition:background-color .15s ease,transform .2s var(--ap-ease)}
+.dd-panel a:active,.lang-panel button:active{transform:scale(.98);background:var(--soft);transition-duration:.06s}
+.dd-panel small{letter-spacing:.005em}
+
+/* ---------- 3. Respuesta al pulsar ---------- */
+.btn:hover{transform:none}                           /* los botones no se levantan: se iluminan */
+.btn.primary::after,.pay-cta::after{display:none}
+@media (hover:hover) and (pointer:fine){
+  .btn.primary:hover,.pay-cta:hover{filter:brightness(1.07) saturate(1.04)}
+  .btn.ghost:hover{background:var(--soft)}
+  .btn.outline:hover{background:rgb(255 255 255 / .08)}
+  .btn.light:hover{background:#F4F1F6}
+  .sit-nav button:hover:not(:disabled){background:var(--soft)}
+  .cur-ms button:hover{border-color:color-mix(in srgb,var(--blue-ink) 45%,var(--line))}
+}
+.btn,.pay-cta{transition:transform .2s var(--ap-ease),box-shadow .25s ease,background-color .2s ease,filter .2s ease}
+.sit-nav button{transition:transform .2s var(--ap-ease),background-color .2s ease,opacity .2s ease}
+.sit-nav button:hover{transform:none}
+.cur-ms button{transition:border-color .15s ease,background-color .15s ease,transform .2s var(--ap-ease)}
+.menu > a:active,.menu .dd > button:active,.icon-btn:active,.langdd > button:active,.login:active,.burger:active,
+.sit-nav button:active:not(:disabled),.cur-ms button:active,.hfaq-head .btn:active{transform:scale(.97);transition-duration:.06s}
+.sit-dots button:active{transform:scale(.85)}
+@media (hover:none){.area:hover,.tile:hover{transform:none}}
+
+/* Carrusel de pasos: mientras lo arrastras o se asienta, las tarjetas siguen al gesto sin retraso */
+.sit{position:relative}                    /* las tarjetas se miden respecto al carrusel */
+.sit.moving .s,.sit.dragging .s{transition:none}
+.sit.moving{will-change:transform}
+#como-funciona{overflow-x:clip}
+
+/* Curva: se puede arrastrar sobre la gráfica para elegir el día */
+.cur-plot{cursor:ew-resize;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.cur-plot.scrubbing .cur-mark{border-left-color:color-mix(in srgb,var(--ink) 45%,transparent)}
+.cur-plot.scrubbing .cur-dot.up{transform:scale(1.15)}
+.cur-dot{transition:transform .2s var(--ap-ease)}
+.cur-read b,.cur-ms b,.cd b,.tvd-big,.score{font-variant-numeric:tabular-nums}
+
+/* ---------- 4. Tipografía ----------
+   Tracking según el tamaño: los títulos grandes se aprietan, los pequeños respiran.
+   Las etiquetas dejan las MAYÚSCULAS espaciadas y se escriben como una frase. */
+h4{letter-spacing:-0.012em}
+p,li,.lede{text-wrap:pretty}
+.kicker,.idea .k,.mv .k,.chapter .k,.moral .k,.lm-k,.ob-k,.lg-k,.page-head .crumb,.cm-k,.final .plat{
+  text-transform:none;letter-spacing:-0.005em;font-size:15px;font-weight:700}
+.badge,.hv-themes li{text-transform:none;letter-spacing:0;font-size:14px;font-weight:600}
+.tile .k,.sit .s .tag2,.stage .when,.q .k,.jr-k,.th .era,.mg-n,.mc-t,.mc-l small,.lm-age,.lm-tag,.ob-step legend small,
+.jr-gauge small,.tag,.formula span,.tvd-tag,.belief .no span,.val dt,.next a.n small,.lg-nav span,.pv .lbl,.inspired .t,
+.card .art .ph,.compare th,.lg-t th,.mobile .grp{text-transform:none;letter-spacing:.01em}
+.tile .k,.sit .s .tag2,.q .k,.stage .when,.compare th,.lg-t th,.mobile .grp,.val dt{font-size:13px;font-weight:700}
+.sit .s .tag2{font-size:13.5px}
+footer h4{text-transform:none;letter-spacing:0;font-size:14px;font-weight:700}
+.keyart p,.pg-c h3{text-transform:none;letter-spacing:-0.01em}
+.jr-play,.cm-play{text-transform:none;letter-spacing:0;font-size:14px}
+.pay .flag,.ob-plan .flag{text-transform:none;letter-spacing:.01em;font-size:12px}
+.ob-plan .tier,.opt .tier{text-transform:none;letter-spacing:.01em;font-size:11.5px}
+.promo .pr-k,.promo .pr-t b{text-transform:none;letter-spacing:0}
+.announce .pill{letter-spacing:.01em}
+.jr-img,.pay-img,.sit .s .img{text-transform:none;letter-spacing:0}
+
+/* ---------- 5. Esquinas concéntricas ---------- */
+.tvd{border-radius:36px}                  /* 36 − 14 de margen = 22, el radio de sus tarjetas */
+.pay{border-radius:30px}                  /* 30 − 14 = 16, el radio de la ilustración de arriba */
+.sit .s .img{border-radius:16px}          /* 32 − 16 = 16 */
+
+/* Preguntas frecuentes de Ayuda: se despliegan con el mismo gesto que las de Inicio */
+@supports (interpolate-size:allow-keywords){
+  .faq{interpolate-size:allow-keywords}
+  .faq details::details-content{block-size:0;overflow:hidden;transition:block-size .32s var(--ap-ease),content-visibility .32s allow-discrete}
+  .faq details[open]::details-content{block-size:auto}
+  .hfaq details::details-content{transition-timing-function:var(--ap-ease)}
+}
+
+/* Aparición al hacer scroll: más corta y más sutil */
+.rv{transform:translateY(16px)}
+
+/* ---------- 6. Accesibilidad ---------- */
+@media (prefers-reduced-transparency:reduce){
+  header.nav::before{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}
+  .dd-panel,.lang-panel{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+@media (prefers-contrast:more){
+  header.nav::before{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}
+  header.nav{border-bottom-color:var(--ink)}
+  .dd-panel,.lang-panel{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none;border-color:var(--ink)}
+  .kicker{color:var(--ink)}
+}
+@media (prefers-reduced-motion:reduce){
+  .dd-panel,.lang-panel{transform:none}
+}

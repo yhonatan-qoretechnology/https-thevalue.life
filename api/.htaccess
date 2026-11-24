@@ -1,0 +1,22 @@
+# The Value API
+Options -Indexes
+DirectoryIndex index.php
+
+# Solo index.php se ejecuta en esta carpeta
+<FilesMatch "\.(php[0-9]?|phtml|phar)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+</FilesMatch>
+<Files "index.php">
+  <IfModule mod_authz_core.c>
+    Require all granted
+  </IfModule>
+</Files>
+
+# Pasa la cabecera Authorization a PHP en servidores que la quitan
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTP:Authorization} .
+  RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+</IfModule>

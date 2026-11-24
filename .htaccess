@@ -1,0 +1,64 @@
+# =====================================================================
+#  The Value — reglas de seguridad de la web (Apache / LiteSpeed de Hostinger)
+# =====================================================================
+Options -Indexes
+DirectoryIndex index.php index.html
+ServerSignature Off
+
+# ---------- Archivos que nunca se sirven ----------
+# Ocultos (.env, .env.thevalue, .git, .htaccess, .user.ini…)
+<FilesMatch "^\.">
+  Require all denied
+</FilesMatch>
+# Copias, registros, bases de datos, documentación interna y configuración
+<FilesMatch "\.(env|ini|log|sql|sqlite|sqlite3|db|bak|old|orig|save|swp|tmp|dist|lock|md|sh|yml|yaml|toml|phar)$">
+  Require all denied
+</FilesMatch>
+<FilesMatch "^(composer\.(json|lock)|package(-lock)?\.json|phpunit\.xml)$">
+  Require all denied
+</FilesMatch>
+
+# ---------- Solo se ejecutan los puntos de entrada ----------
+<FilesMatch "\.(php[0-9]?|phtml|pht)$">
+  Require all denied
+</FilesMatch>
+<FilesMatch "^(index|install|recuerdo)\.php$">
+  Require all granted
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # Direcciones antiguas del panel (marcadores y enlaces de recuerdos ya enviados): 301 a las nuevas.
+  RewriteCond %{REQUEST_URI} ^(.*/)app/index\.html$
+  RewriteRule ^ %1app/ [R=301,L]
+  RewriteCond %{REQUEST_URI} ^(.*/)app/recuerdo\.html$
+  RewriteRule ^ %1app/recuerdo.php [R=301,L]
+  # Código del servidor
+  RewriteRule (^|/)backend(/|$) - [F,L]
+  # Cualquier ruta con un segmento oculto (salvo .well-known para certificados)
+  RewriteRule (^|/)\.(?!well-known/) - [F,L]
+</IfModule>
+
+# ---------- Cabeceras de seguridad ----------
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Permissions-Policy "geolocation=(), payment=(self), interest-cohort=()"
+  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains" env=HTTPS
+  Header always unset X-Powered-By
+  Header unset X-Powered-By
+</IfModule>
+
+# ---------- PHP (solo si Apache usa mod_php, como XAMPP) ----------
+# En Hostinger (LiteSpeed / PHP-FPM) se aplica .user.ini.
+<IfModule mod_php.c>
+  php_flag display_errors Off
+  php_flag display_startup_errors Off
+  php_flag log_errors On
+  php_flag session.upload_progress.enabled Off
+  php_flag session.use_strict_mode On
+  php_flag session.cookie_httponly On
+  php_flag zend.exception_ignore_args On
+  php_value max_input_nesting_level 64
+</IfModule>

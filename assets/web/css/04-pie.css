@@ -1,0 +1,27 @@
+/* Footer */
+footer{background:var(--night);color:var(--night-muted);padding-block:64px 32px;font-size:15px}
+footer .cols{display:grid;grid-template-columns:1.5fr repeat(3,1fr);gap:32px}
+footer h4{margin:0 0 14px;color:#FFFFFF;font-family:var(--f);font-size:13px;letter-spacing:.1em;text-transform:uppercase}
+footer ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+footer a{text-decoration:none}
+footer a:hover{color:#FFFFFF}
+footer .logo{color:#FFFFFF;font-size:26px}
+footer .bottom{margin-top:48px;padding-top:24px;border-top:1px solid var(--night-line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px}
+@media (max-width:760px){footer .cols{grid-template-columns:1fr 1fr}footer .cols > div:first-child{grid-column:1/-1}}
+
+/* Header on white */
+body::before{background:var(--surface)}
+header.nav{background:color-mix(in srgb,var(--surface) 96%,transparent);color:var(--ink);border-bottom:1px solid var(--line)}
+.nav .logo{color:var(--ink)}
+.nav .logo .lt{color:var(--muted)}
+.menu > a, .menu .dd > button{color:var(--muted)}
+.menu > a:hover, .menu .dd > button:hover, .menu > a[aria-current="page"], .menu .dd > button.active{color:var(--ink);background:var(--soft)}
+.icon-btn,.langdd > button,.login{color:var(--ink)}
+.icon-btn:hover,.langdd > button:hover,.login:hover{background:var(--soft)}
+.sep{background:var(--line)}
+.burger{color:var(--ink);border-color:var(--line)}
+.mobile{background:var(--surface);border-top-color:var(--line)}
+.mobile a{color:var(--ink);border-bottom-color:var(--line)}
+.mobile .sub{color:var(--muted)}
+.mobile .grp{color:var(--blue-ink)}
+

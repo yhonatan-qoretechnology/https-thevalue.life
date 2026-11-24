@@ -1,0 +1,44 @@
+<svg viewBox="0 0 1200 400" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="base2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#121117"/>
+      <stop offset="100%" stop-color="#15201E"/>
+    </linearGradient>
+    <radialGradient id="blobA2" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#0C9C8C" stop-opacity=".55"/>
+      <stop offset="100%" stop-color="#0C9C8C" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="blobB2" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#4338EC" stop-opacity=".4"/>
+      <stop offset="100%" stop-color="#4338EC" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="blur2" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="55"/>
+    </filter>
+    <linearGradient id="arcStroke" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#8B5CF6"/>
+      <stop offset="100%" stop-color="#0C9C8C"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="400" fill="url(#base2)"/>
+  <ellipse cx="920" cy="130" rx="230" ry="190" fill="url(#blobA2)" filter="url(#blur2)"/>
+  <ellipse cx="760" cy="300" rx="200" ry="160" fill="url(#blobB2)" filter="url(#blur2)"/>
+
+  <!-- arcos ascendentes concéntricos: representa crecimiento colectivo -->
+  <g fill="none" stroke-linecap="round">
+    <path d="M700 420 A 260 260 0 0 1 980 220" stroke="url(#arcStroke)" stroke-opacity=".28" stroke-width="2"/>
+    <path d="M740 420 A 210 210 0 0 1 960 270" stroke="url(#arcStroke)" stroke-opacity=".45" stroke-width="2.5"/>
+    <path d="M780 420 A 160 160 0 0 1 940 310" stroke="url(#arcStroke)" stroke-opacity=".7" stroke-width="3"/>
+  </g>
+  <g>
+    <circle cx="940" cy="310" r="7" fill="#0C9C8C"/>
+    <circle cx="960" cy="270" r="5" fill="#F6F7FF" fill-opacity=".8"/>
+    <circle cx="980" cy="220" r="4" fill="#F6F7FF" fill-opacity=".55"/>
+  </g>
+  <!-- pequeña hilera de puntos "en ascenso" para dar ritmo -->
+  <g fill="#F6F7FF">
+    <circle cx="1060" cy="150" r="3.5" fill-opacity=".55"/>
+    <circle cx="1095" cy="120" r="4.5" fill-opacity=".7"/>
+    <circle cx="1135" cy="95" r="6" fill="#B8700C"/>
+  </g>
+</svg>

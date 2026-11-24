@@ -1,0 +1,516 @@
+/* ---------- Comunidad ---------- */
+.avatar{width:38px; height:38px; border-radius:50%; flex:none; object-fit:cover; background:var(--surface-2); box-shadow:0 0 0 2px var(--surface);}
+.avatar.sm{width:28px; height:28px;}
+.avatar.lg{width:64px; height:64px; box-shadow:0 0 0 3px var(--surface);}
+.community-composer{display:flex; flex-direction:column; gap:10px;}
+.community-composer textarea{width:100%; border:1px solid var(--border); border-radius:var(--radius); padding:12px 13px; font-size:14px; min-height:84px; resize:vertical; box-shadow:var(--shadow-xs);}
+.community-composer-head{display:flex; align-items:center; gap:10px;}
+.community-composer-foot{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;}
+.community-cat-select{border:1px solid var(--border); border-radius:var(--radius-sm); padding:8px 10px; font-size:12.5px; font-weight:600; box-shadow:var(--shadow-xs);}
+.community-order-row{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:14px;}
+.community-order-btn{padding:7px 13px; border-radius:var(--radius-pill); border:1px solid var(--border); background:var(--surface); color:var(--muted); font-size:12.5px; font-weight:700; white-space:nowrap;}
+.community-order-btn.active{background:var(--accent); color:var(--accent-ink); border-color:var(--accent);}
+.post-card{display:flex; flex-direction:column; gap:10px;}
+.post-head{display:flex; align-items:flex-start; gap:10px;}
+.post-head-meta{flex:1; min-width:0;}
+.post-author{font-weight:700; font-size:13.5px; cursor:pointer;}
+.post-author:hover{text-decoration:underline;}
+.post-meta-line{font-size:11.5px; color:var(--muted); display:flex; gap:6px; align-items:center; flex-wrap:wrap;}
+.post-cat-chip{font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.04em; background:var(--accent-soft); color:var(--accent); padding:3px 9px; border-radius:999px;}
+.post-pinned-chip{font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.04em; background:var(--gold-soft); color:var(--gold); padding:3px 9px; border-radius:999px; display:inline-flex; align-items:center; gap:4px;}
+.post-author-badges{display:inline-flex; align-items:center; gap:3px; font-size:10.5px; font-weight:800; color:var(--gold); background:var(--gold-soft); padding:2px 7px; border-radius:999px;}
+.post-text{font-size:14px; line-height:1.6; white-space:pre-wrap; word-break:break-word;}
+.post-source-chip{display:inline-flex; align-items:center; gap:6px; font-size:11.5px; font-weight:700; color:var(--teal); background:var(--teal-soft); padding:5px 10px; border-radius:999px;}
+.post-actions{display:flex; align-items:center; justify-content:space-between; gap:8px; padding-top:8px; border-top:1px solid var(--border);}
+.reaction-bar{display:flex; gap:3px; flex-wrap:wrap;}
+.reaction-btn{display:inline-flex; align-items:center; gap:4px; padding:5px 9px; border-radius:999px; border:1px solid var(--border); background:var(--surface); font-size:13px; transition:transform .12s ease,border-color .16s ease,background .16s ease;}
+.reaction-btn .n{font-size:11px; font-weight:700; color:var(--muted); font-family:var(--font-mono);}
+.reaction-btn:active{transform:scale(.93);}
+.reaction-btn.mine{background:var(--accent-soft); border-color:var(--accent);}
+.reaction-btn.mine .n{color:var(--accent);}
+.post-util-btn{display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:700; color:var(--muted); background:none; border:none; padding:5px 6px;}
+.post-util-btn:hover{color:var(--fg);}
+.post-util-btn.danger-armed{color:var(--danger); background:var(--danger-soft); border-radius:var(--radius-sm);}
+.comments-block{margin-top:4px; padding-top:10px; border-top:1px solid var(--border); display:flex; flex-direction:column; gap:10px;}
+.comment-row{display:flex; gap:9px; align-items:flex-start;}
+.comment-bubble{flex:1; background:var(--surface-2); border-radius:var(--radius-sm); padding:8px 11px; min-width:0;}
+.comment-author{font-size:12.5px; font-weight:700;}
+.comment-text{font-size:13px; line-height:1.5; white-space:pre-wrap; word-break:break-word;}
+.comment-meta{font-size:10.5px; color:var(--muted); margin-top:2px;}
+.comment-add-row{display:flex; gap:8px; align-items:center;}
+.comment-add-row input{flex:1; border:1px solid var(--border); border-radius:var(--radius-pill); padding:9px 14px; font-size:13px;}
+.mention-chip{color:var(--accent); font-weight:700;}
+.mention-dropdown{position:relative;}
+.mention-menu{position:absolute; bottom:calc(100% + 4px); left:0; right:0; z-index:25; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow-lg); max-height:200px; overflow-y:auto;}
+.mention-menu button{display:flex; align-items:center; gap:8px; width:100%; text-align:left; padding:8px 11px; border:none; background:transparent; font-size:13px; font-weight:600;}
+.mention-menu button:hover{background:var(--surface-2);}
+.community-fab{position:fixed; right:max(18px,env(safe-area-inset-right,0px)); bottom:max(18px,env(safe-area-inset-bottom,0px)); z-index:40; width:54px; height:54px; border-radius:50%; background:linear-gradient(135deg,var(--accent),var(--accent-2)); color:#fff; border:none; display:flex; align-items:center; justify-content:center; box-shadow:var(--shadow-accent);}
+.community-fab svg{width:24px;height:24px;}
+.group-card,.challenge-card{display:flex; flex-direction:column; gap:8px;}
+.group-card-top,.challenge-card-top{display:flex; align-items:flex-start; gap:12px; justify-content:space-between;}
+.group-icon{width:42px; height:42px; border-radius:12px; flex:none; background:var(--accent-soft); color:var(--accent); display:flex; align-items:center; justify-content:center;}
+.vis-chip{font-size:10px; font-weight:800; text-transform:uppercase; padding:3px 8px; border-radius:999px; background:var(--surface-2); color:var(--muted);}
+.progress-mini{display:flex; align-items:center; gap:8px;}
+.progress-mini .progress{flex:1;}
+.community-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+@media (max-width:620px){ .community-grid{grid-template-columns:1fr;} }
+.notif-row{display:flex; gap:10px; align-items:flex-start; padding:11px 0; border-bottom:1px solid var(--border);}
+.notif-row:last-child{border-bottom:none;}
+.notif-row.unread{background:var(--accent-soft); margin:0 -8px; padding:11px 8px; border-radius:var(--radius-sm);}
+.notif-dot{width:8px; height:8px; border-radius:50%; background:var(--accent); flex:none; margin-top:6px;}
+.notif-dot.read{background:transparent;}
+.conv-row{display:flex; align-items:center; gap:10px; padding:10px 4px; border-radius:var(--radius-sm); cursor:pointer; transition:background .14s ease;}
+.conv-row:hover{background:var(--surface-2);}
+.conv-row.active{background:var(--accent-soft);}
+.conv-preview{flex:1; min-width:0;}
+.conv-name{font-weight:700; font-size:13.5px;}
+.conv-snippet{font-size:12px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.dm-thread{display:flex; flex-direction:column; gap:8px; max-height:420px; overflow-y:auto; padding:4px 2px;}
+.dm-bubble{max-width:78%; padding:9px 13px; border-radius:16px; font-size:13.5px; line-height:1.5; white-space:pre-wrap; word-break:break-word;}
+.dm-bubble.mine{align-self:flex-end; background:var(--accent); color:var(--accent-ink); border-bottom-right-radius:4px;}
+.dm-bubble.theirs{align-self:flex-start; background:var(--surface-2); border-bottom-left-radius:4px;}
+.dm-time{font-size:10px; opacity:.65; margin-top:3px;}
+.profile-header{display:flex; align-items:flex-start; gap:16px; flex-wrap:wrap;}
+.profile-stats{display:flex; gap:18px; margin-top:4px;}
+.profile-stat{display:flex; flex-direction:column;}
+.profile-stat .n{font-family:var(--font-mono); font-weight:800; font-size:17px;}
+.profile-stat .l{font-size:10.5px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; font-weight:700;}
+.badge-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:10px;}
+@media (max-width:620px){ .badge-grid{grid-template-columns:repeat(2,1fr);} }
+.badge-tile{display:flex; flex-direction:column; align-items:center; gap:6px; text-align:center; padding:14px 8px; border-radius:var(--radius); border:1px solid var(--border); background:var(--surface-2); opacity:.38;}
+.badge-tile.earned{opacity:1; background:var(--accent-soft); border-color:var(--accent);}
+.badge-tile .b-icon{width:34px; height:34px; border-radius:50%; background:var(--surface); display:flex; align-items:center; justify-content:center; color:var(--accent);}
+.badge-tile .b-label{font-size:11px; font-weight:700;}
+.share-source-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:8px;}
+.share-source-btn{display:flex; align-items:center; gap:9px; padding:11px 12px; border-radius:var(--radius); border:1px solid var(--border); background:var(--surface); font-size:13px; font-weight:600; text-align:left;}
+.share-source-btn:hover{border-color:var(--accent); color:var(--accent);}
+.moderation-row{display:flex; align-items:flex-start; gap:10px; padding:10px 0; border-bottom:1px solid var(--border);}
+.moderation-row:last-child{border-bottom:none;}
+.community-empty-cta{text-align:center; padding:28px 14px;}
+@media (max-width:760px){ .community-grid.force-col{grid-template-columns:1fr;} }
+.pill.gold{background:var(--gold-soft); color:var(--gold);}
+
+/* ---- Mi evolución (gamificación) ---- */
+.gam-level-card{background:linear-gradient(135deg,var(--accent) 0%,var(--accent-2) 100%); color:var(--accent-ink); border:none;}
+.gam-level-card h2{color:var(--accent-ink);}
+.gam-level-card .sub{color:rgba(255,255,255,.82);}
+.gam-level-top{display:flex; align-items:center; gap:14px;}
+.gam-level-badge{display:flex; flex-direction:column; align-items:center; gap:2px; background:rgba(255,255,255,.16); border-radius:var(--radius); padding:10px 14px; font-weight:800; font-size:13px; flex:none;}
+.gam-xpbar{height:12px; border-radius:999px; background:rgba(255,255,255,.22); overflow:hidden; margin-top:14px;}
+.gam-xpbar-fill{display:block; height:100%; background:linear-gradient(90deg,#FFD873,#FFF2CE); border-radius:999px; transition:width .7s cubic-bezier(.22,1,.36,1);}
+
+/* Mi evolución > Camino de 31 niveles */
+.camino-progress-track{height:10px; border-radius:999px; background:var(--surface-2); overflow:hidden; margin-top:10px;}
+.camino-progress-fill{display:block; height:100%; background:linear-gradient(90deg,var(--accent),var(--accent-2)); border-radius:999px; transition:width .5s ease;}
+.camino-etapa-card{padding:16px;}
+.camino-etapa-head{display:flex; align-items:center; gap:10px; margin-bottom:6px;}
+.camino-etapa-num{flex:none; width:30px; height:30px; border-radius:50%; background:var(--accent-soft); color:var(--accent); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px;}
+.camino-nivel-row{width:100%; display:flex; align-items:center; gap:12px; border-top:1px solid var(--border); padding:12px 2px; color:var(--fg);}
+.camino-nivel-row:first-of-type{border-top:none;}
+.camino-nivel-row[data-camino-nivel]{cursor:pointer;}
+.camino-nivel-row[data-camino-nivel]:hover{background:var(--surface-2);}
+.camino-nivel-row.locked{opacity:.55;}
+.camino-nivel-badge{flex:none; width:32px; height:32px; border-radius:50%; background:var(--surface-2); color:var(--muted-2); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13px;}
+.camino-nivel-badge.done{background:var(--accent); color:#fff;}
+.camino-nivel-sub{font-size:10.5px; color:var(--muted); font-weight:800; text-transform:uppercase; letter-spacing:.04em;}
+.camino-nivel-title{font-size:13.5px; font-weight:600;}
+.gam-streak-row{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:14px 0;}
+.gam-streak-card{background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:12px; display:flex; flex-direction:column; align-items:center; gap:4px; text-align:center;}
+.gam-streak-card svg{color:var(--gold);}
+.gam-streak-card .n{font-size:22px; font-weight:800; display:block; font-family:'JetBrains Mono',monospace;}
+.gam-streak-card .l{font-size:11px; color:var(--muted);}
+.gam-streak-best{font-size:10.5px; color:var(--muted-2);}
+.gam-badge-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:10px;}
+.gam-badge{border:1px solid var(--border); border-radius:var(--radius); padding:12px 10px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:4px; background:var(--surface);}
+.gam-badge .gam-badge-icon{width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; margin-bottom:2px;}
+.gam-badge .gam-badge-label{font-size:11.5px; font-weight:700;}
+.gam-badge .gam-badge-desc{font-size:10px; color:var(--muted); line-height:1.3;}
+.gam-badge.bronce .gam-badge-icon{background:#E8D2BC; color:#8A5A2B;}
+.gam-badge.plata .gam-badge-icon{background:#E4E6EC; color:#5B6270;}
+.gam-badge.oro .gam-badge-icon{background:var(--gold-soft); color:var(--gold);}
+.gam-badge.platino .gam-badge-icon{background:linear-gradient(135deg,#D9D4FF,#F1ECFE); color:var(--accent-2);}
+.gam-badge.locked{opacity:.55;}
+.gam-badge.locked .gam-badge-icon{background:var(--surface-2); color:var(--muted-2);}
+.gam-badge.secret{opacity:.8; border-style:dashed;}
+.gam-challenge-card{border:1px solid var(--border); border-radius:var(--radius); padding:13px; background:var(--surface);}
+.gam-levelup-overlay{position:fixed; inset:0; background:rgba(18,17,23,.72); display:flex; align-items:center; justify-content:center; z-index:9999; animation:gamFadeIn .25s ease;}
+.gam-levelup-card{background:var(--surface); border-radius:var(--radius-lg,16px); padding:34px 30px; text-align:center; max-width:320px; box-shadow:0 20px 60px rgba(0,0,0,.35); animation:gamPopIn .4s cubic-bezier(.22,1.3,.4,1);}
+.gam-levelup-card svg{color:var(--gold); margin-bottom:8px;}
+.gam-levelup-name{font-weight:800; font-size:16px; color:var(--accent); margin:6px 0 18px;}
+@keyframes gamFadeIn{from{opacity:0;} to{opacity:1;}}
+@keyframes gamPopIn{from{opacity:0; transform:scale(.8);} to{opacity:1; transform:scale(1);}}
+.notif-row.gam-notif .gam-notif-icon{background:var(--gold-soft); color:var(--gold); display:flex; align-items:center; justify-content:center;}
+.gam-lb-me{background:var(--accent-soft); margin:0 -8px; padding:8px 8px !important; border-radius:var(--radius-sm);}
+/* ---- Páginas de inicio (galería de secciones): Diario / Cuerpo / ICP / Mi evolución ---- */
+.landing-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:4px;}
+@media (max-width:760px){ .landing-grid{grid-template-columns:repeat(2,1fr);} }
+@media (max-width:460px){ .landing-grid{grid-template-columns:1fr;} }
+.landing-card{display:flex; flex-direction:column; align-items:flex-start; gap:10px; text-align:left; padding:18px; border-radius:var(--radius-lg,16px); border:1px solid var(--border); background:var(--surface); cursor:pointer; font-family:inherit; text-decoration:none; color:inherit; transition:transform .16s ease, box-shadow .16s ease, border-color .16s ease;}
+.landing-card:hover{transform:translateY(-2px); box-shadow:var(--shadow-sm); border-color:var(--border-strong);}
+.landing-card-art{width:52px; height:52px; border-radius:14px; display:flex; align-items:center; justify-content:center; flex:none;}
+.landing-card-photo{position:relative; width:100%; height:auto; aspect-ratio:1/1; border-radius:14px; overflow:hidden; background:var(--border);}
+.landing-card-photo img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block;}
+.landing-card-title{font-weight:700; font-size:15px; color:var(--fg);}
+.landing-card-desc{font-size:12.5px; color:var(--muted); line-height:1.45;}
+
+/* ---- Portada de Inicio: tarjetas con espacio de imagen 16:9 reservado arriba y texto abajo.
+   Exclusivas de esta pantalla — no se comparten con .landing-card (las demás galerías del
+   riel lateral no cambian). El bloque de imagen queda listo para un <img> real más adelante:
+   basta con reemplazar el contenido de .home-card-image por <img ... style="width:100%;
+   height:100%;object-fit:cover;display:block;"> sin tocar el resto de la tarjeta. */
+.home-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:18px; margin-top:4px;}
+@media (max-width:760px){ .home-grid{grid-template-columns:repeat(2,1fr);} }
+@media (max-width:460px){ .home-grid{grid-template-columns:1fr; gap:16px;} }
+.home-card{display:flex; flex-direction:column; border-radius:var(--radius-lg,16px); border:1px solid var(--border); background:var(--surface); overflow:hidden; text-decoration:none; color:inherit; font-family:inherit; cursor:pointer; box-shadow:var(--shadow-xs); transition:transform .18s cubic-bezier(.22,1,.36,1), box-shadow .18s ease, border-color .18s ease;}
+.home-card:hover{transform:translateY(-3px); box-shadow:var(--shadow-md); border-color:var(--border-strong);}
+.home-card-image{position:relative; display:flex; align-items:center; justify-content:center; width:100%; aspect-ratio:16/9; flex:none; background:linear-gradient(135deg,var(--surface-2),var(--surface-3)); border-bottom:1px solid var(--border); color:var(--muted-2); overflow:hidden;}
+.home-card-image svg{width:30px; height:30px; opacity:.45;}
+.home-card-image svg.home-card-illustration{width:100%; height:100%; opacity:1;}
+.home-card-image img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover;}
+.home-card-body{display:flex; flex-direction:column; flex:1; gap:6px; padding:16px 18px 18px;}
+.home-card-title{font-weight:700; font-size:15.5px; color:var(--fg); font-family:var(--font-display); letter-spacing:-.1px;}
+.home-card-desc{font-size:12.5px; color:var(--muted); line-height:1.5;}
+
+/* Banner de acento (teal, tinta fija que no cambia con el tema) + franja de accesos
+   rápidos/sub-navegación debajo. Lo usa tanto Inicio ("El reto" + Análisis/Evolución/
+   Comunidad) como Mi propósito dentro de ICP ("Mi propósito" + Inicio/Experiencias/
+   Crecimiento/Contribución/Consolidado) — mismo componente visual, distinto contenido. */
+.hero-banner-group{grid-column:1 / -1; border-radius:var(--radius-lg,16px); overflow:hidden; box-shadow:var(--shadow-lg); margin-bottom:4px;}
+.hero-banner-teal{position:relative; overflow:hidden; padding:42px 32px 36px; min-height:150px; display:flex; flex-direction:column; justify-content:flex-end; background:linear-gradient(135deg,#22D3C5 0%,#0C9C8C 55%,#087A6E 100%);}
+.hero-banner-teal::before{content:""; position:absolute; inset:0; pointer-events:none; background:
+  radial-gradient(circle at 15% 75%, rgba(255,255,255,.20), transparent 40%),
+  radial-gradient(circle at 68% 15%, rgba(255,255,255,.16), transparent 35%),
+  radial-gradient(circle at 92% 70%, rgba(255,255,255,.12), transparent 32%);}
+.hero-banner-teal h1{position:relative; z-index:1; margin:0; font-family:var(--font-display); font-size:38px; font-weight:800; letter-spacing:-.5px; color:#fff; text-transform:uppercase;}
+.hero-banner-teal p{position:relative; z-index:1; margin:10px 0 0; max-width:58ch; font-size:13.5px; line-height:1.55; color:rgba(255,255,255,.92);}
+.shortcuts-bar{display:flex; gap:26px; justify-content:flex-end; align-items:center; background:#121117; padding:18px 26px; flex-wrap:wrap;}
+.shortcut-link{display:flex; flex-direction:column; align-items:center; gap:7px; text-decoration:none; color:#fff; font-size:11px; font-weight:700; letter-spacing:.02em; background:none; border:none; cursor:pointer; font-family:inherit;}
+.shortcut-icon{width:44px; height:44px; border-radius:10px; background:rgba(255,255,255,.12); display:flex; align-items:center; justify-content:center; color:#fff; transition:background .18s ease, transform .18s ease;}
+.shortcut-link:hover .shortcut-icon{background:rgba(255,255,255,.22); transform:translateY(-2px);}
+.shortcut-link.active .shortcut-icon{background:#fff; color:#121117;}
+@media (max-width:460px){
+  .hero-banner-teal{padding:30px 20px 26px; min-height:110px;}
+  .hero-banner-teal h1{font-size:27px;}
+  .shortcuts-bar{gap:14px; justify-content:center; padding:14px 16px;}
+  .shortcut-icon{width:38px; height:38px;}
+}
+
+/* "Mi propósito": cabecera plana (imagen + título + pestañas subrayadas), estilo curso */
+.purpose-head-card{grid-column:1 / -1; padding:0; overflow:hidden;}
+.purpose-head-image{position:relative; width:100%; aspect-ratio:21/9; background:linear-gradient(135deg,var(--surface-2),var(--surface-3)); display:flex; align-items:center; justify-content:center; color:var(--muted-2); overflow:hidden;}
+.purpose-head-image img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover;}
+.purpose-head-title{font-family:var(--font-display); font-size:26px; font-weight:800; letter-spacing:.01em; text-transform:uppercase; margin:20px 24px 16px;}
+
+/* Creencias: acceso directo a "Mis creencias" (Tareas diarias → Recursos) desde la cabecera */
+.icp-head-cta{position:absolute; right:14px; bottom:14px; display:flex; align-items:center; gap:8px; z-index:2;}
+.icp-head-cta-btn{box-shadow:var(--shadow-md);}
+.icp-head-cta-info{display:flex; align-items:center; justify-content:center; flex:none; width:28px; height:28px; padding:0; border-radius:50%; background:var(--surface); color:var(--muted); cursor:help; box-shadow:var(--shadow-sm); border:1px solid var(--border);}
+.icp-head-cta-info:hover,.icp-head-cta-info:focus-visible{color:var(--accent); border-color:var(--accent); outline:none;}
+.icp-head-cta-info.icp-comunidad-btn{cursor:pointer;}
+@media (max-width:460px){ .icp-head-cta{right:10px; bottom:10px; gap:6px;} .icp-head-cta-btn span{display:none;} .icp-head-cta-btn{padding:8px;} }
+.text-tabs{display:flex; gap:26px; padding:0 24px; border-bottom:1px solid var(--border); overflow-x:auto;}
+.text-tab{background:none; border:none; font-family:inherit; font-size:13.5px; font-weight:700; color:var(--muted); padding:4px 1px 12px; cursor:pointer; position:relative; white-space:nowrap;}
+.text-tab:hover{color:var(--fg);}
+.text-tab.active{color:var(--fg);}
+.text-tab.active::after{content:""; position:absolute; left:0; right:0; bottom:-1px; height:2px; background:var(--accent); border-radius:2px;}
+
+/* Lecciones: módulos colapsables + filas de lección (imagen + título) */
+.lesson-module{border-bottom:1px solid var(--border);}
+.lesson-module:last-child{border-bottom:none;}
+.lesson-module-head{width:100%; display:flex; align-items:flex-start; gap:10px; background:none; border:none; font-family:inherit; color:var(--fg); padding:12px 16px; cursor:pointer; text-align:left;}
+.lesson-module-head svg{flex:none; margin-top:3px;}
+.lesson-module-head-text{display:flex; flex-direction:column; gap:1px;}
+.lesson-module-num{font-size:10.5px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:var(--accent);}
+.lesson-module-title{font-size:13.5px; font-weight:800;}
+.lesson-module-count{font-size:11px; color:var(--muted); font-weight:600;}
+.lesson-row{width:100%; display:flex; align-items:center; gap:12px; background:none; border:none; border-top:1px solid var(--border); font-family:inherit; padding:10px 16px 10px 40px; cursor:pointer; text-align:left; color:var(--fg);}
+.lesson-row:hover{background:var(--surface-2);}
+.lesson-thumb{flex:none; width:40px; height:40px; border-radius:var(--radius-sm); background:var(--surface-2); color:var(--muted-2); display:flex; align-items:center; justify-content:center; font-family:var(--font-display); font-weight:700; font-size:14px;}
+.lesson-thumb.done{background:var(--accent-soft); color:var(--accent);}
+.lesson-row-title{flex:1; font-size:13.5px; font-weight:600;}
+
+/* Lecciones: vista de detalle — lista de tareas + navegación Anterior/Siguiente */
+.lesson-task{width:100%; display:flex; flex-direction:column; gap:10px; background:var(--surface-2); border-radius:var(--radius-sm); padding:12px 14px;}
+.lesson-task-row{width:100%; display:flex; align-items:center; gap:8px;}
+.lesson-task-head{width:auto; flex:1; min-width:0; display:flex; align-items:center; gap:10px; background:none; border:none; padding:0; font-family:inherit; font-size:13px; text-align:left; cursor:pointer; color:var(--fg);}
+.lesson-task-check{flex:none; width:20px; height:20px; border-radius:50%; background:var(--surface-3); color:var(--accent); display:flex; align-items:center; justify-content:center;}
+.lesson-task.done .lesson-task-check{background:var(--accent); color:#fff;}
+.lesson-task-head span:last-child{flex:1;}
+.lesson-task.done .lesson-task-head span:last-child{color:var(--muted); text-decoration:line-through;}
+.lesson-task-ayuda-btn{flex:none; display:flex; align-items:center; gap:5px; white-space:nowrap; font-size:12.5px;}
+.lesson-task-ayuda-btn:disabled{opacity:.55; cursor:default;}
+.lesson-task-ayuda-btn:disabled:hover{text-decoration:none;}
+.spinner.sm{width:13px; height:13px; border-width:2px; margin:0;}
+.lesson-task-answer{width:100%; min-height:64px; resize:vertical; border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--surface); color:var(--fg); font-family:inherit; font-size:13px; line-height:1.55; padding:10px 12px;}
+.lesson-task-answer:focus{outline:none; border-color:var(--accent);}
+.lesson-task-answer::placeholder{color:var(--muted-2);}
+
+/* Lecciones: diagramación en cuadros independientes (encabezado / conceptos / tareas / resultado) */
+.lesson-card{margin-bottom:14px;}
+.lesson-card:last-of-type{margin-bottom:0;}
+.lesson-card-header h2{font-size:18px;}
+.lesson-card .section-title{margin-top:0;}
+.lesson-nav-row{align-items:stretch; margin-top:4px; border:1.5px solid var(--border-strong); border-radius:var(--radius-lg); padding:6px; background:var(--surface);}
+.lesson-nav-row > *{flex:1; min-width:0; display:flex; align-items:center; justify-content:center; margin:0;}
+.lesson-nav-row > *:not(:last-child){border-right:1px solid var(--border);}
+.lesson-nav-row .btn{width:100%;}
+.lesson-nav-row .btn.ghost{padding:10px 8px;}
+.lesson-nav-row .btn.primary{width:auto; padding:10px 22px;}
+.resultado-list{margin:0; padding-left:20px; font-size:13.5px; line-height:1.6; color:var(--fg);}
+.resultado-list li{margin-bottom:8px;}
+.resultado-list li:last-child{margin-bottom:0;}
+
+/* Lecciones: "Qué vas a aprender" — lista numerada (izquierda) + panel "Conoce más" (derecha) */
+.concepto-layout{display:grid; grid-template-columns:1fr; gap:14px; align-items:start;}
+@media (min-width:760px){ .concepto-layout{grid-template-columns:1.3fr 1fr;} }
+.lesson-card-note{position:sticky; top:14px;}
+.lesson-card-note.empty{display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:28px 18px; min-height:160px;}
+
+.concepto-list{list-style:none; margin:0; padding:0;}
+.concepto-item{padding:12px 0; border-top:1px solid var(--border);}
+.concepto-item:first-child{padding-top:0; border-top:none;}
+.concepto-item:last-child{padding-bottom:0;}
+.concepto-item.active .concepto-num{background:var(--accent); color:#fff;}
+.concepto-row{display:flex; align-items:flex-start; gap:10px;}
+.concepto-num{flex:none; width:22px; height:22px; border-radius:50%; background:var(--accent-soft); color:var(--accent); font-family:var(--font-display); font-size:11.5px; font-weight:800; display:flex; align-items:center; justify-content:center; margin-top:1px; transition:background .15s ease,color .15s ease;}
+.concepto-body{flex:1; min-width:0; display:flex; align-items:flex-start; justify-content:space-between; gap:10px;}
+.concepto-text{font-size:13.5px; line-height:1.6;}
+.concepto-mas-btn{flex:none; display:flex; align-items:center; gap:4px; background:var(--accent-soft); color:var(--accent); border:none; border-radius:999px; padding:3px 10px; font-family:inherit; font-size:11.5px; font-weight:700; cursor:pointer; white-space:nowrap; margin-top:1px; transition:background .15s ease,color .15s ease;}
+.concepto-mas-btn:hover{filter:brightness(0.96);}
+.concepto-mas-btn.active{background:var(--accent); color:#fff;}
+.concepto-mas-btn svg{flex:none;}
+.concepto-nota{font-size:13px; line-height:1.6; color:var(--fg);}
+.concepto-nota p{margin:0 0 8px;}
+.concepto-nota p:last-child{margin-bottom:0;}
+
+/* ICP > Home: saludo + racha + fila de tarjetas "curso" (una por sección de ICP) */
+.icp-greeting-card{grid-column:1 / -1;}
+.icp-greeting-title{font-family:var(--font-display); font-size:30px; font-weight:800; margin:0; letter-spacing:-.01em;}
+.icp-streak-pill{flex:none; display:inline-flex; align-items:center; gap:7px; background:var(--teal-soft); color:var(--teal); font-size:12.5px; font-weight:700; padding:8px 14px; border-radius:var(--radius-pill); white-space:nowrap;}
+.icp-course-row{grid-column:1 / -1; display:flex; gap:16px; overflow-x:auto; padding-bottom:4px; margin:0 -2px;}
+.icp-section-kicker{grid-column:1 / -1; font-size:12px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin:var(--sp-5) 0 var(--sp-3); scroll-margin-top:240px;}
+.diario-inicio-carousel{grid-column:1 / -1; margin:var(--sp-4) 0 0;}
+.diario-inicio-row{display:flex; gap:14px; overflow-x:auto; overflow-y:hidden; scroll-behavior:smooth; margin:0 -2px; padding:2px 2px 14px;}
+.diario-inicio-card{flex:none; width:220px; height:330px; border-radius:20px; position:relative; overflow:hidden; border:none; cursor:pointer; padding:18px; display:flex; flex-direction:column; justify-content:space-between; align-items:flex-start; color:#fff; box-shadow:var(--shadow-xs); text-align:left; background-size:cover; background-position:center;}
+.diario-inicio-card-scrim{position:absolute; inset:0; background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(0,0,0,.55) 100%); z-index:0;}
+.diario-inicio-card-icon{position:relative; z-index:1; opacity:.95;}
+.diario-inicio-card-title{position:relative; z-index:1; font-family:var(--font-display); font-size:19px; font-weight:800; line-height:1.2;}
+.diario-inicio-card-progress{align-items:center; text-align:center;}
+.diario-inicio-card-progress .diario-inicio-card-title{text-align:center;}
+.diario-inicio-progress-ring{position:relative; z-index:1; display:block;}
+.diario-inicio-progress-ring svg text{font-size:18px; font-weight:800;}
+.diario-inicio-carousel-nav{display:flex; justify-content:center; gap:10px; margin-top:2px;}
+.diario-inicio-carousel-btn{width:36px; height:36px; border-radius:50%; border:1px solid var(--border); background:var(--surface); color:var(--fg); display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:var(--shadow-xs); transition:background .15s;}
+.diario-inicio-carousel-btn:hover{background:var(--surface-2);}
+/* Línea divisoria gris clara + más espacio en blanco entre cada bloque (todos menos el primero
+   de la página, que ya viene pegado al saludo/fila de iconos). */
+.icp-section-kicker.with-divider{margin-top:var(--sp-7); padding-top:var(--sp-6); border-top:1px solid var(--border);}
+/* Icono cuadrado de grupo (Origen/Producto/Visión/Mentalidad) — mismo componente en ICP y en
+   Tareas diarias: cuadro de imagen/color redondeado, con la etiqueta debajo (no encima). */
+.group-tile-row{grid-column:1 / -1; display:flex; gap:14px; overflow-x:auto; overflow-y:hidden; margin:var(--sp-4) -2px 0; position:sticky; top:62px; z-index:20; background:var(--bg); padding:10px 2px 12px;}
+.group-tile-btn{flex:none; width:104px; display:flex; flex-direction:column; align-items:center; gap:8px; background:none; border:none; cursor:pointer; padding:0;}
+.group-tile-btn:hover .group-tile-icon{transform:translateY(-2px);}
+.group-tile-icon{width:104px; height:104px; border-radius:22px; display:flex; align-items:center; justify-content:center; flex:none; box-shadow:var(--shadow-xs); transition:transform .16s cubic-bezier(.22,1,.36,1); overflow:hidden;}
+.group-tile-icon img{width:100%; height:100%; object-fit:cover; display:block;}
+.group-tile-label{font-size:11.5px; font-weight:800; letter-spacing:.02em; text-transform:uppercase; color:var(--fg); text-align:center; line-height:1.25; min-height:2.5em; display:flex; align-items:center; justify-content:center;}
+@media (max-width:460px){ .group-tile-btn{width:92px;} .group-tile-icon{width:92px; height:92px;} }
+.icp-course-card{flex:0 0 300px; display:flex; flex-direction:column; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg,16px); overflow:hidden; box-shadow:var(--shadow-xs);}
+.icp-course-head{display:flex; align-items:center; gap:10px; background:none; border:none; font-family:inherit; text-align:left; cursor:pointer; padding:14px 16px 8px;}
+.icp-course-thumb{flex:none; width:32px; height:32px; border-radius:8px; color:#fff; display:flex; align-items:center; justify-content:center;}
+.icp-course-head-text{display:flex; flex-direction:column; gap:2px; min-width:0;}
+.icp-course-title{font-size:12.5px; font-weight:700; color:var(--fg); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:220px;}
+.icp-course-sub{font-size:11px; color:var(--muted);}
+.icp-course-cover{position:relative; display:flex; align-items:flex-end; min-height:150px; border:none; padding:18px; cursor:pointer;}
+.icp-course-cover-title{position:relative; z-index:1; font-family:var(--font-display); font-size:20px; font-weight:800; color:#fff; line-height:1.15; text-align:left;}
+.icp-course-lesson{width:100%; display:flex; align-items:center; justify-content:space-between; gap:10px; background:none; border:none; border-top:1px solid var(--border); font-family:inherit; text-align:left; cursor:pointer; padding:12px 16px; color:var(--fg);}
+.icp-course-lesson-text{display:flex; flex-direction:column; gap:2px; min-width:0;}
+.icp-course-lesson-label{font-size:11px; color:var(--muted); font-weight:700; text-transform:uppercase; letter-spacing:.04em;}
+.icp-course-lesson-title{font-size:13px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:220px;}
+.icp-course-foot{display:flex; align-items:flex-start; gap:6px; border-top:1px solid var(--border); padding:10px 16px 14px; font-size:11px; color:var(--muted); line-height:1.4;}
+.icp-course-foot svg{flex:none; margin-top:1px; opacity:.8;}
+@media (max-width:460px){
+  .icp-greeting-title{font-size:24px;}
+  .icp-course-card{flex-basis:260px;}
+}
+
+/* Inicio: saludo de bienvenida, arriba del todo */
+.home-greeting{grid-column:1 / -1; margin-bottom:52px;}
+.home-greeting-title{font-family:var(--font-display); font-size:30px; font-weight:800; margin:0; letter-spacing:-.01em;}
+@media (max-width:460px){ .home-greeting-title{font-size:24px;} }
+
+/* Inicio > Destacado: carrusel de tarjetas promocionales con flechas + puntos */
+.home-featured-section{grid-column:1 / -1; margin-bottom:52px;}
+.home-featured-heading{font-family:var(--font-display); font-size:18px; font-weight:800; margin:0 0 20px;}
+.home-spaces-section{grid-column:1 / -1; margin-bottom:52px;}
+.home-spaces-section .home-featured-heading{margin-bottom:20px;}
+@media (max-width:460px){
+  .home-greeting{margin-bottom:36px;}
+  .home-featured-section{margin-bottom:36px;}
+  .home-spaces-section{margin-bottom:36px;}
+}
+/* Carrusel de ancho completo (sangrado hasta los bordes de la pantalla), con una tarjeta
+   principal grande y las tarjetas vecinas asomando a los lados — mismo patrón que los
+   carruseles tipo Mindvalley. Solo .home-featured-wrap sangra; el título queda alineado
+   con el resto del contenido. */
+.home-featured-wrap{position:relative; width:100vw; margin-left:calc(50% - 50vw);}
+.home-featured-row{display:flex; gap:18px; overflow-x:auto; scroll-snap-type:x mandatory; padding:0 18vw 4px; scrollbar-width:none;}
+.home-featured-row::-webkit-scrollbar{display:none;}
+.home-featured-card{scroll-snap-align:center; flex:0 0 64vw; max-width:1040px; min-height:220px; border-radius:var(--radius-lg,16px); padding:28px 30px; display:flex; flex-direction:column; justify-content:flex-end; gap:6px; text-decoration:none; color:#fff; position:relative; overflow:hidden; box-shadow:var(--shadow-sm);}
+.home-featured-kicker{font-size:10.5px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; opacity:.8;}
+.home-featured-title{font-family:var(--font-display); font-size:23px; font-weight:800; line-height:1.2;}
+.home-featured-desc{font-size:13px; line-height:1.5; opacity:.85; max-width:38ch;}
+.home-featured-cta{display:inline-flex; align-self:flex-start; margin-top:10px; background:rgba(255,255,255,.18); font-size:12px; font-weight:700; padding:8px 16px; border-radius:var(--radius-pill);}
+.home-featured-arrow{position:absolute; top:50%; transform:translateY(-50%); width:38px; height:38px; border-radius:50%; background:var(--surface); border:1px solid var(--border); box-shadow:var(--shadow-sm); display:flex; align-items:center; justify-content:center; cursor:pointer; z-index:2; color:var(--fg);}
+.home-featured-arrow.left{left:20px;}
+.home-featured-arrow.right{right:20px;}
+.home-featured-dots{display:flex; gap:6px; justify-content:center; margin-top:14px;}
+.home-featured-dot{width:6px; height:6px; border-radius:50%; background:var(--border-strong); transition:all .18s ease;}
+.home-featured-dot.active{background:var(--accent); width:16px; border-radius:3px;}
+@media (max-width:620px){
+  .home-featured-arrow{display:none;}
+  .home-featured-row{padding:0 7vw 4px;}
+  .home-featured-card{flex-basis:86vw; min-height:200px; padding:22px 22px;}
+  .home-featured-title{font-size:19px;}
+}
+
+/* Inicio: banner promocional de ancho completo con CTA, debajo de la grilla principal */
+.home-promo-banner{grid-column:1 / -1; display:block; border-radius:var(--radius-lg,16px); overflow:hidden; text-decoration:none; color:#fff; background:linear-gradient(120deg,#121117 0%,#2B2740 55%,#4338EC 100%); padding:34px 30px; position:relative;}
+.home-promo-kicker{font-size:11px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; opacity:.75; margin-bottom:8px;}
+.home-promo-title{font-family:var(--font-display); font-size:24px; font-weight:800; margin:0 0 8px; color:#fff;}
+.home-promo-desc{font-size:13.5px; line-height:1.5; opacity:.85; max-width:50ch; margin:0 0 18px;}
+.btn-pill-cta{display:inline-flex; align-items:center; background:#fff; color:#121117; font-size:12.5px; font-weight:700; padding:9px 18px; border-radius:var(--radius-pill);}
+@media (max-width:460px){ .home-promo-banner{padding:26px 20px;} .home-promo-title{font-size:19px;} }
+
+/* ============================================================
+   Mapa de Vida — "Registrar" rediseñado: bloques numerados,
+   control de nivel segmentado y chips premium. Todo lo de aquí
+   va con prefijo .mv- y queda contenido dentro de .mv-shell, así
+   que no afecta a Configuración/Capacidades/Análisis/Comunidad,
+   que comparten el mismo .config-shell/.config-nav-btn base.
+   ============================================================ */
+.mv-shell .config-body .card{margin-bottom:16px;}
+.mv-shell .config-body .card:last-child{margin-bottom:0;}
+.mv-shell .config-nav-btn{border-radius:var(--radius); padding:11px 14px;}
+.mv-shell .config-nav-btn.active{background:var(--accent); color:var(--accent-ink); box-shadow:var(--shadow-accent);}
+.mv-shell .config-nav-btn.active svg{opacity:1;}
+@media (min-width:980px){ .mv-shell .config-body{max-width:760px;} }
+
+.mv-form-head{margin-bottom:16px;}
+.mv-form-title{font-family:var(--font-display); font-size:21px; font-weight:800; margin:0 0 3px; letter-spacing:-.01em;}
+.mv-form-sub{margin:0; color:var(--muted); font-size:13px;}
+
+.mv-rail{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:16px;}
+.mv-rail-step{display:flex; align-items:center; gap:6px; font-size:11.5px; font-weight:700; color:var(--muted-2); padding:5px 10px 5px 5px; border-radius:var(--radius-pill); background:var(--surface-2);}
+.mv-rail-step-num{width:18px; height:18px; border-radius:50%; background:var(--surface-3); color:var(--muted); font-size:10.5px; font-weight:800; display:flex; align-items:center; justify-content:center; flex:none;}
+
+.mv-block{padding:22px;}
+.mv-block-head{display:flex; gap:12px; align-items:flex-start; margin-bottom:18px;}
+.mv-block-num{flex:none; width:30px; height:30px; border-radius:50%; background:var(--accent-soft); color:var(--accent); font-family:var(--font-display); font-weight:800; font-size:13.5px; display:flex; align-items:center; justify-content:center; margin-top:1px;}
+.mv-block-title{margin:0 0 2px; font-size:16px;}
+.mv-block-sub{margin:0; font-size:12.5px; color:var(--muted); font-weight:500;}
+
+.mv-field-row{display:grid; grid-template-columns:2fr 1fr 1fr; gap:14px;}
+@media (max-width:620px){ .mv-field-row{grid-template-columns:1fr;} }
+.mv-field{display:flex; flex-direction:column; gap:6px;}
+.mv-field-label{font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; font-weight:700;}
+.mv-field input, .mv-field textarea{width:100%; border:1px solid var(--border); border-radius:var(--radius-sm); padding:10px 12px; font-family:inherit; font-size:13.5px; background:var(--surface); color:var(--fg); transition:border-color .15s ease, box-shadow .15s ease;}
+.mv-field input:focus, .mv-field textarea:focus{outline:none; border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft);}
+.mv-field-age input{background:var(--surface-2); color:var(--muted); font-weight:600;}
+.mv-field-help{margin:10px 0 0; font-size:12px; color:var(--muted-2); line-height:1.5;}
+
+.mv-textarea-group{display:flex; flex-direction:column; gap:18px;}
+.mv-field textarea{min-height:88px; resize:vertical; line-height:1.55;}
+
+/* Bloque 3 — nivel de aprendizaje: control segmentado en vez de slider nativo */
+.mv-level-track{position:relative; display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; padding:0 2px;}
+.mv-level-track::before{content:""; position:absolute; left:18px; right:18px; top:50%; height:3px; background:var(--surface-3); border-radius:3px; transform:translateY(-50%); z-index:0;}
+.mv-level-fill{position:absolute; left:18px; top:50%; height:3px; background:linear-gradient(90deg,var(--accent),var(--accent-2)); border-radius:3px; transform:translateY(-50%); z-index:1; transition:width .25s ease;}
+.mv-level-dot{position:relative; z-index:2; width:36px; height:36px; border-radius:50%; border:2px solid var(--border-strong); background:var(--surface); color:var(--muted); font-family:var(--font-display); font-weight:800; font-size:13.5px; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:border-color .18s ease,background .18s ease,color .18s ease,transform .18s ease,box-shadow .18s ease;}
+.mv-level-dot:hover{border-color:var(--accent); color:var(--accent); transform:scale(1.08);}
+.mv-level-dot.filled{border-color:var(--accent-2); background:var(--accent-2-soft); color:var(--accent-2);}
+.mv-level-dot.current{border-color:var(--accent); background:var(--accent); color:var(--accent-ink); transform:scale(1.12); box-shadow:var(--shadow-accent);}
+.mv-level-readout{display:flex; align-items:baseline; gap:8px; padding:12px 14px; background:var(--surface-2); border-radius:var(--radius-sm); flex-wrap:wrap;}
+.mv-level-readout-num{font-family:var(--font-display); font-weight:800; font-size:19px; color:var(--accent);}
+.mv-level-readout-name{font-size:14px; font-weight:700;}
+.mv-level-readout-desc{font-size:12px; color:var(--muted); margin-left:auto;}
+
+/* Chips premium — reutilizados por "Emociones" y "Valores impactados" */
+.mv-chip-group{margin-bottom:18px;}
+.mv-chip-group:last-child{margin-bottom:0;}
+.mv-chip-group-label{display:block; font-size:11.5px; font-weight:700; color:var(--muted); margin-bottom:8px; text-transform:uppercase; letter-spacing:.04em;}
+.mv-chips{display:flex; flex-wrap:wrap; gap:8px;}
+.mv-chip{display:inline-flex; align-items:center; gap:5px; padding:7px 14px; border-radius:var(--radius-pill); border:1px solid var(--border); background:var(--surface); color:var(--fg); font-family:inherit; font-size:12.5px; font-weight:600; cursor:pointer; transition:border-color .15s ease,background .15s ease,color .15s ease,transform .12s ease,box-shadow .15s ease;}
+.mv-chip:hover{border-color:var(--accent); background:var(--accent-2-soft); transform:translateY(-1px);}
+.mv-chip.active{background:var(--accent); border-color:var(--accent); color:var(--accent-ink); box-shadow:var(--shadow-accent);}
+.mv-chip.active:hover{transform:translateY(-1px);}
+.mv-chip svg{flex:none;}
+
+.mv-footer{display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:18px 22px;}
+.mv-footer-err{color:var(--danger); font-size:12.5px; font-weight:600; flex:1 1 100%; margin:0;}
+.mv-footer-err:empty{display:none;}
+
+/* Bloque 4 — "¿Cómo te sentiste?" nivel de alegría/dolor (-5..+5), alimenta la gráfica
+   "Mi vida emocional" en Mi evolución. null = sin responder, distinto de 0 = Neutral. */
+.mv-joy-field{margin-bottom:18px;}
+.mv-joy-track{display:flex; justify-content:space-between; gap:4px; margin-top:8px;}
+.mv-joy-dot{flex:1; max-width:40px; aspect-ratio:1/1; border-radius:50%; border:1.5px solid var(--border); background:var(--surface); color:var(--muted); font-family:var(--font-mono); font-weight:700; font-size:11px; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:all .15s ease;}
+.mv-joy-dot:hover{transform:translateY(-2px);}
+.mv-joy-dot[data-sign="neg"][data-level="1"]{background:color-mix(in srgb, var(--danger) 14%, var(--surface)); border-color:color-mix(in srgb, var(--danger) 30%, var(--border));}
+.mv-joy-dot[data-sign="neg"][data-level="2"]{background:color-mix(in srgb, var(--danger) 24%, var(--surface)); border-color:color-mix(in srgb, var(--danger) 45%, var(--border));}
+.mv-joy-dot[data-sign="neg"][data-level="3"]{background:color-mix(in srgb, var(--danger) 36%, var(--surface)); border-color:color-mix(in srgb, var(--danger) 60%, var(--border));}
+.mv-joy-dot[data-sign="neg"][data-level="4"]{background:color-mix(in srgb, var(--danger) 50%, var(--surface)); border-color:var(--danger);}
+.mv-joy-dot[data-sign="neg"][data-level="5"]{background:color-mix(in srgb, var(--danger) 66%, var(--surface)); border-color:var(--danger);}
+.mv-joy-dot[data-sign="pos"][data-level="1"]{background:color-mix(in srgb, var(--teal) 14%, var(--surface)); border-color:color-mix(in srgb, var(--teal) 30%, var(--border));}
+.mv-joy-dot[data-sign="pos"][data-level="2"]{background:color-mix(in srgb, var(--teal) 24%, var(--surface)); border-color:color-mix(in srgb, var(--teal) 45%, var(--border));}
+.mv-joy-dot[data-sign="pos"][data-level="3"]{background:color-mix(in srgb, var(--teal) 36%, var(--surface)); border-color:color-mix(in srgb, var(--teal) 60%, var(--border));}
+.mv-joy-dot[data-sign="pos"][data-level="4"]{background:color-mix(in srgb, var(--teal) 50%, var(--surface)); border-color:var(--teal);}
+.mv-joy-dot[data-sign="pos"][data-level="5"]{background:color-mix(in srgb, var(--teal) 66%, var(--surface)); border-color:var(--teal);}
+.mv-joy-dot.active{color:#fff; transform:scale(1.18); box-shadow:var(--shadow-sm);}
+.mv-joy-dot.active[data-sign="neg"]{background:var(--danger); border-color:var(--danger);}
+.mv-joy-dot.active[data-sign="pos"]{background:var(--teal); border-color:var(--teal);}
+.mv-joy-dot.active[data-sign="zero"]{background:var(--accent); border-color:var(--accent); color:var(--accent-ink);}
+.mv-joy-ticks{display:flex; justify-content:space-between; margin-top:6px; font-size:10.5px; color:var(--muted-2); font-weight:700; text-transform:uppercase; letter-spacing:.04em;}
+.mv-joy-ticks span:nth-child(2){flex:1; text-align:center;}
+.mv-joy-readout{display:flex; align-items:center; gap:10px; margin-top:12px; padding:11px 14px; border-radius:var(--radius-sm); background:var(--surface-2);}
+.mv-joy-readout-num{font-family:var(--font-display); font-weight:800; font-size:17px;}
+.mv-joy-readout-label{font-size:13px; font-weight:600; color:var(--fg);}
+.mv-joy-readout-neg .mv-joy-readout-num{color:var(--danger);}
+.mv-joy-readout-pos .mv-joy-readout-num{color:var(--teal);}
+.mv-joy-readout-zero .mv-joy-readout-num{color:var(--accent);}
+@media (max-width:460px){ .mv-joy-dot{font-size:9.5px; max-width:30px;} }
+
+/* Mi evolución → "Mi vida emocional": gráfica SVG de líneas -5..+5 por año */
+.ve-chart-card{padding:18px 10px;}
+.ve-chart-scroll{overflow-x:auto;}
+.ve-svg{display:block; width:100%; min-width:560px; height:auto;}
+.ve-grid{stroke:var(--border); stroke-width:1;}
+.ve-grid-zero{stroke:var(--border-strong); stroke-width:1.5;}
+.ve-axis-label{font-family:var(--font-mono); font-size:11px; fill:var(--muted);}
+.ve-line{fill:none; stroke:var(--accent-2); stroke-width:2; stroke-linejoin:round; stroke-linecap:round;}
+.ve-point{cursor:pointer;}
+.ve-marker{transform-box:fill-box; transform-origin:center; transition:transform .12s ease;}
+.ve-point:hover .ve-marker{transform:scale(1.5);}
+.ve-marker-neg{fill:var(--danger);}
+.ve-marker-zero{fill:var(--muted-2);}
+.ve-marker-pos{fill:var(--teal);}
+.ve-pill{display:inline-flex; align-items:center; flex:none; padding:3px 10px; border-radius:999px; font-size:11px; font-weight:800; font-family:var(--font-mono);}
+.ve-pill-neg{background:var(--danger-soft); color:var(--danger);}
+.ve-pill-zero{background:var(--surface-2); color:var(--muted);}
+.ve-pill-pos{background:var(--teal-soft); color:var(--teal);}
+
+/* Mi diario: calendario mensual + resultados de búsqueda */
+.journal-cal-grid{display:grid; grid-template-columns:repeat(7,1fr); gap:6px;}
+.journal-cal-dow{text-align:center; font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:.05em; color:var(--muted-2); padding-bottom:4px;}
+.journal-cal-cell{aspect-ratio:1/1; border:1.5px solid var(--border); border-radius:var(--radius-sm); background:var(--surface); font-family:var(--font-mono); font-weight:700; font-size:13px; color:var(--fg); cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all .15s ease;}
+.journal-cal-cell:hover{transform:translateY(-1px); border-color:var(--accent);}
+.journal-cal-cell.empty{border:none; background:none; cursor:default; pointer-events:none;}
+.journal-cal-cell.has-entry{background:var(--accent-soft); color:var(--accent); border-color:var(--accent);}
+.journal-cal-cell.today{box-shadow:0 0 0 2px var(--teal);}
+.journal-cal-cell.selected{background:var(--accent); color:#fff; border-color:var(--accent);}
+.journal-cal-cell.out-of-range{opacity:.35; cursor:not-allowed;}
+.journal-search-result{display:block; width:100%; text-align:left; background:none; border:none; border-bottom:1px solid var(--border); padding:12px 0; cursor:pointer; font-family:inherit;}
+.journal-search-result:last-child{border-bottom:none;}
+.journal-search-result:hover .journal-search-date{color:var(--accent);}
+.journal-search-date{font-size:12.5px; font-weight:800; color:var(--fg); margin-bottom:3px; text-transform:capitalize;}
+.journal-search-snippet{font-size:13px; color:var(--muted); line-height:1.5;}
+

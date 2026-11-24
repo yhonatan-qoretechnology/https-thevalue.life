@@ -1,0 +1,32 @@
+/* Layout: multi-view site (hash routes). Each view opens with a Noche page band with a violet glow, then Papel/Niebla content sections on a 1200px column. Palette, type and assets follow the The Value brand manual v1.0. */
+:root{
+  --bg:#FAF9FB; --soft:#F4F1F6; --surface:#FFFFFF; --ink:#1A1420; --muted:#5E5867; --line:#E7E3EB;
+  --blue:#C99BEA; --blue-ink:#5B3784; --btn:#6D4399; --btn-2:#7A3FB0;
+  --night:#120E16; --night-2:#1E1824; --night-ink:#F6F3F8; --night-muted:#B5ACBD; --night-line:#2F2836;
+  --check:#5B3784;
+  --f-display:"Plus Jakarta Sans", "Helvetica Neue", Arial, sans-serif;
+  --f:"Plus Jakarta Sans", "Helvetica Neue", Arial, sans-serif;
+  --gold:#F39143; --coral:#E2687A; --grad:linear-gradient(90deg,#F39143,#E2687A 55%,#7A3FB0);
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0C0A0F; --soft:#16131A; --surface:#1A161F; --ink:#F3F0F6; --muted:#ABA4B3; --line:#2C2732;
+  --blue-ink:#D9BFEA; --check:#D9BFEA; --night:#0B090E; --night-2:#18141D; --night-line:#2F2836; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0C0A0F; --soft:#16131A; --surface:#1A161F; --ink:#F3F0F6; --muted:#ABA4B3; --line:#2C2732;
+  --blue-ink:#D9BFEA; --check:#D9BFEA; --night:#0B090E; --night-2:#18141D; --night-line:#2F2836; color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+body{background:var(--bg);color:var(--ink);font-family:var(--f);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--night)}
+.wrap{max-width:1200px;margin:0 auto;padding-left:max(20px, env(safe-area-inset-left,0px));padding-right:max(20px, env(safe-area-inset-right,0px))}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:6px}
+h1,h2,h3,h4{margin:0;font-family:var(--f-display);text-wrap:balance;letter-spacing:-0.03em;line-height:1.06}
+p{margin:0}
+.kicker{display:inline-block;font-size:12.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--blue-ink)}
+.h2{font-size:clamp(26px,2.8vw,38px);font-weight:800}
+.lede{font-size:clamp(15px,1.1vw,16.5px);color:var(--muted);max-width:62ch}
+.center{text-align:center;margin-inline:auto}
+
