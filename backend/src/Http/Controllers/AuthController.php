@@ -19,6 +19,7 @@ use TheValue\Services\PublicConfigService;
 use TheValue\Services\SiteUrl;
 use TheValue\Services\UsernameService;
 use TheValue\Services\VerificationService;
+use TheValue\Support\Country;
 use TheValue\Support\Ids;
 use TheValue\Support\Time;
 
@@ -63,6 +64,7 @@ final class AuthController extends Controller
         }
         $profile = [
             'last' => $request->str('last', 120), 'phone' => $request->str('phone', 40), 'prefix' => $request->str('prefix', 8),
+            'country' => Country::normalize($request->in('country', '')),
             'mkt' => $request->flag('mkt'), 'health' => $request->flag('health'), 'lang' => $request->str('lang', 5),
             'termsAt' => Time::isoFromTs(time()),
         ];
@@ -140,6 +142,9 @@ final class AuthController extends Controller
         }
         if ($request->has('last')) {
             $this->users->patchProfile($u['id'], ['last' => $request->str('last', 120)]);
+        }
+        if ($request->has('country')) {
+            $this->users->patchProfile($u['id'], ['country' => Country::normalize($request->in('country', ''))]);
         }
         if ($request->has('avatar')) {
             $this->app->get(CommunityService::class)->setAvatar($u['id'], $request->in('avatar', ''));

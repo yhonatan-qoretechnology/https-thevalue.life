@@ -35,6 +35,9 @@
 .cur-up b{font-size:clamp(44px,5.4vw,76px);font-weight:800;letter-spacing:-0.04em;line-height:1;color:var(--ink)}
 .cur-dn b{font-size:clamp(28px,3vw,40px);font-weight:800;letter-spacing:-0.03em;line-height:1;color:#9C93A6;align-self:end}
 .cur-dn{align-content:end}
+/* Solo se muestra la curva de mejora (sin «empeorando»). */
+.cur-read{grid-template-columns:auto;grid-template-areas:"day" "up"}
+.cur-dn,.cur-dnl,.cur-dot.dn,.cur-ghost.d{display:none!important}
 .cur-up small,.cur-dn small{font-size:13px;font-weight:600;color:var(--muted)}
 .cur-chart{position:relative;margin-top:clamp(28px,4vw,44px);height:clamp(240px,32vw,380px);padding:0 0 28px 44px}
 .cur-plot{position:absolute;left:44px;right:0;top:0;bottom:28px}

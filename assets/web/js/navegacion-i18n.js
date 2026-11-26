@@ -51,27 +51,52 @@
   })();
 
 
-  /* ---------- Black Friday countdown ---------- */
+  /* ---------- ICP: carrusel de programas ---------- */
   (function(){
-    // Fin de la oferta: lunes 30 de noviembre de 2026, 23:59 hora de España (UTC+1)
-    var END = Date.parse('2026-11-30T23:59:00+01:00');
-    var bar = document.getElementById('promo');
-    window.tvPromoSetEnd = function(iso){ var x = Date.parse(iso); if(!x) return; END = x; clearInterval(t); if(END > Date.now() && !bar.hasAttribute('data-cms-off')){ bar.hidden = false; t = setInterval(tick, 1000); tick(); } else bar.hidden = true; };
-    function pad(n){ return (n < 10 ? '0' : '') + n; }
-    /* Solo se reescribe el número que cambia: así la animación de «caer» la hace
-       cada segundo el de los segundos, y los minutos solo cuando pasa un minuto. */
-    function put(id, v){ var el = document.getElementById(id); if (el && el.textContent !== v) el.textContent = v; }
-    function tick(){
-      var ms = END - Date.now();
-      if (ms <= 0){ bar.hidden = true; clearInterval(t); return; }
-      var s = Math.floor(ms/1000);
-      put('cd-d', pad(Math.floor(s/86400)));
-      put('cd-h', pad(Math.floor(s%86400/3600)));
-      put('cd-m', pad(Math.floor(s%3600/60)));
-      put('cd-s', pad(s%60));
-    }
-    var t = setInterval(tick, 1000); tick();
+    var r=document.getElementById('icx-rail'); if(!r) return;
+    var pv=document.getElementById('icx-prev'), nx=document.getElementById('icx-next');
+    function step(){ var c=r.querySelector('.icx-c'); return c ? c.getBoundingClientRect().width+16 : 300; }
+    function upd(){ pv.disabled=r.scrollLeft<=4; nx.disabled=r.scrollLeft+r.clientWidth>=r.scrollWidth-4; }
+    pv.addEventListener('click',function(){ r.scrollBy({left:-step()*(innerWidth<700?1:2),behavior:'smooth'}); });
+    nx.addEventListener('click',function(){ r.scrollBy({left:step()*(innerWidth<700?1:2),behavior:'smooth'}); });
+    r.addEventListener('scroll',upd,{passive:true}); window.addEventListener('resize',upd); setTimeout(upd,300);
+    r.addEventListener('keydown',function(e){ if(e.key==='ArrowRight'){e.preventDefault();nx.click();} if(e.key==='ArrowLeft'){e.preventDefault();pv.click();} });
+    document.addEventListener('click',function(){ setTimeout(upd,350); });
   })();
+
+  /* ---------- Inspiración: filtros del catálogo ---------- */
+  (function(){
+    var chips=[].slice.call(document.querySelectorAll('.ins-chip')); if(!chips.length) return;
+    chips.forEach(function(c){ c.addEventListener('click', function(){
+      var f=c.getAttribute('data-ins');
+      chips.forEach(function(x){ x.classList.toggle('on', x===c); });
+      [].forEach.call(document.querySelectorAll('#ins-grid .ins'), function(a){ a.hidden = !(f==='todos' || a.getAttribute('data-cat')===f); });
+    }); });
+  })();
+
+  /* ---------- Banner de apps: enlaces de las tiendas y QR ---------- */
+  (function(){
+    function storeUrls(site){
+      site=site||{};
+      var ios=String(site.appStoreUrl||'').trim(), and=String(site.playStoreUrl||'').trim();
+      var a=document.getElementById('store-ios'), b=document.getElementById('store-android');
+      if(a){ if(/^https:\/\//.test(ios)){ a.href=ios; a.target='_blank'; a.rel='noopener'; } }
+      if(b){ if(/^https:\/\//.test(and)){ b.href=and; b.target='_blank'; b.rel='noopener'; } }
+      [].forEach.call(document.querySelectorAll('.soc-a[data-soc]'), function(el){ var u=String(site[el.getAttribute('data-soc')+'Url']||'').trim(); if(/^https:\/\//.test(u)){ el.href=u; el.target='_blank'; el.rel='noopener'; } });
+      var box=document.getElementById('apps-qr'); if(!box || !window.QRCode) return;
+      box.innerHTML='';
+      var url=/^https:\/\//.test(ios)?ios:(/^https:\/\//.test(and)?and:(location.origin+location.pathname.replace(/[^\/]*$/,'')+'app/'));
+      try{ new QRCode(box,{text:url,width:104,height:104,correctLevel:QRCode.CorrectLevel.M}); }catch(e){}
+    }
+    window.tvStoreLinks=storeUrls;
+    var sc=document.createElement('script'); sc.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js'; sc.async=true;
+    sc.onload=function(){ storeUrls(window.__tvSite||null); };
+    sc.onerror=function(){ var q=document.querySelector('.apps-qr'); if(q) q.hidden=true; };
+    document.head.appendChild(sc);
+  })();
+
+  /* ---------- Barra de oferta: promoción fija de lanzamiento (sin cuenta atrás) ---------- */
+  window.tvPromoSetEnd = function(){};
 
   /* ---------- Router ---------- */
   var views = {}; document.querySelectorAll('.view').forEach(function(v){ views[v.dataset.view] = v; });
@@ -180,7 +205,7 @@
 
   /* ---------- i18n ---------- */
   var EN = {
-    'pr.bf':'Black Friday special','pr.off':'Get 60% off','pr.end':'Offer ends Monday 30 November, 11:59 PM (Spain time)',
+    'pr.bf':'Launch offer','pr.off':'Up to 55% off','pr.end':'on every plan, during launch only',
     'inc.t':'Discover your purpose. Become the version of yourself you always dreamed of.','inc.s':'300 days. 1% better every day.',
     'inc.l':'For the first time, all your personal growth in one place. A complete methodology that brings together learning, analysis, daily tasks, nutrition, exercise, sleep and community to help you transform your life.',
     'inc.1t':'Personal Growth Index','inc.1':'Access lessons, workshops and tools designed to help you know yourself better, discover your strengths, overcome your limits and develop your full potential.',
@@ -194,7 +219,7 @@
     'hw.2t':'Work on your areas','hw.2':'Start working on the different areas, wherever you like.',
     'hw.3t':'Take on challenges','hw.3':'Join daily, weekly and monthly challenges and build a new mindset.',
     'hw.4t':'Meet people like you','hw.4':'Lean on a community walking the same path.',
-    'in.c':'Inspiration','in.h':'Ancient wisdom, <span class="hl">applied to your day</span>','in.l':'The Value builds on what great philosophers and personal-growth thinkers have taught. This is the idea we take from each one.',
+    'in.c':'Inspiration','in.h':'Ancient wisdom, <span class="hl">applied to your day</span>','in.l':'The great figures of personal growth, spiritual growth and abundance who inspire The Value.',
     'tk.1e':'4th century BC','tk.1':'Virtue is not something you have: it is built through daily practice.','tk.1b':'In The Value: one decision a day.',
     'tk.2e':'5th century BC','tk.2':'Knowing yourself is the beginning of all change.','tk.2b':'In The Value: the “Who you are” phase.',
     'tk.3e':'6th century BC','tk.3':'Respect and kindness hold relationships together.','tk.3b':'In The Value: values defined together with others.',
@@ -207,7 +232,7 @@
     'tk.10e':'Modern thinker','tk.10':'Human evolution shows in how we behave.','tk.10b':'In The Value: the awareness behaviours.',
     'fq.h':'Frequently asked questions','fq.l':'What people ask us most about the program and the app.',
     'fq.1q':'What is The Value?','fq.1':'A human evolution platform: a 300-day program, an app and a community to discover your purpose and measure your growth with the ICP.',
-    'fq.2q':'How much time do I need each day?','fq.2':'The program asks for one decision a day. Most tasks are short and you can log them from your phone or WhatsApp.',
+    'fq.2q':'How much time do I need each day?','fq.2':'We recommend at least 20 minutes a day. You set the times, effort and pace of your plan, and you can log your tasks from your phone or via WhatsApp.',
     'fq.3q':'What is the ICP?','fq.3':'The Personal Growth Index. You define your values, score them and watch them evolve week by week.',
     'fq.4q':'When can I start?','fq.4':'The app launches first as a closed beta. It will then open on iOS, Android and web.',
     'fq.5q':'What happens to my data?','fq.5':'Your personal, health and emotional data is yours. It is protected and never sold.',
@@ -275,9 +300,9 @@
     'po.1t':'Why we exist','po.1':'Most of us were never taught to think about ourselves. That is why so many people feel they are not achieving what they hoped for.',
     'po.2t':'Who it is for','po.2':'For anyone who wants to stop improvising their life and start leading it.','po.3t':'What we contribute','po.3':'We turn the wisdom of great thinkers into a practical, daily structure.',
     'po.4t':'What it changes','po.4':'From confusion to a purposeful, conscious and measurable life.','po.5t':'Our superpower','po.5':'The ICP method: defining the words that matter and measuring what used to be only felt.',
-    'mi.k':'Mission','mi.s':'We help people who want to evolve discover their purpose and develop their potential through a 300-day program, based on the ICP method, that shows their growth every day.',
+    'mi.k':'Mission','mi.s':'We help people who want to evolve discover their purpose and develop their potential through a 300-day program, based on the ICP method (Personal Growth Index), that shows their growth every day.',
     'mi.1t':'What we do','mi.1':'We guide a personal transformation process.','mi.2t':'For whom','mi.2':'People who want to evolve.','mi.3t':'How','mi.3':'Daily tasks, journal, body and AI.','mi.4t':'With what value','mi.4':'Growth you can see and measure.',
-    'vi.k':'Vision','vi.s':'We want personal growth to stop depending on one day of motivation and become a measurable process for millions of people, starting with the Spanish-speaking world.',
+    'vi.k':'Vision','vi.s':'We want personal growth to stop depending on one day of motivation and become a measurable process for millions of people.',
     'vi.1t':'Today','vi.1':'Short-lived motivation and generic advice.','vi.2t':'Tomorrow','vi.2':'An original, measurable, daily method.','vi.3t':'Where','vi.3':'Spain, Mexico, Colombia and the Hispanic US.',
     'hi.c':'About us · Story','hi.h':'It all began with one question: <span class="hl">who are you?</span>','hi.l':'This is not the story of a company. It is the story of a problem almost all of us share.',
     'hi.k':'You are the hero','hi.a':'The Value is not the hero of this story. It is the guide. The hero is every person who decides to know themselves and change.',
@@ -304,7 +329,7 @@
     'qa.6k':'Continuous improvement','qa.6t':'The method evolves with you','qa.6':'What we learn from the community improves the program in every version.',
     'fi.l':'Your day 1 starts with one decision. The The Value app launches first as a closed beta.','fi.cta':'I want to start',
     'ft.11':'The 5 phases','ft.3':'Group','ft.g':'A VDN Group brand',
-    'hv.s':'A 300-day program to get to know yourself, change the way you think and measure your growth with your own data.','hv.c1':'Get started','hv.c2':'How it works','hv.t1':'days of Pro free, no card needed','hv.t2':'15-day guarantee','hv.t3':'Secure payment with Stripe or PayPal','cu.t':'1% a day goes unnoticed. In 300 days, it changes everything.','cu.l':'This is how what you repeat grows. Getting 1% better every day leaves you 19.8 times above your starting point on day 300. Getting 1% worse leaves you with 5%. The Value is built so every day adds up.','cu.day':'Day','cu.up':'getting 1% better a day','cu.dn':'getting 1% worse a day','cu.sl':'Choose a day','cu.n':'A mathematical illustration of compound growth: 1.01 to the power of 300 is 19.8. It is not a promise of results: it shows why small decisions matter.','pa.day':'Day','pa.of':'of 300','pa.t':'Your 300-day program','pa.l':'Lessons, daily tasks, your ICP every week and the community.','hq.t':'Frequently asked questions','hq.l':'What to know before you start.','hq.more':'See all questions','hq.1q':'What is the difference between Pro and Basic?','hq.1':'Pro is the complete program: 300 days with everything included and a single payment. Basic includes the essential practices and is billed every month.','hq.2q':'Can I try it before paying?','hq.2a':'Yes. You start with','hq.2b':'days of Pro free','hq.2c':', no card needed.','hq.3q':'What if it is not for me?','hq.3':'You have a 15-day guarantee: if the program is not for you, we refund 100% of what you paid. Just ask by email.','hq.4q':'Can I cancel the monthly plan?','hq.4':'Yes, whenever you want, from your account.','hq.5q':'How can I pay?','hq.5':'By card, Apple Pay or Google Pay through Stripe, or with your PayPal account. You get the invoice by email.','fc.t':'Your day 1 starts with one decision.','fc.l':'300 days to get to know yourself, change the way you think and see your progress with your own data.','fc.c':'Get started','fc.c2':'See the app'
+    'hv.s':'A 300-day program to get to know yourself, change the way you think and measure your growth with your own data.','hv.c1':'Get started','hv.c2':'How it works','hv.t1':'days of Pro free, no card needed','hv.t2':'15-day guarantee','hv.t3':'Secure payment with Stripe or PayPal','cu.t':'1% a day goes unnoticed. In 300 days, it changes everything.','cu.l':'This is how what you repeat grows. Getting 1% better every day leaves you 19.8 times above your starting point on day 300. The Value is built so every day adds up.','cu.day':'Day','cu.up':'getting 1% better a day','cu.dn':'getting 1% worse a day','cu.sl':'Choose a day','cu.n':'A mathematical illustration of compound growth: 1.01 to the power of 300 is 19.8. It is not a promise of results: it shows why small decisions matter.','pa.day':'Day','pa.of':'of 300','pa.t':'Your 300-day program','pa.l':'Lessons, daily tasks, your ICP every week and the community.','hq.t':'Frequently asked questions','hq.l':'What to know before you start.','hq.more':'See all questions','hq.1q':'What is the difference between the Complete and Monthly plans?','hq.1':'None in content: both give you the complete 300-day program with everything included. Only the payment changes: Complete is a single lifetime payment; Monthly is billed every month.','hq.2q':'Can I try it before paying?','hq.2a':'Yes. You start with','hq.2b':'days of Pro free','hq.2c':', no card needed.','hq.3q':'What if it is not for me?','hq.3':'You have a 15-day guarantee: if the program is not for you, we refund 100% of what you paid. Just ask by email.','hq.4q':'Can I cancel the monthly plan?','hq.4':'Yes, whenever you want, from your account.','hq.5q':'How can I pay?','hq.5':'By card, Apple Pay or Google Pay through Stripe, or with your PayPal account. You get the invoice by email.','fc.t':'Your day 1 starts with one decision.','fc.l':'300 days to get to know yourself, change the way you think and see your progress with your own data.','fc.c':'Get started','fc.c2':'See the app'
   };
   var ES = {}, ESH = {};
   document.querySelectorAll('[data-i18n]').forEach(function(el){ if (!(el.dataset.i18n in ES)) ES[el.dataset.i18n] = el.textContent; });

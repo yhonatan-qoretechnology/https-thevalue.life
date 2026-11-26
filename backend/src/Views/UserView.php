@@ -25,6 +25,7 @@ final class UserView
             'id' => $u['id'], 'email' => $u['email'], 'name' => $u['name'], 'username' => $u['username'],
             'last' => $p['last'] ?? '', 'role' => $u['role'], 'color' => $u['color'],
             'phone' => self::phone($p),
+            'country' => is_string($p['country'] ?? null) ? $p['country'] : '',
             'emailVerifiedAt' => $verified, 'policyAcceptedAt' => $p['policyAcceptedAt'] ?? null, 'policyVersion' => $p['policyVersion'] ?? null,
             'createdAt' => Time::iso($u['created_at']), 'membership' => $this->plans->membership($u),
             'avatarUrl' => self::avatar($p),

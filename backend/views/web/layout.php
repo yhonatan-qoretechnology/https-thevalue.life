@@ -30,6 +30,8 @@
 <link rel="stylesheet" href="<?= $asset('assets/web/css/06-marca-pago-movimiento.css') ?>">
 <link rel="stylesheet" href="<?= $asset('assets/web/css/07-inicio.css') ?>">
 <link rel="stylesheet" href="<?= $asset('assets/web/css/08-pulido-apple.css') ?>">
+<link rel="stylesheet" href="<?= $asset('assets/web/css/09-secciones-nuevas.css') ?>">
+<link rel="stylesheet" id="tvx-css" href="<?= $asset('assets/web/css/10-animaciones-cuadros.css') ?>">
 </head>
 <body>
 
@@ -69,5 +71,8 @@
 
 <script src="<?= $asset('assets/web/js/curva.js') ?>"></script>
 <script src="<?= $asset('assets/web/js/curva-arrastre.js') ?>"></script>
+<script src="<?= $asset('assets/web/js/video-cierre.js') ?>"></script>
+<svg class="tvx-defs" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden"><defs><linearGradient id="tvxG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#F39143"/><stop offset=".55" stop-color="#E2687A"/><stop offset="1" style="stop-color:var(--tvx-g3)"/></linearGradient><linearGradient id="tvxGv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E2687A" stop-opacity=".26"/><stop offset="1" stop-color="#7A3FB0" stop-opacity="0"/></linearGradient></defs></svg>
+<script id="tvx-js" src="<?= $asset('assets/web/js/animaciones-cuadros.js') ?>"></script>
 </body>
 </html>

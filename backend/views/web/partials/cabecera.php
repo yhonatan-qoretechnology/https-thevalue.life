@@ -19,7 +19,7 @@
       <a href="#planes">Membresía</a>
     </nav>
     <div class="right">
-      <a class="icon-btn" href="#ayuda" aria-label="Ayuda" title="Ayuda"><svg viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/><path d="M19 19c0 1.5-2 2.5-5 2.5"/></svg></a>
+      <a class="icon-btn" href="https://wa.me/34614468987" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp" title="Escríbenos por WhatsApp"><svg viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/><path d="M19 19c0 1.5-2 2.5-5 2.5"/></svg></a>
       <div class="langdd">
         <button type="button" id="lang-btn" aria-expanded="false" aria-controls="lang-panel" aria-label="Idioma"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg><span id="lang-cur">ES</span><svg class="ch" aria-hidden="true"><use href="#chev"/></svg></button>
         <div class="lang-panel" id="lang-panel" hidden>
@@ -34,9 +34,8 @@
     </div>
   </div>
   <div class="promo" id="promo"><div class="wrap">
-  <span class="pr-k" data-i18n="pr.bf">Black Friday especial</span>
-  <span class="pr-t"><b data-i18n="pr.off">60 % de descuento</b> <span class="pr-dot">•</span> <span data-i18n="pr.end">La oferta termina el lunes 30 de noviembre a las 23:59 (hora de España)</span></span>
-  <span class="cd" id="cd" aria-label="Tiempo restante de la oferta"><span><b id="cd-d">00</b>d</span><span><b id="cd-h">00</b>h</span><span><b id="cd-m">00</b>m</span><span><b id="cd-s">00</b>s</span></span>
+  <span class="pr-k" data-i18n="pr.bf">Promoción de lanzamiento</span>
+  <span class="pr-t"><b data-i18n="pr.off">Hasta un 55 % de descuento</b> <span class="pr-dot">•</span> <span data-i18n="pr.end">en todos los planes, solo durante el lanzamiento</span></span>
 </div></div>
   <div class="mobile" id="mobile" hidden>
     <div class="wrap">

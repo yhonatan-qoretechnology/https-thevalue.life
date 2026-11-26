@@ -29,8 +29,13 @@
 
         <fieldset class="ob-step" data-step="1" hidden>
           <legend><small>Paso 2 de 5</small>Encantados, <span id="ob-hi">tú</span>. ¿Dónde te encontramos?</legend>
+          <div class="ob-q" id="ob-pais-q">¿Dónde vives?</div>
+          <div class="ob-seg" role="radiogroup" aria-labelledby="ob-pais-q">
+            <label><input type="radio" name="pais" value="CO"><span><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>Colombia</span></label>
+            <label><input type="radio" name="pais" value="ES"><span><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>España</span></label>
+          </div>
           <div class="ob-tel">
-            <label class="fl sel"><select name="prefijo" autocomplete="tel-country-code"><option>+34</option><option>+52</option><option>+57</option><option>+1</option><option>+54</option><option>+56</option><option>+51</option></select><span>País</span></label>
+            <label class="fl sel"><select name="prefijo" autocomplete="tel-country-code"><option>+34</option><option>+52</option><option>+57</option><option>+1</option><option>+54</option><option>+56</option><option>+51</option></select><span>Prefijo</span></label>
             <label class="fl"><input name="telefono" type="tel" inputmode="tel" required autocomplete="tel-national" placeholder=" "><span>Teléfono</span></label>
           </div>
           <label class="fl"><input name="email" type="email" required autocomplete="email" placeholder=" "><span>Correo electrónico</span></label>
@@ -55,15 +60,17 @@
 
         <fieldset class="ob-step" data-step="3" hidden>
           <legend><small>Paso 4 de 5</small>Crea tu cuenta</legend>
-          <p class="ob-sub">Con tu correo y esta contraseña entrarás a la app.</p>
+          <p class="ob-sub">Elige tu nombre de usuario y una contraseña. Entrarás a la app con tu correo y esta contraseña.</p>
           <label class="fl"><input name="usuario" required autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" placeholder=" " aria-describedby="ob-uhint"><span>Usuario</span></label>
           <p class="ob-uhint" id="ob-uhint" aria-live="polite"></p>
           <label class="fl pw"><input name="password" type="password" required autocomplete="new-password" placeholder=" "><span>Contraseña</span><button type="button" class="eye" aria-label="Mostrar contraseña"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></label>
           <div class="ob-meter" id="ob-meter"><i></i><i></i><i></i><i></i><span>Mínimo 8 caracteres, una mayúscula y un número</span></div>
-          <label class="fl"><input name="password2" type="password" required autocomplete="new-password" placeholder=" "><span>Repite la contraseña</span></label>
-          <label class="ob-check"><input type="checkbox" name="terms"><span></span>He leído y acepto los <a href="#terminos" target="_blank">términos y condiciones</a> y la <a href="#privacidad" target="_blank">política de privacidad</a>.</label>
-          <label class="ob-check"><input type="checkbox" name="health"><span></span>Consiento que se traten mis datos emocionales y de bienestar para personalizar el programa.</label>
-          <label class="ob-check"><input type="checkbox" name="mkt"><span></span>Quiero recibir novedades y ofertas por correo (opcional).</label>
+          <label class="fl pw"><input name="password2" type="password" required autocomplete="new-password" placeholder=" "><span>Repite la contraseña</span><button type="button" class="eye" aria-label="Mostrar contraseña"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></label>
+          <div class="ob-consent" role="group" aria-label="Consentimientos">
+          <label class="ob-check"><input type="checkbox" name="terms"><span></span><em class="tx">He leído y acepto los <a href="#terminos" target="_blank">términos y condiciones</a> y la <a href="#privacidad" target="_blank">política de privacidad</a>. <b class="req">Obligatorio</b></em></label>
+          <label class="ob-check"><input type="checkbox" name="health"><span></span><em class="tx">Consiento que se traten mis datos emocionales y de bienestar para personalizar el programa. <b class="req">Obligatorio</b></em></label>
+          <label class="ob-check"><input type="checkbox" name="mkt"><span></span><em class="tx">Quiero recibir novedades y ofertas por correo. <b class="opt">Opcional</b></em></label>
+          </div>
           <p class="ob-err" data-err="3"></p>
         </fieldset>
 
@@ -71,10 +78,10 @@
           <legend><small>Paso 5 de 5</small>Elige tu plan y paga seguro</legend>
           <div class="ob-plans">
             <p class="ob-trial" data-trial-only><svg viewBox="0 0 24 24"><path d="M20 12v8H4v-8M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7z"/></svg><span><b>Lanzamiento: <span data-trial-days>10</span> días de Pro gratis.</b> Tu cuenta empieza con todo desbloqueado. Elige plan ahora o cuando termine la prueba.</span></p>
-            <label class="ob-plan"><input type="radio" name="plan" value="pro" checked><span class="flag">Black Friday · Ahorra 40 %</span><span class="dot"></span><span class="nm"><b><em class="tier pro">Pro</em> Programa completo</b><small>Todo incluido · 300 días · pago único</small></span><span class="pr" data-plan-price="pro"><s>107,40 €</s> <b>64,44 €</b></span></label>
-            <label class="ob-plan"><input type="radio" name="plan" value="basico"><span class="dot"></span><span class="nm"><b><em class="tier">Básico</em> Mensual</b><small>Prácticas diarias esenciales · cancela cuando quieras</small></span><span class="pr" data-plan-price="basico"><b>9,99 €</b><small>/mes</small></span></label>
+            <label class="ob-plan"><input type="radio" name="plan" value="pro" checked><span class="flag" data-plan-flag="pro">Lanzamiento · Ahorra 50 %</span><span class="dot"></span><span class="nm"><b><em class="tier pro">Pro</em> Programa completo</b><small>Todo incluido · 300 días · pago único</small></span><span class="pr" data-plan-price="pro"><s>182,75 €</s> <b>81,99 €</b></span></label>
+            <label class="ob-plan"><input type="radio" name="plan" value="basico"><span class="flag" data-plan-flag="basico">Lanzamiento · Ahorra 50 %</span><span class="dot"></span><span class="nm"><b>Mensual</b><small>Programa completo · pago mensual, cancela cuando quieras</small></span><span class="pr" data-plan-price="basico"><s>19,99 €</s> <b>9,99 €</b><small>/mes</small></span></label>
             <label class="ob-plan skip"><input type="radio" name="plan" value="ninguno"><span class="dot"></span><span class="nm"><b data-skip-title>Empezar con la prueba gratis</b><small><span data-trial-only><span data-trial-days>10</span> días de Pro sin tarjeta. </span>Solo crea tu cuenta y elige plan después.</small></span></label>
-            <div class="ob-trust"><span><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>Garantía de 15 días</span><span><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>Pago seguro con Stripe o PayPal</span><span><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>Cancela cuando quieras</span></div>
+            <div class="ob-trust"><span><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>Pago seguro con Stripe o PayPal</span><span><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>Cancela cuando quieras</span></div>
           </div>
           <div class="pm" id="pm">
             <div class="ob-q">Método de pago</div>

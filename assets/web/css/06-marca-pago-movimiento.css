@@ -82,9 +82,9 @@ header.nav.scrolled .wrap{padding-block:10px}
 @media (max-width:900px){.pg-path::before{transform-origin:top center;transform:scaleY(0)}.pg-path.rv-in::before{transform:scaleY(1)}}
 
 /* ---------- Cuenta atrás: cada segundo "cae" ---------- */
-.cd b{display:inline-block;font-variant-numeric:tabular-nums}
-.cd b.tk{animation:tvTick .32s cubic-bezier(.22,1,.36,1)}
-@keyframes tvTick{from{transform:translateY(-.22em);opacity:.55}to{transform:none;opacity:1}}
+.cd b{display:inline-block}
+.cd b.tk{animation:tvTick .45s var(--ease)}
+@keyframes tvTick{from{transform:translateY(-6px);opacity:.2}to{transform:none;opacity:1}}
 .promo{background:linear-gradient(90deg,#2A1730 0%,#3A1D35 50%,#2A1730 100%)}
 .promo .pr-k{color:#F8B27A}
 .promo .pr-t span{color:#EEE3EF}

@@ -10,10 +10,11 @@
   function apply(){
     if(!site) return;
     var es=(document.documentElement.lang||'es').slice(0,2)!=='en';
+    window.__tvSite=site; if(window.tvStoreLinks) window.tvStoreLinks(site);
     var bar=document.getElementById('promo');
     if(bar){
       if(site.promoOn===false){ bar.hidden=true; bar.setAttribute('data-cms-off','1'); }
-      else { bar.removeAttribute('data-cms-off'); if(site.promoDeadline && window.tvPromoSetEnd) window.tvPromoSetEnd(site.promoDeadline); }
+      else { bar.removeAttribute('data-cms-off'); bar.hidden = false; }
     }
     if(es){
       setTxt('pr.bf',site.promoKicker); setTxt('pr.off',site.promoOff); setTxt('pr.end',site.promoEnd);

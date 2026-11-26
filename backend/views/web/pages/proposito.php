@@ -3,7 +3,6 @@
   <section class="band"><div class="wrap page-head">
     <span class="crumb" data-i18n="po.c">Nosotros · Propósito</span>
     <h1 data-i18n-html="po.h">Por qué existe <span class="hl">The Value</span></h1>
-    <p data-i18n="po.l">Nuestro propósito explica por qué merecemos existir. La misión dice qué hacemos hoy. La visión, el futuro que queremos construir.</p>
   </div></section>
   <section class="block"><div class="wrap">
     <span class="kicker" data-i18n="po.k">Nuestro propósito</span>
@@ -20,22 +19,13 @@
     <div class="mvv">
       <div class="mv m">
         <span class="k" data-i18n="mi.k">Misión</span>
-        <p class="q" data-i18n="mi.s">Ayudamos a las personas que quieren evolucionar a descubrir su propósito y desarrollar su potencial con un programa de 300 días, basado en el método ICP, que les muestra su crecimiento cada día.</p>
-        <dl>
-          <dt data-i18n="mi.1t">Qué hacemos</dt><dd data-i18n="mi.1">Guiamos un proceso de transformación personal.</dd>
-          <dt data-i18n="mi.2t">Para quién</dt><dd data-i18n="mi.2">Personas que quieren evolucionar.</dd>
-          <dt data-i18n="mi.3t">Cómo</dt><dd data-i18n="mi.3">Tareas diarias, diario, cuerpo e IA.</dd>
-          <dt data-i18n="mi.4t">Con qué valor</dt><dd data-i18n="mi.4">Un crecimiento que se ve y se mide.</dd>
-        </dl>
+        <p class="q" data-i18n="mi.s">Ayudamos a las personas que quieren evolucionar a descubrir su propósito y desarrollar su potencial con un programa de 300 días, basado en el método ICP (Índice de Crecimiento Personal), que les muestra su crecimiento cada día.</p>
+        <div class="tvx-viz tvx-mvz" aria-hidden="true"><svg viewBox="0 0 470 66" preserveAspectRatio="xMinYMid meet" focusable="false"><defs><pattern id="tvxPMis" patternUnits="userSpaceOnUse" x="3.3" y="5.3" width="9.3" height="9.3"><circle cx="4.7" cy="4.7" r="3" fill="#fff"/></pattern><mask id="tvxDMis" maskUnits="userSpaceOnUse" x="0" y="0" width="470" height="66"><rect x="3.3" y="5.3" width="465" height="55.8" fill="url(#tvxPMis)"/></mask><mask id="tvxRMis" maskUnits="userSpaceOnUse" x="0" y="0" width="470" height="66"><rect class="tvx-rev" x="0" y="0" width="470" height="66" fill="#fff"/></mask></defs><rect class="tvx-dots-base" x="3.3" y="5.3" width="465" height="55.8" mask="url(#tvxDMis)"/><g mask="url(#tvxRMis)"><rect x="3.3" y="5.3" width="465" height="55.8" fill="url(#tvxG)" mask="url(#tvxDMis)"/></g></svg><div class="tvx-ml"><span data-tvx="mis.a">Día 1</span><span data-tvx="mis.b">Día 300</span></div></div>
       </div>
       <div class="mv v">
         <span class="k" data-i18n="vi.k">Visión</span>
-        <p class="q" data-i18n="vi.s">Queremos que el crecimiento personal deje de depender de la motivación de un día y se convierta en un proceso medible para millones de personas, empezando por el mundo hispanohablante.</p>
-        <dl>
-          <dt data-i18n="vi.1t">Hoy</dt><dd data-i18n="vi.1">Motivación pasajera y consejos genéricos.</dd>
-          <dt data-i18n="vi.2t">Mañana</dt><dd data-i18n="vi.2">Un método propio, medible y diario.</dd>
-          <dt data-i18n="vi.3t">Dónde</dt><dd data-i18n="vi.3">España, México, Colombia y EE. UU. hispano.</dd>
-        </dl>
+        <p class="q" data-i18n="vi.s">Queremos que el crecimiento personal deje de depender de la motivación de un día y se convierta en un proceso medible para millones de personas.</p>
+        <div class="tvx-viz tvx-mvz tvx-vis" aria-hidden="true"><svg viewBox="0 0 470 120" preserveAspectRatio="xMinYMid meet" focusable="false"><defs><linearGradient id="tvxVisG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFC58F"/><stop offset=".5" stop-color="#F7A8C2"/><stop offset="1" stop-color="#FFFFFF"/></linearGradient></defs><line x1="0" y1="114" x2="470" y2="114" stroke="rgba(255,255,255,.22)" stroke-width="1.5"/><path class="tvx-line tvx-draw" pathLength="100" style="stroke:rgba(255,255,255,.5);stroke-width:2" d="M0 108 L46 108 C66 108 74 30 92 30 C110 30 118 108 152 108 L470 108"/><path class="tvx-line tvx-draw" pathLength="100" style="--d:500;stroke-width:3" stroke="url(#tvxVisG)" d="M0 108 H58 V97 H116 V86 H174 V75 H232 V64 H290 V53 H348 V42 H406 V31 H464 V20 H470"/></svg><span class="tvx-vl" data-tvx="vis.a">Motivación de un día</span><span class="tvx-vl tvx-vl-b tvx-fade" style="--d:1700" data-tvx="vis.b">Proceso medible</span></div>
       </div>
     </div>
   </div></section>

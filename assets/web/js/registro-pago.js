@@ -15,11 +15,25 @@
   var telOk=function(v){return v.replace(/\D/g,'').length>=7;};
   function pwScore(v){var s=0;if(v.length>=8)s++;if(/[A-Z]/.test(v))s++;if(/\d/.test(v))s++;if(/[^A-Za-z0-9]/.test(v)||v.length>=12)s++;return v?s:0;}
   var reduce=false; try{ reduce=matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+  /* País (Colombia o España): decide los alimentos de la app. El prefijo del teléfono lo sigue mientras no lo cambies tú. */
+  var PAIS_PREFIX={CO:'+57',ES:'+34'}, prefTouched=false;
+  function paisVal(){ var r=f.querySelector('[name=pais]:checked'); return r?r.value:''; }
+  function paisRemember(){ var c=paisVal(); if(c) try{ localStorage.setItem('thevalue_country',c); }catch(e){} }
+  (function(){
+    var guess='ES';
+    try{ var saved=localStorage.getItem('thevalue_country'); if(saved==='CO'||saved==='ES') guess=saved; else if(/^America\//.test(Intl.DateTimeFormat().resolvedOptions().timeZone||'')||/-CO$/i.test(navigator.language||'')) guess='CO'; }catch(e){}
+    var r=f.querySelector('[name=pais][value="'+guess+'"]'); if(r) r.checked=true;
+    var pf=$('prefijo'); if(!pf) return;
+    pf.value=PAIS_PREFIX[guess];
+    pf.addEventListener('change',function(){ prefTouched=true; });
+    [].forEach.call(f.querySelectorAll('[name=pais]'),function(x){ x.addEventListener('change',function(){ if(!prefTouched) pf.value=PAIS_PREFIX[x.value]||pf.value; }); });
+  })();
+
 
   /* Planes y precios. Con servidor se usan los del panel de administración. */
   var PLANS={
-    pro:{tier:'Pro', name:'Programa completo', price:64.44, regular:107.40, recurring:false},
-    basico:{tier:'Básico', name:'Plan mensual', price:9.99, recurring:true}
+    pro:{tier:'Pro', name:'Programa completo', price:81.99, regular:182.75, recurring:false},
+    basico:{tier:'Básico', name:'Plan mensual', price:9.99, regular:19.99, recurring:true}
   };
   var TRIAL={active:true, days:+(CFG.diasPrueba||10)};
   var LEGACY={completo:'pro', mensual:'basico'};
@@ -65,8 +79,9 @@
   function paintPrices(){
     [].forEach.call(document.querySelectorAll('[data-plan-price]'),function(el){
       var P=PLANS[el.getAttribute('data-plan-price')]; if(!P) return;
-      el.innerHTML = P.recurring ? '<b>'+money(P.price)+'</b><small>/mes</small>' : (P.regular&&P.regular>P.price ? '<s>'+money(P.regular)+'</s> <b>'+money(P.price)+'</b>' : '<b>'+money(P.price)+'</b>');
+      el.innerHTML = P.recurring ? ((P.regular&&P.regular>P.price ? '<s>'+money(P.regular)+'</s> ' : '')+'<b>'+money(P.price)+'</b><small>/mes</small>') : (P.regular&&P.regular>P.price ? '<s>'+money(P.regular)+'</s> <b>'+money(P.price)+'</b>' : '<b>'+money(P.price)+'</b>');
     });
+    [].forEach.call(document.querySelectorAll('[data-plan-flag]'),function(el){ var P=PLANS[el.getAttribute('data-plan-flag')]; if(P && P.regular && P.regular>P.price){ el.hidden=false; el.textContent='Lanzamiento · Ahorra '+Math.round((1-P.price/P.regular)*100)+' %'; } else if(P) el.hidden=true; });
     [].forEach.call(document.querySelectorAll('[data-trial-days]'),function(el){ el.textContent=TRIAL.days; });
     [].forEach.call(document.querySelectorAll('[data-trial-only]'),function(el){ el.hidden=!(TRIAL.active&&TRIAL.days>0); });
     [].forEach.call(document.querySelectorAll('[data-skip-title]'),function(el){ el.textContent=(TRIAL.active&&TRIAL.days>0)?'Empezar con la prueba gratis':'Omitir por ahora'; });
@@ -166,7 +181,7 @@
   function validate(i){
     err(i,'');
     if(i===0){var a=mark($('nombre'),$('nombre').value.trim().length>1), b=mark($('apellidos'),$('apellidos').value.trim().length>1); if(!(a&&b)){err(0,'Escribe tu nombre y tus apellidos.');return false;} document.getElementById('ob-hi').textContent=$('nombre').value.trim().split(' ')[0]; return true;}
-    if(i===1){var t=mark($('telefono'),telOk($('telefono').value)), e=mark($('email'),emailOk($('email').value.trim())); if(!t||!e){err(1,!t&&!e?'Revisa tu teléfono y tu correo.':!t?'Revisa tu número de teléfono.':'Revisa tu correo electrónico.');return false;} sendCode(); return true;}
+    if(i===1){var t=mark($('telefono'),telOk($('telefono').value)), e=mark($('email'),emailOk($('email').value.trim())); if(!t||!e){err(1,!t&&!e?'Revisa tu teléfono y tu correo.':!t?'Revisa tu número de teléfono.':'Revisa tu correo electrónico.');return false;} paisRemember(); sendCode(); return true;}
     if(i===2){var v=boxes.map(function(b){return b.value;}).join(''); var c=document.getElementById('ob-code'); if(v.length<6){err(2,'Introduce los 6 dígitos.');return false;} if(v!==code){c.className='ob-code bad';err(2,'El código no es correcto. Inténtalo de nuevo.');return false;} c.className='ob-code good'; verified=true; return true;}
     if(i===3){var un=uNorm($('usuario').value), ue=uErr(un), u=mark($('usuario'),!ue&&!(uState.u===un&&uState.ok===false)), p=mark($('password'),pwScore($('password').value)>=3), p2=mark($('password2'),$('password2').value&&$('password2').value===$('password').value);
       if(!u){err(3, ue || 'Ese usuario ya está en uso. Elige otro.');return false;}
@@ -176,7 +191,7 @@
       if(!API.active){
         var m=me(), prev=null, list=lsGet(ACC_KEY)||[];
         for(var k=0;k<list.length;k++){ if(list[k].email===m.email){ prev=list[k]; break; } }
-        saveAccount({email:m.email, user:m.user, name:m.name, last:$('apellidos').value.trim(), pass:tvHash(m.email+'|'+$('password').value), plan:prev?prev.plan:null, paid:prev?!!prev.paid:false, mkt:$('mkt').checked, trialUntil: prev&&prev.trialUntil ? prev.trialUntil : trialUntilISO()});
+        saveAccount({email:m.email, user:m.user, name:m.name, country:paisVal(), last:$('apellidos').value.trim(), pass:tvHash(m.email+'|'+$('password').value), plan:prev?prev.plan:null, paid:prev?!!prev.paid:false, mkt:$('mkt').checked, trialUntil: prev&&prev.trialUntil ? prev.trialUntil : trialUntilISO()});
       }
       return true;}
     return true;
@@ -187,7 +202,7 @@
     if(API.user && API.user.email===m.email) return Promise.resolve(API.user);
     paying=true; nextB.classList.add('busy'); nextB.disabled=true; nextB.innerHTML='<span class="tv-spin" aria-hidden="true"></span><span>Creando tu cuenta…</span>';
     return api('auth/register',{email:m.email, password:$('password').value, name:$('nombre').value.trim(), last:$('apellidos').value.trim(), user:m.user,
-      phone:$('telefono').value.trim(), prefix:($('prefijo')||{}).value||'', mkt:$('mkt').checked, health:$('health').checked, lang:(document.documentElement.lang||'es').slice(0,2)})
+      country:paisVal(), phone:$('telefono').value.trim(), prefix:($('prefijo')||{}).value||'', mkt:$('mkt').checked, health:$('health').checked, lang:(document.documentElement.lang||'es').slice(0,2)})
     .then(function(j){
       API.token=j.token; API.user=j.user;
       try{ localStorage.setItem('thevalue_api_token', j.token); localStorage.setItem('thevalue_api_user', JSON.stringify(j.user)); }catch(e){}
@@ -212,7 +227,7 @@
     var disc = (!P.recurring && P.regular && P.regular>P.price) ? Math.round((1-P.price/P.regular)*100) : 0;
     sum.innerHTML = P.recurring
       ? line('Plan '+P.tier+' · '+P.name, money(P.price)+' / mes')+'<div class="ln tot"><span>Hoy pagas</span><b>'+money(P.price)+'</b></div><small>Después, '+money(P.price)+' cada mes. Cancela cuando quieras.</small>'
-      : line('Plan '+P.tier+' · '+P.name, money(disc?P.regular:P.price))+(disc?line('Descuento Black Friday ('+disc+' %)','−'+money(P.regular-P.price),'disc'):'')+'<div class="ln tot"><span>Total hoy</span><b>'+money(P.price)+'</b></div><small>Pago único. IVA incluido según tu país.</small>';
+      : line('Plan '+P.tier+' · '+P.name, money(disc?P.regular:P.price))+(disc?line('Descuento de lanzamiento ('+disc+' %)','−'+money(P.regular-P.price),'disc'):'')+'<div class="ln tot"><span>Total hoy</span><b>'+money(P.price)+'</b></div><small>Pago único. IVA incluido según tu país.</small>';
     if(flash){ sum.classList.remove('flash'); void sum.offsetWidth; sum.classList.add('flash'); }
     var demo=isDemo(plan,method), canDemo=demoAllowed();
     demoBox.hidden=!demo;
@@ -354,7 +369,7 @@
     b.addEventListener('paste',function(e){var d=(e.clipboardData.getData('text')||'').replace(/\D/g,'').slice(0,6); if(d.length){e.preventDefault(); d.split('').forEach(function(c,j){if(boxes[j]) boxes[j].value=c;}); (boxes[d.length]||boxes[5]).focus(); if(d.length===6) f.requestSubmit();}});
   });
   $('password').addEventListener('input',function(){document.getElementById('ob-meter').dataset.s=pwScore(this.value);});
-  f.querySelector('.eye').addEventListener('click',function(){var p=$('password'); p.type=p.type==='password'?'text':'password'; this.setAttribute('aria-label',p.type==='password'?'Mostrar contraseña':'Ocultar contraseña');});
+  [].forEach.call(f.querySelectorAll('.eye'),function(b){b.addEventListener('click',function(){var p=b.parentNode.querySelector('input'); p.type=p.type==='password'?'text':'password'; b.classList.toggle('on',p.type==='text'); b.setAttribute('aria-label',p.type==='password'?'Mostrar contraseña':'Ocultar contraseña');});});
   f.addEventListener('input',function(e){var l=e.target.closest&&e.target.closest('.fl'); if(l) l.classList.remove('bad');});
   window.BY_START=function(plan){ plan=LEGACY[plan]||plan; if(plan){var r=f.querySelector('[name=plan][value='+plan+']'); if(r) r.checked=true;} if(cur===5){f.reset();verified=false;show(0);} else show(cur); };
 

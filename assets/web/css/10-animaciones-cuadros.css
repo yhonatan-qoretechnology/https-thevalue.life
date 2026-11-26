@@ -1,0 +1,299 @@
+/* ==========================================================================
+   Movimiento y gráficas en los cuadros (tvx)
+   --------------------------------------------------------------------------
+   Solo añade piezas visuales: no cambia la configuración, los textos, los
+   formularios ni los pagos. Cada animación arranca cuando se ve, se para al
+   salir de pantalla y, con «reducir movimiento», se muestra quieta en su
+   estado final. Sin JavaScript también se ve completa.
+   ========================================================================== */
+:root{
+  --tvx-c1:#EE8A2A; --tvx-c2:#C2477A; --tvx-c3:#6A47B8;
+  --tvx-g3:#7A3FB0; --tvx-track:#EEE8F2; --tvx-grid:#E4DEEA;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --tvx-c1:#D9781C; --tvx-c2:#D0578C; --tvx-c3:#8F6FE0;
+  --tvx-g3:#A57BE0; --tvx-track:#2C2732; --tvx-grid:#332D3A}}
+:root[data-theme="dark"]{
+  --tvx-c1:#D9781C; --tvx-c2:#D0578C; --tvx-c3:#8F6FE0;
+  --tvx-g3:#A57BE0; --tvx-track:#2C2732; --tvx-grid:#332D3A}
+
+/* ---------- Gráficas de las tarjetas «Todo lo que necesitas» ---------- */
+.tvx-viz{display:block;height:112px;margin:0 0 6px;color:var(--ink)}
+.tvx-viz svg{display:block;width:100%;height:100%;overflow:visible}
+.tvx-viz text,.tvx-dial text,.tvx-radar text{font-family:var(--f);font-variant-numeric:tabular-nums}
+.tvx-lbl{font-size:10px;font-weight:700;fill:var(--muted)}
+.tvx-val{font-size:12.5px;font-weight:800;fill:var(--ink)}
+.tvx-big{font-size:30px;font-weight:800;letter-spacing:-0.04em;fill:var(--ink)}
+.tvx-base{fill:none;stroke:var(--tvx-grid);stroke-width:1.5;stroke-dasharray:3 4}
+.tvx-axis{fill:none;stroke:var(--tvx-grid);stroke-width:1.5}
+.tvx-line{fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.tvx-dot{fill:var(--surface);stroke:var(--tvx-c3);stroke-width:2}
+.tvx-track{fill:none;stroke:var(--tvx-track)}
+.tvx-arc{fill:none;stroke-linecap:round;stroke-dasharray:var(--l) 100}
+.tvx-seg{fill:none;stroke-dasharray:var(--l) 100}
+.tvx-chip{fill:var(--ink)}
+.tvx-chip-t{font-size:10px;font-weight:800;fill:var(--bg)}
+.tvx-ring{fill:none;stroke:var(--tvx-grid);stroke-width:1.5}
+.tvx-march{fill:none;stroke-width:3;stroke-linecap:round;stroke-dasharray:.01 8}
+.tvx-cell-off{fill:var(--tvx-track)}
+.tvx-cell-next{fill:none;stroke:var(--tvx-grid);stroke-width:1.5}
+.tvx-today{fill:none;stroke:var(--ink);stroke-width:2}
+.tvx-halo{opacity:0;transform-box:fill-box;transform-origin:center}
+.tvx-pop,.tvx-sq,.tvx-cell{transform-box:fill-box;transform-origin:center}
+.tvx-markr{transform:rotate(-12deg);transform-box:fill-box;transform-origin:center}
+.tvx-glow{opacity:.5}
+.tile.dark .tvx-viz{color:var(--night-ink)}
+
+/* ---------- 300 días: dial de días dentro de la tarjeta ---------- */
+.tvx-dial{position:absolute;top:clamp(18px,2.6vw,30px);right:clamp(18px,2.6vw,30px);width:clamp(104px,27%,150px);aspect-ratio:1;pointer-events:none;z-index:0}
+.tvx-dial svg{display:block;width:100%;height:100%;overflow:visible}
+.tvx-dial-k{font-size:12px;font-weight:700;fill:rgba(255,255,255,.72);letter-spacing:.02em}
+.tvx-dial-n{font-size:31px;font-weight:800;letter-spacing:-0.04em;fill:#FFFFFF}
+.included .keyart > :not(.tvx-dial){position:relative;z-index:1}
+
+/* ---------- Cuerpo y mente: pasos conectados ---------- */
+.hb-flow .tvx-sweep{position:absolute;top:-1px;left:16px;right:16px;height:3px;border-radius:0 0 3px 3px;background:linear-gradient(90deg,#F39143,#E2687A 55%,#7A3FB0);opacity:0;transform-origin:left;pointer-events:none}
+.hb-flow .hb-end .tvx-sweep{background:linear-gradient(90deg,#F39143,#FFD3AE)}
+.tvx-pill{justify-self:start;margin-top:8px;font-style:normal;font-size:11.5px;font-weight:800;line-height:1.2;padding:4px 9px;border-radius:999px;background:#F4EEF8;color:#5B3784;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hb-flow .hb-end .tvx-pill{background:rgba(255,255,255,.16);color:#FFFFFF}
+.hb-coach::after{content:"";position:absolute;left:14px;bottom:15px;width:26px;height:6px;background:radial-gradient(circle at 3px 3px,#FFFFFF 2.4px,transparent 2.9px) 0 0/10px 6px repeat-x;opacity:0;transition:opacity .2s ease;pointer-events:none}
+.hb-coach span{transition:opacity .25s ease}
+.hb-coach.tvx-typing span{opacity:0}
+.hb-coach.tvx-typing::after{opacity:.9;animation:tvxBlink 1s ease-in-out infinite}
+
+/* ---------- Comunidad: radar de personas cerca ---------- */
+.tvx-near{position:absolute;right:clamp(20px,3vw,36px);bottom:clamp(20px,3vw,36px);z-index:1;display:grid;grid-template-columns:96px minmax(0,1fr);align-items:center;gap:14px;width:300px;padding:14px 18px 14px 14px;border-radius:22px;background:rgba(26,16,36,.6);border:1px solid rgba(255,255,255,.2);-webkit-backdrop-filter:blur(12px) saturate(140%);backdrop-filter:blur(12px) saturate(140%);color:#FFFFFF;box-shadow:0 24px 50px -24px rgba(0,0,0,.6)}
+.tvx-radar{display:block;width:96px;height:96px;overflow:visible}
+.tvx-rr{fill:none;stroke:rgba(255,255,255,.22);stroke-width:1}
+.tvx-sweepg{transform-origin:60px 60px}
+.tvx-peer{transform-box:fill-box;transform-origin:center;opacity:.9}
+.tvx-peer text{font-size:8px;font-weight:800;fill:#1A1420}
+.tvx-me-h{opacity:0;transform-box:fill-box;transform-origin:center}
+.tvx-near-tx{display:grid;gap:3px;min-width:0}
+.tvx-near-tx > b{font-size:15px;font-weight:800;letter-spacing:-0.01em}
+.tvx-near-tx > span{font-size:13px;line-height:1.35;color:rgba(255,255,255,.84)}
+.tvx-near-n{color:#F8B27A;font-variant-numeric:tabular-nums}
+@media (max-width:700px){
+  .tvx-near{position:relative;right:auto;bottom:auto;width:auto;margin:0 20px 24px;background:rgba(255,255,255,.06)}
+}
+
+/* ---------- Comparativa: la columna de The Value ---------- */
+.compare th:last-child{color:var(--blue-ink)}
+.compare td:last-child{background:linear-gradient(0deg,rgba(122,63,176,.06),rgba(122,63,176,.06))}
+.compare td:last-child::before{content:"";display:inline-block;width:18px;height:18px;margin:0 9px -4px 0;border-radius:50%;background:#7A3FB0 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/11px no-repeat}
+
+/* ---------- Cierre: 300 días que se encienden ---------- */
+.fcta{position:relative;overflow:hidden;isolation:isolate}
+.tvx-days{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;-webkit-mask-image:radial-gradient(ellipse 50% 58% at 50% 50%,transparent 52%,#000 100%);mask-image:radial-gradient(ellipse 50% 58% at 50% 50%,transparent 52%,#000 100%)}
+/* En el móvil el texto ocupa todo el ancho: los 300 días van debajo, como una cuadrícula compacta */
+@media (max-width:640px){
+  .fcta{display:flex;flex-direction:column}
+  .tvx-days{position:relative;inset:auto;order:2;width:min(calc(100% - 40px),340px);height:112px;margin:6px auto 0;z-index:auto;-webkit-mask-image:none;mask-image:none}
+}
+
+/* ---------- Programa ---------- */
+.pg-hero .page-head{position:relative}
+.tvx-stairs{position:absolute;right:max(20px,env(safe-area-inset-right,0px));top:0;bottom:0;margin:auto 0;width:clamp(260px,21vw,310px);aspect-ratio:360/290;height:auto;pointer-events:none}
+.tvx-stairs svg{height:100%}
+.tvx-st-n{font-size:13px;font-weight:800;fill:rgba(255,255,255,.92)}
+.tvx-st-l{font-size:12.5px;font-weight:700;fill:rgba(255,255,255,.72)}
+.tvx-st-path{fill:none;stroke:rgba(255,255,255,.3);stroke-width:1.5;stroke-dasharray:3 5}
+.tvx-bar{transform-box:fill-box;transform-origin:50% 100%}
+.tvx-climb{transform:translate(307px,21px)}
+.tvx-climb-h{fill:#F8B27A;opacity:.35}
+@media (max-width:1240px){.tvx-stairs{display:none}}
+.pg-c{position:relative}
+.pg-c .tvx-viz,.mf-c .tvx-viz,.tvx-busy{--ink:#1A1420;--muted:#5E5867;--surface:#FFFFFF;--bg:#FAF9FB;--tvx-grid:#E4DEEA;--tvx-track:#EEE8F2;--tvx-c1:#EE8A2A;--tvx-c2:#C2477A;--tvx-c3:#6A47B8}
+.tvx-mini{position:absolute;top:clamp(24px,3vw,38px);right:clamp(24px,3vw,38px);width:190px;height:72px;margin:0}
+.mf-c .tvx-mini{top:clamp(22px,2.8vw,32px);right:clamp(22px,2.8vw,32px);width:120px;height:64px}
+.tvx-busy{grid-column:1/-1;height:auto;margin:clamp(4px,1.5vw,16px) 0 0}
+.tvx-busy svg{height:auto}
+.tvx-busy .tvx-m{display:none}
+@media (max-width:700px){.tvx-busy .tvx-d{display:none}.tvx-busy .tvx-m{display:block}}
+.tvx-zig{fill:none;stroke:#A39BAC;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.pg-dark{position:relative}
+.tvx-conv{position:absolute;top:clamp(36px,6vw,80px);right:clamp(28px,4vw,56px);width:280px;height:132px;margin:0;pointer-events:none}
+.tvx-conv-b{fill:none;stroke:rgba(255,255,255,.16);stroke-width:1.5}
+.tvx-conv-l{font-size:11px;font-weight:700;fill:rgba(255,255,255,.66)}
+.tvx-conv-n{font-size:12.5px;font-weight:800;fill:#FFFFFF}
+@media (max-width:1080px){.tvx-conv{display:none}}
+
+/* ---------- Nosotros ---------- */
+.tvx-mvz{height:auto;margin:4px 0 0}
+.tvx-mvz svg{height:auto}
+.tvx-dots-base{fill:var(--tvx-track)}
+.mv.v .tvx-dots-base{fill:rgba(255,255,255,.18)}
+.tvx-ml{display:flex;justify-content:space-between;gap:12px;margin-top:6px;font-size:12px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.tvx-vis{position:relative;padding-top:24px}
+.tvx-vl{position:absolute;top:0;left:3%;font-size:12.5px;font-weight:700;line-height:1.3;color:rgba(255,255,255,.78);white-space:nowrap}
+.tvx-vl-b{left:auto;right:0;font-weight:800;color:#FFFFFF}
+@media (max-width:560px){
+  .pg-c .tvx-mini{position:static;width:auto;max-width:100%;margin:-4px 0 0}
+  .tvx-vl{font-size:11.5px}
+}
+.tvx-rev{transform-box:fill-box;transform-origin:0 50%}
+.tvx-needle{transform-box:fill-box;transform-origin:center;transform:rotate(38deg)}
+.chapters{position:relative}
+.tvx-thread{position:absolute;left:-2px;top:0;bottom:0;width:2px;background:linear-gradient(180deg,#F39143,#E2687A 50%,#7A3FB0);transform-origin:top;pointer-events:none}
+.chapter::before{transition:background-color .35s ease,transform .35s var(--ease)}
+.chapter.tvx-reached::before{background:#E2687A;transform:scale(1.18)}
+.tvx-qi{width:56px;height:56px;margin:-6px 0 2px}
+.tvx-qi .s{fill:none;stroke:var(--tvx-c3);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.q.dark .tvx-qi .s{stroke:#D9BFEA}
+.tvx-gn{transform-box:view-box;transform-origin:28px 38px;transform:rotate(47deg)}
+.tvx-spin{transform-box:fill-box;transform-origin:center}
+.tvx-tg-on{opacity:0}
+
+/* ==========================================================================
+   Animaciones: solo con JavaScript activo y sin «reducir movimiento».
+   Fuera de este bloque todo está en su estado final.
+   ========================================================================== */
+@media (prefers-reduced-motion: no-preference){
+  /* Líneas que se dibujan, puntos que aparecen, halos que laten */
+  .tvx-js .tvx-viz .tvx-draw{stroke-dasharray:100;stroke-dashoffset:100}
+  .tvx-js .tvx-viz.tvx-on .tvx-draw{animation:tvxDraw 1.6s var(--ease) calc(var(--d,0) * 1ms + 350ms) forwards}
+  .tvx-js .tvx-viz .tvx-bar{transform:scaleY(.04)}
+  .tvx-js .tvx-viz.tvx-on .tvx-bar{animation:tvxGrowY .9s var(--ease) calc(var(--d,0) * 1ms + 250ms) forwards}
+  .tvx-js .tvx-stairs .tvx-climb{opacity:0}
+  .tvx-js .tvx-stairs.tvx-on .tvx-climb{animation:tvxClimb 5.4s cubic-bezier(.45,0,.55,1) 1.4s infinite}
+  .tvx-js .tvx-viz.tvx-on .tvx-zig{animation:tvxZig 1.1s linear infinite}
+  .tvx-js .tvx-viz .tvx-rev{transform:scaleX(0)}
+  .tvx-js .tvx-viz.tvx-on .tvx-rev{animation:tvxBar 2.6s cubic-bezier(.45,0,.55,1) .4s forwards}
+  .tvx-js .tvx-viz .tvx-needle{transform:rotate(-80deg)}
+  .tvx-js .tvx-viz.tvx-on .tvx-needle{animation:tvxNeedle 1.5s var(--ease-pop) .5s forwards}
+  .tvx-js .tvx-viz .tvx-gn{transform:rotate(-90deg)}
+  .tvx-js .tvx-viz.tvx-on .tvx-gn{animation:tvxGauge 1.3s var(--ease) .45s forwards}
+  .tvx-js .tvx-viz .tvx-shk{transform:translateY(-7px)}
+  .tvx-js .tvx-viz.tvx-on .tvx-shk{animation:tvxPop .5s var(--ease-pop) .6s forwards}
+  .tvx-js .tvx-viz .tvx-tg-k{transform:translateX(20px)}
+  .tvx-js .tvx-viz.tvx-on .tvx-tg-k{animation:tvxPop .45s var(--ease) 1s forwards}
+  .tvx-js .tvx-viz .tvx-tg-on{opacity:1}
+  .tvx-js .tvx-viz.tvx-on .tvx-tg-on{animation:tvxOff .45s ease 1s forwards}
+  .tvx-js .tvx-viz.tvx-on .tvx-spin{animation:tvxSpin 9s linear .3s infinite}
+  .tvx-js .tvx-thread{transform:scaleY(var(--p,0))}
+  .tvx-js .tvx-viz .tvx-pop{opacity:0;transform:scale(.55)}
+  .tvx-js .tvx-viz.tvx-on .tvx-pop{animation:tvxPop .5s var(--ease) calc(var(--d,0) * 1ms + 350ms) forwards}
+  .tvx-js .tvx-viz .tvx-fade{opacity:0}
+  .tvx-js .tvx-viz.tvx-on .tvx-fade{animation:tvxFade .8s ease calc(var(--d,0) * 1ms + 350ms) forwards}
+  .tvx-js .tvx-viz.tvx-on .tvx-halo{animation:tvxHalo 2.4s var(--ease) calc(var(--d,0) * 1ms + 350ms) infinite}
+  .tvx-js .tvx-viz.tvx-on .tvx-march{animation:tvxMarch .9s linear infinite}
+  .tvx-js .tvx-viz .tvx-arc,.tvx-js .tvx-viz .tvx-seg{stroke-dasharray:0 100}
+  .tvx-js .tvx-viz.tvx-on .tvx-arc,.tvx-js .tvx-viz.tvx-on .tvx-seg{animation:tvxArc 1.2s var(--ease) calc(var(--d,0) * 1ms + 350ms) forwards}
+  .tvx-js .tvx-viz .tvx-cell{opacity:0;transform:scale(.5)}
+  .tvx-js .tvx-viz.tvx-on .tvx-cell{animation:tvxPop .42s var(--ease) calc(var(--d,0) * 1ms + 350ms) forwards}
+  .tvx-js .tvx-viz .tvx-sq{opacity:0;transform:translate(var(--x,0),var(--y,0)) rotate(-10deg)}
+  .tvx-js .tvx-viz.tvx-on .tvx-sq{animation:tvxPop .75s var(--ease) calc(var(--d,0) * 1ms + 350ms) forwards}
+  .tvx-js .tvx-viz .tvx-markr{transform:none}
+  .tvx-js .tvx-viz.tvx-on .tvx-markr{animation:tvxRot 1.1s var(--ease) .9s forwards}
+  .tvx-js .tvx-viz.tvx-on .tvx-glow{animation:tvxBreathe 4s ease-in-out 1.2s infinite alternate}
+
+  /* Comunidad */
+  .tvx-js .tvx-near{opacity:0;transform:translateY(14px)}
+  .tvx-js .tvx-near.tvx-on{animation:tvxIn .7s var(--ease) .2s forwards}
+  .tvx-js .tvx-near.tvx-on .tvx-sweepg{animation:tvxSpin 4s linear infinite}
+  .tvx-js .tvx-near.tvx-on .tvx-peer{animation:tvxBlip 4s var(--ease) calc(var(--d,0) * 1ms) infinite}
+  .tvx-js .tvx-near.tvx-on .tvx-me-h{animation:tvxHalo 2.4s var(--ease) infinite}
+
+  /* Cuerpo y mente: barras del día, coach y pasos */
+  .tvx-js .hb-today .mbar i{transform:scaleX(.02);transform-origin:left}
+  .tvx-js .hb-today.tvx-on .mbar i{animation:tvxBar 1.1s var(--ease) .3s forwards}
+  .tvx-js .hb-today.tvx-on .hb-row:nth-of-type(2) .mbar i{animation-delay:.42s}
+  .tvx-js .hb-today.tvx-on .hb-row:nth-of-type(3) .mbar i{animation-delay:.54s}
+  .tvx-js .hb-today.tvx-on .hb-row:nth-of-type(4) .mbar i{animation-delay:.66s}
+  .tvx-js .hb-coach{opacity:0;transform-origin:100% 100%}
+  .tvx-js .hb-coach.tvx-on{animation:tvxCoach .5s var(--ease) .25s forwards}
+  .tvx-js .hb-flow.tvx-on .tvx-sweep{animation:tvxSweep 6s var(--ease) calc(var(--i,0) * 650ms + 300ms) infinite}
+  .tvx-js .hb-flow.tvx-on .tvx-pill{animation:tvxBump 6s var(--ease) calc(var(--i,0) * 650ms + 300ms) infinite}
+
+  /* Cómo funciona: cada pantalla del carrusel cobra vida al verse */
+  .tvx-js .sit .art .mbar i,.tvx-js .sit .art .mskill .mbar i{transform:scaleX(.02);transform-origin:left}
+  .tvx-js .sit .art.tvx-on .mbar i{animation:tvxBar 1s var(--ease) .45s forwards}
+  .tvx-js .sit .art.tvx-on .mskill:nth-child(3) .mbar i,.tvx-js .sit .art.tvx-on .mrank li:nth-child(2) .mbar i{animation-delay:.57s}
+  .tvx-js .sit .art.tvx-on .mskill:nth-child(4) .mbar i,.tvx-js .sit .art.tvx-on .mrank li:nth-child(3) .mbar i{animation-delay:.69s}
+  .tvx-js .sit .art.tvx-on .mskill:nth-child(5) .mbar i,.tvx-js .sit .art.tvx-on .mrank li:nth-child(4) .mbar i{animation-delay:.81s}
+  .tvx-js .sit .art.tvx-on .mrank li:nth-child(5) .mbar i{animation-delay:.93s}
+  .tvx-js .sit .art s{position:relative;justify-self:start;text-decoration-color:transparent}
+  .tvx-js .sit .art s::after{content:"";position:absolute;left:0;right:0;top:54%;height:2px;border-radius:2px;background:currentColor;transform:scaleX(0);transform-origin:left}
+  .tvx-js .sit .art.tvx-on s::after{animation:tvxBar .6s var(--ease) .4s forwards}
+  .tvx-js .sit .art .marrow + .mc b{opacity:.2}
+  .tvx-js .sit .art.tvx-on .marrow + .mc b{animation:tvxFade .6s ease 1s forwards}
+  .tvx-js .sit .art.tvx-on .marrow{animation:tvxBob 1.6s ease-in-out 1.2s infinite alternate}
+  .tvx-js .sit .art .mlife b{opacity:0;transform:scale(.7)}
+  .tvx-js .sit .art.tvx-on .mlife b{animation:tvxPop .45s var(--ease-pop) .4s forwards}
+  .tvx-js .sit .art.tvx-on .mlife li:nth-child(2) b{animation-delay:.58s}
+  .tvx-js .sit .art.tvx-on .mlife li:nth-child(3) b{animation-delay:.76s}
+  .tvx-js .sit .art.tvx-on .mlife li:nth-child(4) b{animation-delay:.94s}
+  .tvx-js .sit .art .msteps li.ok::before{opacity:0;transform:scale(.4)}
+  .tvx-js .sit .art.tvx-on .msteps li.ok::before{animation:tvxPop .4s var(--ease-pop) .4s forwards}
+  .tvx-js .sit .art.tvx-on .msteps li.ok:nth-child(2)::before{animation-delay:.65s}
+  .tvx-js .sit .art.tvx-on .msteps li.cur::before{animation:tvxPulse 1.6s ease-in-out 1s infinite}
+  .tvx-js .sit .art .mweek span::before{transform:scaleY(.04);transform-origin:bottom}
+  .tvx-js .sit .art.tvx-on .mweek span::before{animation:tvxBar .8s var(--ease) .35s forwards}
+  .tvx-js .sit .art.tvx-on .mweek span:nth-child(2)::before{animation-delay:.42s}
+  .tvx-js .sit .art.tvx-on .mweek span:nth-child(3)::before{animation-delay:.49s}
+  .tvx-js .sit .art.tvx-on .mweek span:nth-child(4)::before{animation-delay:.56s}
+  .tvx-js .sit .art.tvx-on .mweek span:nth-child(5)::before{animation-delay:.63s}
+  .tvx-js .sit .art.tvx-on .mweek span:nth-child(6)::before{animation-delay:.70s}
+  .tvx-js .sit .art.tvx-on .mweek span:nth-child(7)::before{animation-delay:.77s}
+  .tvx-js .sit .art .mchips span{opacity:0;transform:translateY(6px)}
+  .tvx-js .sit .art.tvx-on .mchips span{animation:tvxPop .45s var(--ease) .6s forwards}
+  .tvx-js .sit .art.tvx-on .mchips span:nth-child(2){animation-delay:.72s}
+  .tvx-js .sit .art.tvx-on .mchips span:nth-child(3){animation-delay:.84s}
+  .tvx-js .sit .art .mlist li{opacity:.15;transform:translateX(-6px)}
+  .tvx-js .sit .art.tvx-on .mlist li{animation:tvxPop .5s var(--ease) .4s forwards}
+  .tvx-js .sit .art.tvx-on .mlist li:nth-child(2){animation-delay:.62s}
+  .tvx-js .sit .art.tvx-on .mlist li:nth-child(3){animation-delay:.84s}
+  .tvx-js .sit .art .mstreak i{opacity:0;transform:scale(.5)}
+  .tvx-js .sit .art.tvx-on .mstreak i{animation:tvxPop .35s var(--ease-pop) .9s forwards}
+  .tvx-js .sit .art.tvx-on .mstreak i:nth-child(2){animation-delay:.98s}
+  .tvx-js .sit .art.tvx-on .mstreak i:nth-child(3){animation-delay:1.06s}
+  .tvx-js .sit .art.tvx-on .mstreak i:nth-child(4){animation-delay:1.14s}
+  .tvx-js .sit .art.tvx-on .mstreak i:nth-child(5){animation-delay:1.22s}
+  .tvx-js .sit .art.tvx-on .mstreak i:nth-child(6){animation-delay:1.30s}
+  .tvx-js .sit .art.tvx-on .mstreak i:nth-child(7){animation-delay:1.38s}
+
+  /* Comparativa: las marcas de The Value aparecen fila a fila */
+  .tvx-js .compare td:last-child::before{opacity:0;transform:scale(.4)}
+  .tvx-js .compare.tvx-on td:last-child::before{animation:tvxPop .45s var(--ease-pop) .3s forwards}
+  .tvx-js .compare.tvx-on tr:nth-child(3) td:last-child::before{animation-delay:.45s}
+  .tvx-js .compare.tvx-on tr:nth-child(4) td:last-child::before{animation-delay:.6s}
+  .tvx-js .compare.tvx-on tr:nth-child(5) td:last-child::before{animation-delay:.75s}
+}
+@keyframes tvxDraw{to{stroke-dashoffset:0}}
+@keyframes tvxPop{to{opacity:1;transform:none}}
+@keyframes tvxFade{to{opacity:1}}
+@keyframes tvxIn{to{opacity:1;transform:none}}
+@keyframes tvxHalo{0%{opacity:.55;transform:scale(1)}100%{opacity:0;transform:scale(2.6)}}
+@keyframes tvxMarch{to{stroke-dashoffset:-8.01}}
+@keyframes tvxArc{from{stroke-dasharray:0 100}to{stroke-dasharray:var(--l) 100}}
+@keyframes tvxRot{from{transform:none}to{transform:rotate(-12deg)}}
+@keyframes tvxBreathe{from{opacity:.35}to{opacity:.7}}
+@keyframes tvxSpin{to{transform:rotate(360deg)}}
+@keyframes tvxBlip{0%{transform:scale(1.28);opacity:1}14%{transform:scale(1);opacity:.9}100%{transform:scale(1);opacity:.9}}
+@keyframes tvxBar{to{transform:none}}
+@keyframes tvxCoach{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes tvxSweep{0%{opacity:0;transform:scaleX(.05)}8%{opacity:1;transform:scaleX(1)}26%{opacity:1;transform:scaleX(1)}38%,100%{opacity:0;transform:scaleX(1)}}
+@keyframes tvxBump{0%,5%{transform:none}10%{transform:scale(1.08)}17%,100%{transform:none}}
+@keyframes tvxBob{from{transform:translateY(0)}to{transform:translateY(3px)}}
+@keyframes tvxPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+@keyframes tvxBlink{50%{opacity:.35}}
+@keyframes tvxGrowY{to{transform:none}}
+@keyframes tvxZig{to{transform:translateX(var(--per,-24px))}}
+@keyframes tvxNeedle{to{transform:rotate(38deg)}}
+@keyframes tvxGauge{to{transform:rotate(47deg)}}
+@keyframes tvxOff{to{opacity:0}}
+@keyframes tvxClimb{
+  0%{transform:translate(52px,171px);opacity:0}
+  5%{transform:translate(52px,171px);opacity:1}
+  15%{transform:translate(52px,171px)}
+  22%{transform:translate(94px,101px)}
+  29%{transform:translate(137px,121px)}
+  39%{transform:translate(137px,121px)}
+  46%{transform:translate(180px,51px)}
+  53%{transform:translate(222px,71px)}
+  63%{transform:translate(222px,71px)}
+  70%{transform:translate(265px,1px)}
+  77%{transform:translate(307px,21px)}
+  92%{transform:translate(307px,21px);opacity:1}
+  100%{transform:translate(307px,21px);opacity:0}
+}

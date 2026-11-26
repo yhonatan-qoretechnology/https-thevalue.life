@@ -993,6 +993,13 @@ function subscribeAll(){
     state.nutriDietsLoaded = true;
   });
 
+  loadOnce("workoutCustom", function(){ return uDoc("config/workoutCustom"); }, function(snap){
+    if(!(state.wkCustomLocalAt && Date.now()-state.wkCustomLocalAt < 25000)){
+      var wc = snap.exists ? (snap.data()||{}) : {};
+      state.wkCustom = Array.isArray(wc.items) ? wc.items : [];
+    }
+    state.wkCustomLoaded = true;
+  });
   // Teléfono del coach: conversación y recordatorios (mismo criterio de "recién tocado aquí").
   loadOnce("coachThread", function(){ return uDoc("config/coachThread"); }, function(snap){
     if(!(state.coachLocalAt && Date.now()-state.coachLocalAt < 25000)) state.coachThread = snap.exists ? (snap.data()||{}) : {};

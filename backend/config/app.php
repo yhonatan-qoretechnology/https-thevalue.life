@@ -28,12 +28,14 @@ return [
     'trusted_proxies' => Env::list('TRUSTED_PROXIES'),
 
     'db' => [
-        'driver' => 'mysql',
-        'host'   => 'localhost',               // En Hostinger casi siempre es "localhost".
-        'port'   => 3306,
-        'name'   => 'u561391191_value',     // Nombre completo, con el prefijo u123456789_
-        'user'   => 'u561391191_value',     // Usuario completo, con el mismo prefijo
-        'pass'   => '@Value232#21',
+        // Todo sale del .env: aquí nunca se escriben usuarios ni contraseñas.
+        'driver' => Env::str('DB_DRIVER', 'mysql') === 'sqlite' ? 'sqlite' : 'mysql',
+        'host' => Env::str('DB_HOST', 'localhost'),
+        'port' => Env::int('DB_PORT', 3306),
+        'name' => Env::str('DB_NAME'),
+        'user' => Env::str('DB_USER'),
+        'pass' => Env::str('DB_PASS'),
+        'path' => $dbPath,
     ],
 
     'mail' => [

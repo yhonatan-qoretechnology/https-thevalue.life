@@ -26,6 +26,13 @@ GUIA-HOSTINGER.md   ← guía paso a paso para publicarlo en Hostinger
 ```
 Súbelo tal cual a tu hosting. La web queda en `tudominio.com/` y el panel en `tudominio.com/app/`.
 
+## Cambios del 25 de noviembre (partes 1 a 5) — integrados
+- **Parte 1 (+2):** país en el registro y en la app (Colombia o España); Nutrición busca en los alimentos de cada país (21.364 de Colombia y 32.414 de España, en `assets/panel/data/`); «¿Qué comiste?» registra una comida entera. Si cambias los archivos de alimentos, sube `TV_FOOD_DB_VER` en el módulo `370-nutricion-alimentos-segun-tu-pais.js` y reconstruye.
+- **Parte 3:** 116 ejercicios, 24 rutinas y «Crea tu rutina» (se guarda en `config/workoutCustom`). **Parte 4:** Físico con composición corporal, evolución, entrenamiento, equilibrio muscular y récords; medida del cuello. **Parte 5:** lecciones sin autores, con índice y temas en fichas.
+- **Web:** también trae lo del paquete del 24 (banner de las apps, comunidad con foto, inspiración con foto, carrusel de programas ICP, animaciones de los cuadros). Sus 27 imágenes van en `assets/web/img/` (no venían en las partes).
+- **Servidor:** el país lo normaliza `Support/Country.php` (lista de países en un solo sitio) y lo guardan `auth/register` y `auth/profile`; la API lo devuelve en el usuario. Arreglado: «España» con ñ no se reconocía en el código original.
+- Detalle del paquete: `app/CAMBIOS-25-NOV.md`.
+
 ## Versión v2 del paquete (v=20261123l) — integrada
 - **Panel:** el código del panel (hoy en `backend/resources/panel/`) y `app/CAMBIOS.md` son los de la v2: Gamificación por EXP (31 niveles y Maestría personal), Retos de 300 días, biblioteca única de Meditaciones, ICP de Visualización y Abundancia, Pensamientos oculto en Tareas diarias, y 5 imágenes nuevas en `app/dev/Assets/`. El detalle está en `app/CAMBIOS.md`.
 - **Servidor (pasado a MVC):**

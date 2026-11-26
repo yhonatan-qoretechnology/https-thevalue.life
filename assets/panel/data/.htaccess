@@ -1,0 +1,12 @@
+# Alimentos por país (assets/panel/data/alimentos-co.json y -es.json): se sirven comprimidos
+# y el navegador los guarda una semana. La app pide ?v=... y lo cambia si se actualizan.
+<IfModule mod_mime.c>
+  AddType application/json .json
+</IfModule>
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE application/json
+</IfModule>
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType application/json "access plus 7 days"
+</IfModule>
