@@ -226,7 +226,7 @@
   <section class="cmx" aria-label="Comunidad">
     <div class="wrap">
       <div class="cmx-card">
-        <img class="cmx-img" src="assets/web/img/comunidad-amigos.jpg" alt="Un grupo de amigos riendo y compartiendo juntos" loading="lazy">
+        <img class="cmx-img" src="assets/web/img/comunidad-amigos.jpg" alt="Un grupo de personas sonriendo y ayudando juntas" loading="lazy">
         <div class="cmx-shade" aria-hidden="true"></div>
         <div class="cmx-tx">
           <span class="cmx-k">Comunidad The Value</span>

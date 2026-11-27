@@ -190,4 +190,10 @@
 .hb-flow .hb-end::before{content:"✦";color:#F39143}
 .hb-flow .hb-end span{color:#E6DCEF}
 @media (max-width:900px){.hb-grid{grid-template-columns:1fr}.hb-media{margin-inline:6px}.hb-media img{aspect-ratio:4/3.4}.hb-flow{grid-template-columns:1fr 1fr}.hb-flow li::after{display:none}.hb-flow .hb-end{grid-column:1/-1}}
+/* Modo oscuro: el fondo de «Cuerpo y mente» sigue al tema (si no, los títulos, que usan --ink, quedan claros sobre blanco) */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hb{background:linear-gradient(180deg,var(--bg),var(--soft))}:root:not([data-theme="light"]) .hb-list p,:root:not([data-theme="light"]) .hb-flow span{color:var(--muted)}:root:not([data-theme="light"]) .hb-flow li{background:var(--surface);border-color:var(--line)}:root:not([data-theme="light"]) .hb-k{background:color-mix(in srgb,var(--c) 20%,var(--surface))}}
+:root[data-theme="dark"] .hb{background:linear-gradient(180deg,var(--bg),var(--soft))}
+:root[data-theme="dark"] .hb-list p,:root[data-theme="dark"] .hb-flow span{color:var(--muted)}
+:root[data-theme="dark"] .hb-flow li{background:var(--surface);border-color:var(--line)}
+:root[data-theme="dark"] .hb-k{background:color-mix(in srgb,var(--c) 20%,var(--surface))}
 @media (max-width:520px){.hb-today{left:-4px;bottom:-20px;width:86%}.hb-coach{right:-4px;top:14px;max-width:200px;font-size:12.5px}.hb-media{margin-bottom:28px}}
