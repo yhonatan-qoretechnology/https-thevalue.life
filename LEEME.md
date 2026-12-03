@@ -1,6 +1,7 @@
 # The Value — web principal + panel
 
 ## Qué hay en esta carpeta
+
 ```
 index.php           ← web principal: controlador frontal (las vistas están en backend/views/web/)
 assets/web/         ← CSS y JS de la web principal, separados por función
@@ -24,9 +25,11 @@ uploads/            ← imágenes que sube el administrador
 install.php         ← instalador (se usa una vez y se borra)
 GUIA-HOSTINGER.md   ← guía paso a paso para publicarlo en Hostinger
 ```
+
 Súbelo tal cual a tu hosting. La web queda en `tudominio.com/` y el panel en `tudominio.com/app/`.
 
 ## Cambios del 26 y 27 de noviembre (partes 1 a 6) — integrados
+
 - **Parte 1:** ajustes de Tareas diarias. **Parte 2:** motor de inteligencia personal con «Mi análisis» y «Mi evolución». **Parte 3:** nivel de conciencia diario. **Parte 4:** el Mapa de vida se llena solo con lo que escribes. **Parte 5:** pulido visual de toda la app. **Parte 6:** meditaciones guiadas en vídeo (Abundancia 1-4 y Perdón, un vídeo por etapa).
 - **IA de «Mi análisis»:** usa la clave `AI_API_KEY` del `.env` (límite por persona: `AI_PER_HOUR`). Sin clave, la app muestra el análisis local y avisa al administrador.
 - **Vídeos de las meditaciones:** se suben a `app/dev/Assets/meditaciones/` con los nombres de su `LEEME.txt` (no van en git). Si falta uno, esa parte sale «en preparación».
@@ -35,6 +38,7 @@ Súbelo tal cual a tu hosting. La web queda en `tudominio.com/` y el panel en `t
 - Detalle de los paquetes: `app/CAMBIOS-26-NOV.md` y `app/CAMBIOS-27-NOV.md`.
 
 ## Cambios del 25 de noviembre (partes 1 a 5) — integrados
+
 - **Parte 1 (+2):** país en el registro y en la app (Colombia o España); Nutrición busca en los alimentos de cada país (21.364 de Colombia y 32.414 de España, en `assets/panel/data/`); «¿Qué comiste?» registra una comida entera. Si cambias los archivos de alimentos, sube `TV_FOOD_DB_VER` en el módulo `370-nutricion-alimentos-segun-tu-pais.js` y reconstruye.
 - **Parte 3:** 116 ejercicios, 24 rutinas y «Crea tu rutina» (se guarda en `config/workoutCustom`). **Parte 4:** Físico con composición corporal, evolución, entrenamiento, equilibrio muscular y récords; medida del cuello. **Parte 5:** lecciones sin autores, con índice y temas en fichas.
 - **Web:** también trae lo del paquete del 24 (banner de las apps, comunidad con foto, inspiración con foto, carrusel de programas ICP, animaciones de los cuadros). Sus 27 imágenes van en `assets/web/img/` (no venían en las partes).
@@ -42,6 +46,7 @@ Súbelo tal cual a tu hosting. La web queda en `tudominio.com/` y el panel en `t
 - Detalle del paquete: `app/CAMBIOS-25-NOV.md`.
 
 ## Versión v2 del paquete (v=20261123l) — integrada
+
 - **Panel:** el código del panel (hoy en `backend/resources/panel/`) y `app/CAMBIOS.md` son los de la v2: Gamificación por EXP (31 niveles y Maestría personal), Retos de 300 días, biblioteca única de Meditaciones, ICP de Visualización y Abundancia, Pensamientos oculto en Tareas diarias, y 5 imágenes nuevas en `app/dev/Assets/`. El detalle está en `app/CAMBIOS.md`.
 - **Servidor (pasado a MVC):**
   - **EXP:** `ExpController` + `ExpService` + modelo `ExpLedger` (tabla `tv_exp_ledger`, esquema 3, se crea sola al primer acceso). Rutas `exp/award`, `exp/me`, `admin/exp/review` y `admin/exp/resolve`. Catálogo en `backend/config/exp_catalog.json`. La app no puede escribir EXP directamente.
@@ -55,6 +60,7 @@ Súbelo tal cual a tu hosting. La web queda en `tudominio.com/` y el panel en `t
   - Al borrar una cuenta también se borra su libro de EXP.
 
 ## Servidor en MVC y seguridad — nuevo
+
 - **Misma API, otro interior.** Todas las rutas (`api/?r=…`) y respuestas son las de antes: la web y el panel no cambian. El código pasó de 10 archivos de funciones sueltas a capas MVC con clases: rutas → controlador → servicio → modelo.
 - **Secretos en `.env`.** Ya no hay `api/config.php`. El servidor busca primero `.env.thevalue` en la carpeta superior a la web (fuera de `public_html`) y, si no, `.env` en la raíz. Los valores no se copian a `$_ENV` ni a `getenv()`, así no salen en `phpinfo()` ni en volcados de error.
 - **Arreglado: enlace de "recuperar contraseña" falsificable.** Antes, sin `site_url`, el enlace se formaba con la dirección que mandaba el visitante: un atacante podía hacer que el correo llevara el token a su web. Ahora sale siempre de `APP_URL`.
@@ -64,6 +70,7 @@ Súbelo tal cual a tu hosting. La web queda en `tudominio.com/` y el panel en `t
 - **PHP de 2026.** `install.php` avisa si la versión de PHP no tiene los parches de PHP2Shell (CVE-2026-109618/109619) y del 19-11-2026: mínimo 8.4.28 u 8.5.13 (o 8.3.37 / 8.2.36). `.user.ini` desactiva `session.upload_progress` (mitiga CVE-2026-115560 y CVE-2026-126714).
 
 ## Valores — nuevo
+
 - En Tareas diarias → Valores hay 5 pestañas: Descripción, Actividad, Mi mapa, Plan y Seguimiento.
 - **Actividad:** las 8 áreas van en un menú a la izquierda y cada valor se despliega con su definición, cómo se nota, las señales de que no se aplica y ejemplos. En el móvil se ve primero la lista de áreas y, al tocar una, sus valores.
 - Se hace en 3 pasos: puntuar la importancia de los 40 valores (máximo 7 con 9 o 10), elegir de 8 a 12 para mirar a fondo y evaluar cómo se viven, con ejemplos reales del último mes.
@@ -72,6 +79,7 @@ Súbelo tal cual a tu hosting. La web queda en `tudominio.com/` y el panel en `t
 - Las evaluaciones antiguas (la rueda de 24 valores) siguen en Seguimiento, como historial.
 
 ## Bienvenida en 5 pasos — nuevo
+
 - La primera vez que alguien entra al panel se abre la bienvenida: Perfil, Nutrición, Actividad física, Descanso y Crecimiento personal. Una pregunta cada vez, con el progreso a la vista y «Atrás» para cambiar.
 - Se guarda sola. Si la cierra, sigue donde iba: en Inicio queda «Termina tu bienvenida».
 - Al terminar ve su programa: calorías y proteína, días de entrenamiento y una rutina para empezar, horas de sueño y minutos al día para su crecimiento. Con eso se crean sus retos diarios, y en Inicio aparece «Tu programa de hoy».
@@ -79,12 +87,14 @@ Súbelo tal cual a tu hosting. La web queda en `tudominio.com/` y el panel en `t
 - No hay que configurar nada. Los administradores no la ven.
 
 ## Perdón → Consolidado y actividades de Mapa de tu vida — nuevo
+
 - **Perdón → Consolidado:** las personas que has puesto, con todo lo de cada una junto. Arriba, cuántas personas y cosas hay, la intensidad media de hoy y cuánto ha bajado desde el principio. Una gráfica de barras por persona (una barra por cada cosa, color según la intensidad de 0 a 10 y una raya con el nivel con el que empezaste) y una tarjeta por persona.
 - **Mapa de tu vida → Actividad:** las 4 prácticas guiadas: Preparar el terreno (8 min), La casa donde crecí (15 min), Recorrido por una etapa (15 min) y Personas que me acompañaron (15 min). Cada una se marca como practicada y tiene notas privadas que se guardan solas.
   - **Audios:** cuando estén grabados, súbelos a `app/dev/Assets/` y pon cada ruta en `MAPA_VIDA_ACTIVIDAD_AUDIO`, en `app/app.js` (claves `terreno`, `casa`, `etapa` y `personas`). Mientras falten, sale «El audio está en grabación».
   - Los textos de cada práctica son provisionales. Cuando tengáis los guiones, se cambian en `MAPA_VIDA_ACTIVIDADES`.
 
 ## Tarjetas, meditaciones y Mapa de tu vida — nuevo
+
 - **Tarjetas de los módulos estilo Mindvalley** en Tareas diarias e ICP: foto grande con el título, botón «Empezar» o «Continuar», etiquetas de lo que aporta, siguiente paso y progreso.
 - **Creencias → Actividad:** las 4 meditaciones del documento (descubrir, cuestionar, origen y construir), con sus minutos, qué preparar y las preguntas para escribir al terminar. Las respuestas se guardan solas y solo las ve la persona.
   - **Audios:** cuando estén grabados, súbelos a `app/dev/Assets/` y pon cada ruta en `CREENCIAS_MEDITACION_AUDIO`, al principio del bloque de meditaciones de `app/app.js` (claves `frase`, `banquillo`, `parte` y `nueva`). Mientras falten, sale «El audio está en grabación».
@@ -99,6 +109,7 @@ Súbelo tal cual a tu hosting. La web queda en `tudominio.com/` y el panel en `t
   - El enlace se forma solo con la dirección del panel. Si mueves la API de sitio, cambia también `API` en `assets/panel/js/recuerdo.js`.
 
 ## Perfil y configuración — nuevo
+
 - **Aviso al entrar: «Comencemos por llenar tu perfil».** Sale si falta algún paso: tus datos (nombre y apellidos), tu nombre de usuario y validar el correo. «Ahora no» lo pospone hasta el día siguiente. Los administradores no lo ven.
 - **Validar el correo = aceptar la política de datos.** En Mi perfil → Tu cuenta → «Validar correo». La persona marca que acepta la Política de privacidad y tratamiento de datos, recibe un código de 6 dígitos (caduca en 30 minutos, 5 intentos) y lo escribe. Queda guardado: fecha, versión de la política, IP y navegador. En la demostración sin servidor, el código sale en pantalla.
 - **Nombre de usuario disponible.** Mientras se escribe, se comprueba en el servidor si está libre y se proponen alternativas. Tampoco se puede repetir al registrarse en la web. Reglas: 3 a 20 caracteres, letras sin tilde, números, punto, guion o guion bajo; algunos nombres están reservados (admin, soporte…).
@@ -114,7 +125,9 @@ Súbelo tal cual a tu hosting. La web queda en `tudominio.com/` y el panel en `t
 - **Textos legales de la web corregidos** (lo que no coincidía con la plataforma): ya no dicen que los datos se guardan cifrados «en reposo» (la plataforma cifra la conexión y las contraseñas, no la base de datos); añaden WhatsApp (Meta) y la IA (Anthropic) como proveedores; quitan el SMS; los Términos usan los nombres Pro y Básico, el precio de Básico sale de Administración, explican la prueba gratis y cómo cancelar (la app no tiene botón de cancelar). Emergencias: 112 en España y 123 en Colombia. La contraseña se guarda con hash (antes decía «cifrada»). Ya no prometen factura por correo: el justificante lo envía Stripe o PayPal y el pago queda en Mi perfil → Tu membresía; la factura se pide al correo de privacidad. En Cookies, analítica y publicidad dicen «Ahora mismo no usamos ninguna» (la web no carga ninguna de esas herramientas). Fecha de actualización de las cuatro páginas: 20 de noviembre de 2026.
 
 ## Movimiento — nuevo
+
 El panel se mueve según el MOTION SPEC («Soft 3D / Clay-Glass»), con los colores de The Value.
+
 - **Al entrar:** el contenido aparece en cascada, de borroso a nítido, en ~1,3 s. Las cifras cuentan desde 0, las barras crecen y las líneas se dibujan.
 - **Al cambiar de sección:** la vista vieja se desvanece pieza a pieza y la nueva entra encima, sin saltos.
 - **La pestaña activa** (arriba, carril y barra del móvil) se desliza a la nueva con un rebote leve.
@@ -124,6 +137,7 @@ El panel se mueve según el MOTION SPEC («Soft 3D / Clay-Glass»), con los colo
 - No usa librerías externas: todo va en `app/app.js` y `app/style.css`.
 
 ## Dieta personalizada — nuevo
+
 - En **Cuerpo → Nutrición**, el botón **Personalizar dieta** abre «Mi dieta». Ahí cada persona añade sus alimentos por comida, en gramos o en unidades, y la app calcula sola las calorías, la proteína, los hidratos y la grasa, el reparto en % y el % de su objetivo.
 - Si un alimento no está en la lista, lo crea con los datos de su etiqueta.
 - La dieta guardada aparece en **Hoy** como tareas (una por comida). Marcarlas suma al registro del día y a la tarea «Nutrición» del Inicio (1/3…), y completarlas da XP.
@@ -131,6 +145,7 @@ El panel se mueve según el MOTION SPEC («Soft 3D / Clay-Glass»), con los colo
 - Está en Básico y en Pro. Lo cambias en Administración → Planes y precios (clave «Nutrición · dieta personalizada»).
 
 ## Programas nuevos de ICP — nuevo
+
 - **Creencias, Nivel de conciencia, Visualización (Manifestación consciente), Emociones (Inteligencia emocional), Gratitud, Capacidades (Potencial personal) y Abundancia** tienen el contenido de los documentos de noviembre 2026.
 - Cada **pilar** es una lección: 2 conceptos con su etiqueta de evidencia (explicación, aplicación, ejemplo e idea clave) y 5 tareas. La de comprensión es de opción múltiple y se corrige sola. El ejercicio práctico muestra su criterio de cumplimiento y enlaza su herramienta.
 - **Descripción** con objetivo, competencias, pilares y aviso del programa. Nueva pestaña **Biblioteca** con catálogos, índice de evolución, herramientas y bibliografía.
@@ -138,11 +153,13 @@ El panel se mueve según el MOTION SPEC («Soft 3D / Clay-Glass»), con los colo
 - Las respuestas de las lecciones anteriores no se borran: las nuevas se guardan aparte.
 
 ## IA de Value, cards e insignias
+
 - En **Inicio**, la IA de Value es una esfera animada. Al pasar el ratón dice «Ver tu concepto» y al tocarla el concepto se abre en una ventana.
 - Las cards de Análisis, Mi evolución, Comunidad y Configuración ya no salen pegadas.
 - Las **insignias** son medallas de bronce, plata, oro y platino, con progreso en las que faltan. Tu última insignia (o la próxima) se ve en **Inicio**.
 
 ## WhatsApp → Mi diario — nuevo
+
 - En **Mi diario**, cada persona pulsa **Conectar WhatsApp**: se abre WhatsApp con un código y lo envía. Desde ahí, lo que escribe al número de The Value se guarda como nota en su diario del día, con la hora.
 - Las notas aparecen solas al lado de la página del día, sin recargar y sin tocar lo que estás escribiendo. Se pasan al texto (una o todas) o se borran.
 - El calendario, la búsqueda, el hábito «Mi diario» y la IA de Value cuentan también estas notas.
@@ -150,11 +167,13 @@ El panel se mueve según el MOTION SPEC («Soft 3D / Clay-Glass»), con los colo
 - Necesita el servidor y la Cloud API de WhatsApp (Meta). Pasos en `GUIA-HOSTINGER.md` → «WhatsApp → Mi diario». En **Administración → Resumen** ves si está activo y compruebas la conexión.
 
 ## IA de Value — nuevo
+
 - En **Análisis → IA de Value** y en una tarjeta de **Inicio**. La IA lee tus datos, tus respuestas y tu evolución, y te da su **concepto**: en qué momento estás, una puntuación de 0 a 100, tus fortalezas, qué trabajar y una acción para la semana.
 - Guarda el historial y enseña tu evolución. El coach también te avisa y te lo resume.
 - Sin clave de IA en el servidor, da un concepto automático con tus cifras. Es parte de Pro (se puede cambiar en Administración).
 
 ## Teléfono del coach — nuevo
+
 - Un teléfono **escondido en el borde derecho**. Cuando llega un mensaje, sale con un contador y aparece un aviso arriba, como una notificación del móvil. Al tocarlo se abre.
 - Dentro hay una conversación por mensajes con **Coach The Value**:
   - te recuerda tus prácticas de hoy y tus metas;
@@ -165,6 +184,7 @@ El panel se mueve según el MOTION SPEC («Soft 3D / Clay-Glass»), con los colo
 - Está en Pro y Básico. Si alguien escribe que quiere hacerse daño, responde con el 024 y el 112.
 
 ## Cuerpo: Ejercicios y Nutrición — nuevo
+
 - **Ejercicios:** rutinas para mujer, para hombre y para todos (glúteos, tonificación, fuerza, calistenia, HIIT, Tabata, core, movilidad). Al empezar se abre un entrenamiento guiado a pantalla completa:
   - cuenta atrás 3-2-1 al empezar y **música de entrenamiento** sin derechos de autor (se genera en el navegador; botón para quitarla);
   - **foto de cada ejercicio** (inicio y final), en la ficha y durante el entrenamiento;
@@ -177,7 +197,9 @@ El panel se mueve según el MOTION SPEC («Soft 3D / Clay-Glass»), con los colo
 - Las fotos de portada vienen de Unsplash (uso libre) y las de cada ejercicio de free-exercise-db (dominio público). Si no cargan, se ve un degradado o un icono.
 
 ## Servidor (Hostinger) — nuevo
+
 Todo lo necesario para tener cuentas reales y una base de datos. Los pasos están en **GUIA-HOSTINGER.md**.
+
 - **Se detecta solo.** Si la carpeta `api/` está instalada, la web y el panel la usan. Si no (archivo abierto en tu ordenador o un hosting sin PHP), todo sigue funcionando en modo demostración, como antes.
 - **Cuentas reales:** el registro de la web crea la cuenta en MySQL, con la contraseña cifrada (bcrypt). Al terminar, "Entrar a la app" abre el panel con la sesión ya iniciada.
 - **Tus datos en la nube:** el panel guarda cada cambio en el servidor y lo ves igual en el móvil y en el ordenador. Sin conexión, los cambios se guardan en el dispositivo y se envían al volver.
@@ -192,6 +214,7 @@ Todo lo necesario para tener cuentas reales y una base de datos. Los pasos está
 - **Administrador:** `install.php` crea la primera cuenta de administrador.
 
 ## Planes Pro y Básico — nuevo
+
 - **Pro** = Programa completo (64,44 €, pago único): todo The Value.
 - **Básico** = Mensual (9,99 €/mes): las prácticas diarias esenciales.
 - Lo decidí así porque son los dos planes que ya vendía la web. Precios, nombres y contenido se cambian en **Administración → Planes y precios (o Módulos)**.
@@ -202,12 +225,15 @@ Todo lo necesario para tener cuentas reales y una base de datos. Los pasos está
 - **10 días de Pro gratis:** cada cuenta nueva empieza con todo desbloqueado. Inicio muestra los días que quedan. Al terminar, si no hay plan, solo quedan abiertos Inicio y Configuración (los datos se conservan).
 
 ## Membresía en Mi perfil — nuevo
+
 - Arriba de **Configuración → Mi perfil** está "Tu membresía": plan actual, días de prueba, fecha de renovación e historial de pagos.
 - Botones para elegir Pro, Básico o renovar. Se abre una ventana para elegir plan y método (tarjeta con Stripe o PayPal).
 - La tabla "Qué incluye cada plan" ya no sale en Mi perfil.
 
 ## Panel de administración — constructor de módulos (nuevo)
+
 En **Configuración → Administración** o en `#admin` (solo administradores). Tiene un menú a la izquierda: Constructor, Contenido y Negocio.
+
 - **Módulos:** ordena las secciones de la app arrastrando, cámbiales el nombre y el icono, ocúltalas y decide qué incluye Básico. Crea **módulos nuevos** con bloques (texto, imagen, vídeo, tareas, preguntas, botones, rutinas, recetas…). Hay vista previa del menú y del módulo, y un botón **Publicar cambios**.
 - **Usuarios:** crear cuentas con contraseña y plan, asignar plan desde la lista, cambiar contraseña, correo, rol y estado, y borrar. Funciona con servidor y también en el modo de demostración.
 - Resumen con usuarios, pruebas, planes e ingresos, y "Ver la app como…" Pro, Básico o prueba terminada.
@@ -219,6 +245,7 @@ En **Configuración → Administración** o en `#admin` (solo administradores). 
 - **Sin servidor** hay un administrador de prueba: `admin@thevalue.test` / `admin123`. Lo que cambia se guarda en ese navegador y lo ve también la web principal abierta allí.
 
 ## Cambios en la web principal
+
 - **Estilo Apple (nuevo):**
   - **Menú «Nosotros»:** se abre al pasar el ratón, con una espera mínima para no abrirse al cruzarlo. Un clic lo deja fijo y otro lo cierra. Con teclado: Enter o flecha abajo, flechas y Escape. En móvil sigue en el menú ☰.
   - **Cabecera y menús de cristal:** el contenido se ve desenfocado detrás. El borde aparece solo al bajar y la cabecera ya no cambia de alto (no hay saltos).
@@ -258,9 +285,11 @@ En **Configuración → Administración** o en `#admin` (solo administradores). 
 - **Arreglos:** el margen de 8 px alrededor de toda la página y el pie, que tenía "Inspiración Membresía" en un solo enlace.
 
 ## Conectar los pagos de verdad
+
 Todo se configura arriba del primer `<script>` de `index.php`, en `window.TV_PAY`.
 
 **Stripe (tarjeta, Apple Pay, Google Pay)**
+
 1. En dashboard.stripe.com → Payment Links, crea un enlace por plan:
    - Pro · Programa completo: 64,44 € (pago único).
    - Básico · Mensual: 9,99 € al mes (suscripción).
@@ -272,6 +301,7 @@ Todo se configura arriba del primer `<script>` de `index.php`, en `window.TV_PAY
 La web añade el correo del cliente (`prefilled_email`), su referencia (`client_reference_id`) y el idioma español.
 
 **PayPal**
+
 1. En developer.paypal.com → Apps & Credentials, crea una app y copia el Client ID. Usa el de Sandbox para probar y el de Live para cobrar.
 2. Para el plan mensual, crea un plan de suscripción de 9,99 €/mes y copia su ID (empieza por `P-`).
 3. Pega los datos en `TV_PAY.paypal.clientId` y `TV_PAY.paypal.planMensual`.
@@ -283,6 +313,7 @@ Aparecen los botones oficiales de PayPal. El pago único se captura al aprobar. 
 **Con el servidor instalado** las claves secretas van en el `.env` y cada pago se confirma en el servidor (ver GUIA-HOSTINGER.md). En cuanto pones una clave real, los pagos de demostración se apagan solos.
 
 ## Registro e inicio de sesión
+
 - **Con servidor:** las cuentas viven en MySQL. El login del panel tiene "¿Olvidaste tu contraseña?".
 - **Sin servidor (demostración):** la cuenta creada en el registro sirve para entrar al panel en el mismo navegador (`localStorage`, clave `thevalue_accounts_v1`). No protege nada de verdad.
 - El usuario de prueba sigue disponible: `prueba@thevalue.test` / `prueba123`. Con servidor, lo crea `install.php` si marcas la casilla.
@@ -293,7 +324,12 @@ Aparecen los botones oficiales de PayPal. El pago único se captura al aprobar. 
 - Si el panel no está en `/app/`, cambia `TV_PAY.appUrl` en la web, `TV_SITE_URL` y `TV_API_BASE` en `backend/resources/panel/js/` (y reconstruye), y `API` al principio de `assets/panel/js/recuerdo.js`.
 
 ## Pendiente de vuestra parte
+
 - Los textos legales siguen teniendo campos por completar: razón social, NIF, domicilio, Registro Mercantil, correo de privacidad y correo de soporte. Se rellenan en Administración → Textos de la web. Mientras falten, la web muestra los huecos entre corchetes y Ayuda avisa al administrador.
 - Los textos legales están escritos con la ley española (RGPD, LOPDGDD). Si vas a vender también en Colombia, que un abogado revise la política (Ley 1581 de 2012).
 - La barra de Black Friday dice "60 % de descuento", pero el precio del Programa completo baja un 40 % (de 107,40 € a 64,44 €). Ya lo puedes corregir en Administración → Textos de la web.
 - En Inicio, los pasos y la membresía ya tienen ilustraciones. Siguen como marcadores el vídeo de la comunidad (mientras tanto se ve un ejemplo) y las imágenes del recorrido de 8 pasos en la vista ICP.
+
+---
+
+cambio de session git gh auth switch
