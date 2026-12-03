@@ -1,0 +1,52 @@
+Vídeos y audios de las meditaciones guiadas (voz de ElevenLabs).
+Sube aquí, con estos nombres exactos, los MP4 y los MP3 de cada parte.
+Los .vtt no hacen falta: los subtítulos ya van dentro de cada vídeo.
+Si falta un archivo, esa parte sale en la app como «en preparación».
+
+Abundancia 1 · «Abrir la mente a nuevas posibilidades» (6 partes)
+  abundancia-1-01.mp4 / .mp3   Introducción. Abrir la mente a nuevas posibilidades
+  abundancia-1-02.mp4 / .mp3   Primera etapa. Reconocer tu mentalidad actual
+  abundancia-1-03.mp4 / .mp3   Segunda etapa. Reconocer tu abundancia actual
+  abundancia-1-04.mp4 / .mp3   Tercera etapa. Visualizar tu mejor yo posible
+  abundancia-1-05.mp4 / .mp3   Cuarta etapa. Ampliar tus posibilidades
+  abundancia-1-06.mp4 / .mp3   Cierre. Una nueva forma de mirar
+
+Abundancia 2 · «Permitirte imaginar» (7 partes)
+  abundancia-2-01.mp4 / .mp3   Introducción. Permitirte imaginar
+  abundancia-2-02.mp4 / .mp3   Primera etapa. Tu día perfecto
+  abundancia-2-03.mp4 / .mp3   Segunda etapa. Conectar con tus experiencias deseadas
+  abundancia-2-04.mp4 / .mp3   Tercera etapa. Encuentro con tu yo futuro
+  abundancia-2-05.mp4 / .mp3   Cuarta etapa. El crecimiento que necesitas
+  abundancia-2-06.mp4 / .mp3   Quinta etapa. La contribución al mundo
+  abundancia-2-07.mp4 / .mp3   Cierre. Regresar con una dirección
+
+Abundancia 3 · «Dar dirección a tus deseos» (8 partes)
+  abundancia-3-01.mp4 / .mp3   Introducción. Dar dirección a tus deseos
+  abundancia-3-02.mp4 / .mp3   Primera etapa. Identificar tu deseo
+  abundancia-3-03.mp4 / .mp3   Segunda etapa. Visualizar el resultado deseado
+  abundancia-3-04.mp4 / .mp3   Tercera etapa. Reconocer el obstáculo
+  abundancia-3-05.mp4 / .mp3   Cuarta etapa. Crear tu plan de respuesta
+  abundancia-3-06.mp4 / .mp3   Quinta etapa. Ensayar el camino
+  abundancia-3-07.mp4 / .mp3   Sexta etapa. Compromiso con la acción
+  abundancia-3-08.mp4 / .mp3   Cierre
+
+Abundancia 4 · «La vida no siempre ocurre como esperamos» (8 partes)
+  abundancia-4-01.mp4 / .mp3   Introducción. La vida no siempre ocurre como esperamos
+  abundancia-4-02.mp4 / .mp3   Primera etapa. Construir tu lugar de calma
+  abundancia-4-03.mp4 / .mp3   Segunda etapa. Prepararte para la adversidad
+  abundancia-4-04.mp4 / .mp3   Tercera etapa. Ensayar una situación difícil
+  abundancia-4-05.mp4 / .mp3   Cuarta etapa. Entrenar tu capacidad de aprender
+  abundancia-4-06.mp4 / .mp3   Quinta etapa. Transformar la incertidumbre en confianza
+  abundancia-4-07.mp4 / .mp3   Sexta etapa. Tu nueva relación con las dificultades
+  abundancia-4-08.mp4 / .mp3   Cierre. La abundancia de poder responder
+
+Perdón · «Meditación para perdonar» (9 partes)
+  perdon-01.mp4 / .mp3   Llegar
+  perdon-02.mp4 / .mp3   Profundizar: conteo de 1 a 10
+  perdon-03.mp4 / .mp3   Etapa 1. Visualiza a la persona
+  perdon-04.mp4 / .mp3   Etapa 2. Expón tu caso, como en un tribunal
+  perdon-05.mp4 / .mp3   Etapa 3. Los valores afectados y las emociones
+  perdon-06.mp4 / .mp3   Etapa 4. Escucha su versión
+  perdon-07.mp4 / .mp3   Etapa 5. Perdona y abraza
+  perdon-08.mp4 / .mp3   Etapa 6. Mide la intensidad y repite
+  perdon-09.mp4 / .mp3   Volver

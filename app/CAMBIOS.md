@@ -1,5 +1,10 @@
 # The Value — rediseño del panel
 
+## 26 y 27 nov · Partes 1 a 6
+
+- Parte 1: ajustes de Tareas diarias. Parte 2: «Mi análisis» y «Mi evolución» (motor de inteligencia personal; IA por el servidor con `AI_API_KEY`). Parte 3: nivel de conciencia diario. Parte 4: Mapa de vida automático. Parte 5: pulido visual. Parte 6: meditaciones guiadas en vídeo (`app/dev/Assets/meditaciones/`).
+- Detalle: `CAMBIOS-26-NOV.md` y `CAMBIOS-27-NOV.md`.
+
 ## v=20261123l · Tareas diarias sin Pensamientos
 
 - Se quitó Pensamientos de Tareas diarias: tarjeta, menú de secciones, «Prácticas de hoy» en Inicio, biblioteca de Meditaciones y retos del plan. Los datos ya guardados no se borran.

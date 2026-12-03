@@ -1,3 +1,5 @@
-Imágenes de la web principal (vienen en el paquete del 24 de noviembre, carpeta img/):
-- comunidad-amigos.jpg, cuerpo-mente.jpg
-- inspiracion/*.jpg (25 retratos)
+Imágenes de la web principal:
+- comunidad-amigos.jpg, cuerpo-mente.jpg (paquete del 24 de noviembre)
+- inspiracion/*.jpg (25 retratos): descargados de Wikimedia Commons el 3-dic-2026 a 960 px de ancho,
+  desde las mismas fuentes que cita la página legal (backend/views/web/pages/legal.php, «Créditos de las fotografías»).
+  Si el diseñador tiene sus versiones recortadas, se pueden reemplazar con el mismo nombre.

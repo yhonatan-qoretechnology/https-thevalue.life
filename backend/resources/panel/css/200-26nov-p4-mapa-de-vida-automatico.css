@@ -1,0 +1,58 @@
+/* ================= 26 nov · Parte 4: Mapa de vida con lo que escribes ================= */
+.mva-sec{padding:22px 24px;}
+.mva-head{display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:14px; align-items:start;}
+.mva-ic{display:grid; place-items:center; flex:none; width:40px; height:40px; border-radius:14px; background:linear-gradient(135deg,#985091,#3DD6B5); color:#fff;}
+.mva-head h2{margin:2px 0 4px; font-size:18px; line-height:1.25;}
+.mva-head p{margin:0; max-width:64ch; font-size:14px; line-height:1.5; color:var(--muted);}
+.mva-sw{display:flex; align-items:center; gap:10px; padding:7px 8px 7px 14px; border-radius:999px; background:var(--surface-2); font-size:13px; font-weight:650; white-space:nowrap; cursor:pointer;}
+.mva-sug-h{display:flex; align-items:center; justify-content:space-between; gap:10px; margin:20px 0 10px;}
+.mva-sug-h b{font-size:14.5px;}
+.mva-list{display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr)); gap:10px;}
+.mva-item{display:flex; flex-direction:column; gap:8px; padding:16px; border:1px solid var(--border); border-radius:16px; background:var(--surface);}
+.mva-item-top{display:flex; align-items:center; justify-content:space-between; gap:8px;}
+.mva-src{display:inline-flex; align-items:center; gap:6px; min-width:0; font-size:12px; font-weight:650; color:var(--muted);}
+.mva-src svg{flex:none;}
+.mva-src span{overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.mva-year{flex:none; padding:2px 9px; border-radius:999px; background:var(--accent-soft); color:var(--accent); font-size:12px; font-weight:750; font-variant-numeric:tabular-nums;}
+.mva-item h4{margin:0; font-size:16px; line-height:1.3; text-wrap:pretty;}
+.mva-quote{margin:0; font-size:13.5px; line-height:1.55; color:var(--muted);}
+.mva-quote mark{padding:0 2px; border-radius:4px; background:color-mix(in srgb,var(--teal) 24%,transparent); color:var(--fg);}
+.mva-acts{display:flex; flex-wrap:wrap; gap:6px; margin-top:auto; padding-top:4px;}
+.mva-acts .btn{font-size:13px;}
+.mva-no{color:var(--muted);}
+.mva-more{margin-top:10px;}
+.mva-empty{display:flex; gap:8px; align-items:flex-start; margin:18px 0 0; padding:12px 14px; border-radius:14px; background:var(--surface-2); font-size:14px; line-height:1.5;}
+.mva-empty svg{flex:none; margin-top:2px; color:var(--teal);}
+.mva-recent{margin-top:18px; padding-top:14px; border-top:1px solid var(--border);}
+.mva-recent h3{margin:0 0 4px; font-size:14px;}
+.mva-recent ul{list-style:none; margin:0; padding:0;}
+.mva-recent li{display:flex; align-items:center; gap:6px; padding:8px 0; border-top:1px solid var(--border);}
+.mva-recent li:first-child{border-top:0;}
+.mva-r-t{flex:1; min-width:0; display:grid;}
+.mva-r-t b{font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.mva-r-t small{font-size:12px; color:var(--muted);}
+/* Aviso en Inicio */
+.mva-banner{grid-column:1 / -1; display:flex; align-items:center; gap:14px; padding:14px 18px; margin-bottom:16px;}
+.mva-banner .mva-ic{width:34px; height:34px; border-radius:12px;}
+.mva-banner p{flex:1; margin:0; line-height:1.45;}
+/* En la tarjeta del momento */
+.mva-badge{display:inline-flex; align-items:center; gap:4px; margin-right:6px; padding:1px 8px; border-radius:999px; background:var(--accent-soft); color:var(--accent); font-size:11px; font-weight:750; vertical-align:1px;}
+.mva-note{display:flex; gap:10px; align-items:flex-start; margin:0 0 12px; padding:12px 14px; border-radius:14px; background:color-mix(in srgb,var(--accent) 8%,var(--surface));}
+.mva-note svg{flex:none; margin-top:2px; color:var(--accent);}
+.mva-note p{margin:0; font-size:13.5px; line-height:1.5;}
+/* Aviso con «Deshacer» */
+.tv-toast.mva-snack{flex-wrap:wrap; gap:6px 10px; padding:10px 8px 10px 16px; border-radius:18px;}
+.mva-snack > svg{color:var(--teal);}
+.mva-snack-t{flex:1 1 180px; min-width:0;}
+.mva-snack-b{display:flex; gap:2px; margin-left:auto;}
+.mva-snack-b button{padding:6px 10px; border:0; border-radius:999px; background:transparent; color:inherit; font:inherit; font-weight:750; text-decoration:underline; text-underline-offset:3px; cursor:pointer; transition:background-color .15s ease;}
+.mva-snack-b button:focus-visible{outline:2px solid var(--teal); outline-offset:1px;}
+@media (hover:hover) and (pointer:fine){ .mva-snack-b button:hover{background:color-mix(in srgb,var(--surface) 18%,transparent);} }
+@media (max-width:640px){
+  .mva-sec{padding:18px 16px;}
+  .mva-head{grid-template-columns:auto minmax(0,1fr);}
+  .mva-sw{grid-column:1 / -1; justify-self:start;}
+  .mva-banner{flex-wrap:wrap;}
+  .mva-banner .btn{width:100%;}
+}
+.mva-recent > p{margin:0 0 6px; font-size:13px; color:var(--muted);}

@@ -1018,6 +1018,18 @@ function subscribeAll(){
     if(!(state.conceptLocalAt && Date.now()-state.conceptLocalAt < 25000)) state.valueConcepts = snap.exists ? (snap.data()||{}) : {};
     state.valueConceptsLoaded = true;
   });
+  loadOnce("tvMotor", function(){ return uDoc("config/motor"); }, function(snap){
+    if(!(state.tvMotorLocalAt && Date.now()-state.tvMotorLocalAt < 25000)) state.tvMotor = snap.exists ? (snap.data()||{}) : {};
+    state.tvMotorLoaded = true;
+  });
+  loadOnce("concienciaDiario", function(){ return uDoc("config/concienciaDiario"); }, function(snap){
+    if(!(state.concienciaDiarioLocalAt && Date.now()-state.concienciaDiarioLocalAt < 25000)) state.concienciaDiario = snap.exists ? (snap.data()||{}) : {};
+    state.concienciaDiarioLoaded = true;
+  });
+  loadOnce("mapaVidaAuto", function(){ return uDoc("config/mapaVidaAuto"); }, function(snap){
+    if(!(state.mapaVidaAutoLocalAt && Date.now()-state.mapaVidaAutoLocalAt < 25000)) state.mapaVidaAuto = snap.exists ? (snap.data()||{}) : {};
+    state.mapaVidaAutoLoaded = true;
+  });
   loadOnce("coachReminders", function(){ return uDoc("config/coachReminders"); }, function(snap){
     if(!(state.coachRemLocalAt && Date.now()-state.coachRemLocalAt < 25000)) state.coachReminders = snap.exists ? (snap.data()||{}) : {};
     state.coachRemindersLoaded = true;

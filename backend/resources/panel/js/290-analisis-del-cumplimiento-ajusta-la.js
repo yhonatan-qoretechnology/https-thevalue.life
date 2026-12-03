@@ -356,7 +356,7 @@ var CAMINO_NIVELES = [
     hecho:function(){ return state.purpose.some(function(p){ return p.category==="ayudar_mundo"; }); } },
   { n:4, etapa:"e1", title:"Descubre los niveles de conciencia",
     porque:"La evolución del ser humano no se mide solo por logros materiales, sino por el nivel de conciencia desde el que vive.",
-    aprender:"Los 16 principios de conciencia propuestos por Neale Donald Walsch: unidad, verdad, congruencia y los demás.",
+    aprender:"Los 16 principios de conciencia: unidad, verdad, congruencia y los demás.",
     reto:"Revisa los principios y evalúa honestamente cuánto los estás viviendo hoy.",
     ejercicio:["Lee las lecciones de Nivel de conciencia.","Evalúa del 1 al 10 cuánto vives cada principio en Recursos."],
     resultado:"Primera evaluación de tu nivel de conciencia, guardada en ICP → Nivel de conciencia.",

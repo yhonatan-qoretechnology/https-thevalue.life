@@ -1,0 +1,59 @@
+/* ==== 27 nov · Parte 6: meditaciones en vídeo por etapas ==== */
+.cra-player.medp{margin-bottom:12px;}
+.medp-aud{position:absolute; inset:0; background-size:cover; background-position:center; display:flex; align-items:flex-end;}
+.medp-aud::before{content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(18,14,22,.15) 0%, rgba(18,14,22,.55) 45%, rgba(18,14,22,.92) 100%);}
+.medp-aud-in{position:relative; width:100%; padding:18px 18px 16px; display:flex; flex-direction:column; gap:6px; color:#fff;}
+.medp-aud-k{font-size:12.5px; color:rgba(255,255,255,.78);}
+.medp-aud-in b{font-family:var(--font-display); font-size:clamp(18px,2.2vw,24px); font-weight:800; letter-spacing:-.01em; line-height:1.2;}
+.medp-aud audio{width:100%; margin-top:8px; height:40px; position:static;}
+
+.medp-bar{display:flex; align-items:center; gap:10px; margin-bottom:16px; flex-wrap:wrap;}
+.medp-nav{flex:none; width:38px; height:38px; display:grid; place-items:center; border-radius:50%; border:1.5px solid var(--border); background:var(--surface); color:var(--fg); cursor:pointer; transition:border-color .15s ease, background .15s ease;}
+.medp-nav:hover:not(:disabled){border-color:var(--border-strong);}
+.medp-nav:disabled{opacity:.4; cursor:default;}
+.medp-nav:focus-visible,.medp-mode button:focus-visible,.medp-it:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
+.medp-now{flex:1 1 220px; min-width:0; display:flex; flex-direction:column; gap:2px;}
+.medp-now span{font-size:12.5px; color:var(--muted);}
+.medp-now b{font-size:15px; line-height:1.3;}
+.medp-mode{flex:none; display:inline-flex; padding:3px; border-radius:999px; background:var(--surface); border:1.5px solid var(--border);}
+.medp-mode button{border:0; background:transparent; color:var(--muted); font:inherit; font-size:13px; font-weight:600; padding:6px 12px; border-radius:999px; cursor:pointer;}
+.medp-mode button[aria-pressed="true"]{background:var(--accent-soft); color:var(--fg);}
+
+.medp-etapas{margin:4px 0 16px;}
+.medp-etapas h3{font-size:16px; margin:0 0 10px; display:flex; align-items:baseline; gap:8px; flex-wrap:wrap;}
+.medp-etapas h3 small{font-size:12.5px; font-weight:500; color:var(--muted);}
+.medp-list{list-style:none; margin:0; padding:0; display:grid; gap:6px;}
+.medp-it{width:100%; display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:12px; padding:10px 12px; border-radius:12px; border:1.5px solid var(--border); background:var(--surface); color:var(--fg); font:inherit; text-align:left; cursor:pointer; transition:border-color .15s ease, background .15s ease;}
+.medp-it:hover{border-color:var(--border-strong);}
+.medp-it.is-on{border-color:var(--accent); background:var(--accent-soft);}
+.medp-n{width:28px; height:28px; border-radius:50%; display:grid; place-items:center; font-size:13px; font-weight:700; background:var(--accent-soft); color:var(--fg);}
+.medp-it.is-on .medp-n{background:var(--accent); color:#fff;}
+.medp-it.is-done .medp-n{background:var(--teal-soft, rgba(47,111,98,.16)); color:var(--teal-ink, var(--teal, #2f6f62));}
+.medp-it-t{display:flex; flex-direction:column; gap:2px; min-width:0;}
+.medp-it-t b{font-size:14px; line-height:1.3;}
+.medp-it-t small{font-size:12.5px; color:var(--muted);}
+.medp-ic{color:var(--muted);}
+.medp-it.is-on .medp-ic{color:var(--accent);}
+
+.medp-ov{position:absolute; inset:0; z-index:2; display:grid; place-items:center; padding:20px; background:rgba(18,14,22,.72); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); color:#fff; text-align:center;}
+.medp-ov.is-soon{background:radial-gradient(120% 90% at 50% 0%, #6A47B8 0%, #2A1B3D 60%, #120E16 100%);}
+.medp-ov-in{display:flex; flex-direction:column; align-items:center; gap:8px; max-width:440px;}
+.medp-ov-k{font-size:12.5px; color:rgba(255,255,255,.78);}
+.medp-ov-in b{font-family:var(--font-display); font-size:clamp(18px,2.2vw,22px); font-weight:800; line-height:1.25;}
+.medp-ov-s{font-size:14px; color:rgba(255,255,255,.82);}
+.medp-ov-s i{font-style:normal; font-variant-numeric:tabular-nums;}
+.medp-ov-ic{width:60px; height:60px; border-radius:50%; display:grid; place-items:center; background:rgba(255,255,255,.14); margin-bottom:4px;}
+.medp-ov-b{display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-top:6px;}
+.medp-ov-b .btn:not(.primary){background:rgba(255,255,255,.12); color:#fff; border-color:rgba(255,255,255,.28);}
+
+@media (max-width:600px){
+  .medp-bar{gap:8px;}
+  .medp-mode{order:4; width:100%; justify-content:center;}
+  .medp-mode button{flex:1;}
+  .medp-ov{padding:12px;}
+  .medp-ov-in b{font-size:17px;}
+  .medp-ov-s{font-size:13px;}
+}
+@media (prefers-reduced-motion: reduce){
+  .medp-nav,.medp-it{transition:none;}
+}

@@ -26,6 +26,14 @@ GUIA-HOSTINGER.md   ← guía paso a paso para publicarlo en Hostinger
 ```
 Súbelo tal cual a tu hosting. La web queda en `tudominio.com/` y el panel en `tudominio.com/app/`.
 
+## Cambios del 26 y 27 de noviembre (partes 1 a 6) — integrados
+- **Parte 1:** ajustes de Tareas diarias. **Parte 2:** motor de inteligencia personal con «Mi análisis» y «Mi evolución». **Parte 3:** nivel de conciencia diario. **Parte 4:** el Mapa de vida se llena solo con lo que escribes. **Parte 5:** pulido visual de toda la app. **Parte 6:** meditaciones guiadas en vídeo (Abundancia 1-4 y Perdón, un vídeo por etapa).
+- **IA de «Mi análisis»:** usa la clave `AI_API_KEY` del `.env` (límite por persona: `AI_PER_HOUR`). Sin clave, la app muestra el análisis local y avisa al administrador.
+- **Vídeos de las meditaciones:** se suben a `app/dev/Assets/meditaciones/` con los nombres de su `LEEME.txt` (no van en git). Si falta uno, esa parte sale «en preparación».
+- Contenido: definiciones sin autores en catálogos y fichas; la regla de 9 de 10 valores pasa a ser un aviso.
+- Cada parte tiene su módulo en `backend/resources/panel/` (JS `231`, `391`-`395`; CSS `170`-`220`). Ni la web ni la API cambian.
+- Detalle de los paquetes: `app/CAMBIOS-26-NOV.md` y `app/CAMBIOS-27-NOV.md`.
+
 ## Cambios del 25 de noviembre (partes 1 a 5) — integrados
 - **Parte 1 (+2):** país en el registro y en la app (Colombia o España); Nutrición busca en los alimentos de cada país (21.364 de Colombia y 32.414 de España, en `assets/panel/data/`); «¿Qué comiste?» registra una comida entera. Si cambias los archivos de alimentos, sube `TV_FOOD_DB_VER` en el módulo `370-nutricion-alimentos-segun-tu-pais.js` y reconstruye.
 - **Parte 3:** 116 ejercicios, 24 rutinas y «Crea tu rutina» (se guarda en `config/workoutCustom`). **Parte 4:** Físico con composición corporal, evolución, entrenamiento, equilibrio muscular y récords; medida del cuello. **Parte 5:** lecciones sin autores, con índice y temas en fichas.

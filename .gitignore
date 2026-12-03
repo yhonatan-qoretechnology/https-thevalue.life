@@ -15,3 +15,7 @@ backend/storage/media-tmp/*
 uploads/*
 !uploads/.htaccess
 !uploads/index.html
+
+# Vídeos y audios de las meditaciones (se suben al servidor aparte)
+app/dev/Assets/meditaciones/*
+!app/dev/Assets/meditaciones/LEEME.txt

@@ -1,0 +1,150 @@
+/* ================= 26 nov · Parte 5: pulido visual de toda la app =================
+   Misma marca, mismos colores y mismas formas. Solo legibilidad, móvil y detalles.
+   (Las reglas de «tinta» para chips de color las añade build_v3.py al final, generadas
+   a partir de las reglas que ponen texto de color sobre su fondo suave.) */
+
+/* 1. Texto secundario un poco más oscuro en tema claro: pasa de 4,4:1 a 4,9:1 sobre el fondo */
+@media (prefers-contrast:no-preference){
+  :root{--muted:#66666B;}
+}
+/* Tintas para texto de color sobre fondos suaves (en oscuro, el mismo color de siempre) */
+:root{--teal-ink:#08735E; --gold-ink:#A6450C; --rose-ink:#AE3E5F;}
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){--teal-ink:var(--teal); --gold-ink:var(--gold); --rose-ink:var(--accent-2);} }
+:root[data-theme="dark"]{--teal-ink:var(--teal); --gold-ink:var(--gold); --rose-ink:var(--accent-2);}
+/* Texto de color sobre blanco que no llegaba a 4,5:1 */
+.tv-status.green,.is-down,.tv-fis-changes b.is-down{color:var(--teal-ink);}
+.tv-status.orange{color:var(--gold-ink);}
+.tv-status.rose,.tv-routine-goal,.tv-mem-eyebrow{color:var(--rose-ink);}
+/* Avisos de experiencia: el color de cada dimensión, mezclado con el texto para que se lea en claro y en oscuro */
+.exp-pill-txt b{color:color-mix(in srgb,var(--exp-c,var(--accent)) 62%,var(--fg));}
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .cpe-k > span{color:var(--accent);} }
+:root[data-theme="dark"] .cpe-k > span{color:var(--accent);}
+/* Misiones bloqueadas: se siguen viendo apagadas, pero se leen */
+.camino-nivel-row.locked{opacity:.72;}
+.camino-nivel-sub{color:var(--muted);}
+
+/* 2. Nada por debajo de 11 px en etiquetas que se leen (los ejes de gráficas y los puntos de escala se quedan) */
+.day-info .label,.tile-label,.post-cat-chip,.post-pinned-chip,.post-author-badges,.dm-time,
+.gam-streak-best,.gam-badge .gam-badge-desc,.home-featured-kicker,.journal-cal-dow,.tv-bottom-tab,
+.tv-plan-meal small,.tv-exm-tag,.gam-badge-tier,.lp2-eyebrow,.lp2-pilar-eyebrow,.cg-badge,.cg-cat,
+.tv-mc-badge,.tv-mc-res-kcal small,.tv-fis-seg em,.tv-routine-media .tv-badge,#main .tv-recipe-media .tv-badge{font-size:11px;}
+.stat .l,.profile-stat .l,.status-chip,.comment-meta,.camino-nivel-sub{font-size:11.5px;}
+
+/* 3. Tipografía: titulares sin palabras sueltas, párrafos con mejor corte (sin pisar reglas propias) */
+:where(h1,h2,h3,h4,.section-title,.lesson-module-title,.rc-memo-title){text-wrap:balance;}
+:where(p,.sub,li,figcaption,blockquote,.desc){text-wrap:pretty;}
+:where(.tv-kpi-value,.tv-tile2-val,.stat .v,.big,time){font-variant-numeric:tabular-nums;}
+
+/* 4. Móvil: la fecha cabe en una sola fila (antes eran dos tarjetas apiladas en cada pantalla) */
+@media (max-width:560px){
+  .day-row{flex-wrap:nowrap;}
+  .day-row.has-head{flex-wrap:wrap;}
+  .day-row .date-card{flex:1 1 auto; min-width:0; padding-right:14px;}
+  .day-row .date-nav{flex:none; width:auto; justify-content:flex-end;}
+  .day-info .big,.day-info .label{white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  /* El día ya se lee en la tarjeta: el selector de fecha queda como un botón de calendario */
+  .day-row .date-nav input[type=date]{position:relative; flex:none; width:40px; height:38px; padding:0; border-radius:50%; text-align:center; color:transparent; cursor:pointer;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231D1D1F' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='5' width='17' height='15.5' rx='2'/%3E%3Cpath d='M3.5 9.5h17M8 3v4M16 3v4'/%3E%3C/svg%3E") center / 18px 18px no-repeat;}
+  .day-row .date-nav input[type=date]::-webkit-datetime-edit{opacity:0;}
+  .day-row .date-nav input[type=date]::-webkit-calendar-picker-indicator{position:absolute; inset:0; width:auto; height:auto; margin:0; opacity:0; cursor:pointer;}
+  .day-row .date-nav input[type=date]:hover,.day-row .date-nav input[type=date]:focus{background-color:var(--surface-2);}
+}
+@media (max-width:560px) and (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .day-row .date-nav input[type=date]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F5F5F7' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='5' width='17' height='15.5' rx='2'/%3E%3Cpath d='M3.5 9.5h17M8 3v4M16 3v4'/%3E%3C/svg%3E");}
+}
+@media (max-width:560px){
+  :root[data-theme="dark"] .day-row .date-nav input[type=date]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F5F5F7' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='5' width='17' height='15.5' rx='2'/%3E%3Cpath d='M3.5 9.5h17M8 3v4M16 3v4'/%3E%3C/svg%3E");}
+}
+
+/* Si estás viendo otro día aparece «Hoy»: entonces la fecha vuelve a su propia fila, para que se lea entera */
+@media (max-width:560px){
+  .day-row:has(#today-btn:not([hidden])){flex-wrap:wrap;}
+  .day-row:has(#today-btn:not([hidden])) .date-card{flex:1 1 100%;}
+  .day-row:has(#today-btn:not([hidden])) .date-nav{flex:1 1 100%; justify-content:space-between;}
+  .day-row:has(#today-btn:not([hidden])) .date-nav input[type=date]{flex:1; width:auto; border-radius:999px; color:var(--fg); background-image:none !important;}
+  .day-row:has(#today-btn:not([hidden])) .date-nav input[type=date]::-webkit-datetime-edit{opacity:1;}
+}
+
+/* 5. Filas de pestañas y chips con scroll lateral: el borde se desvanece donde hay más (lo marca app.js) */
+[data-tvx-fade="e"]{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent); mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent);}
+[data-tvx-fade="s"]{-webkit-mask-image:linear-gradient(90deg,transparent,#000 40px); mask-image:linear-gradient(90deg,transparent,#000 40px);}
+[data-tvx-fade="se"]{-webkit-mask-image:linear-gradient(90deg,transparent,#000 40px,#000 calc(100% - 40px),transparent); mask-image:linear-gradient(90deg,transparent,#000 40px,#000 calc(100% - 40px),transparent);}
+
+/* 6. Pantallas táctiles: zona de toque de al menos 40 px sin mover nada de sitio */
+@media (pointer:coarse){
+  .fz-link,.tv-link,.tvmx-link,.tv-linkbtn,.home-featured-dot,.post-util-btn,.status-chip,.icp-head-cta-info{position:relative;}
+  .fz-link::after,.tv-link::after,.tvmx-link::after,.tv-linkbtn::after{content:""; position:absolute; inset:-10px -4px;}
+  .home-featured-dot::after{content:""; position:absolute; inset:-17px -4px;}
+  .post-util-btn::after,.icp-head-cta-info::after{content:""; position:absolute; inset:-7px;}
+  .status-chip::after{content:""; position:absolute; inset:-8px -2px;}
+}
+
+/* 7. Imágenes: aparecen con un fundido corto al terminar de cargar, en vez de «saltar» (lo marca app.js) */
+img.tvx-img-wait{opacity:0;}
+img.tvx-img-in{transition:opacity .35s cubic-bezier(.23,1,.32,1);}
+@media (prefers-reduced-motion:reduce){ img.tvx-img-wait{opacity:1;} img.tvx-img-in{transition:none;} }
+
+/* Tinta legible para chips de color (generado) */
+.config-saved-badge,
+.post-source-chip,
+.icp-streak-pill,
+.ve-pill-pos,
+.toggle-opt.on-healthy.selected,
+.status-chip.logrado,
+.tv-delta,
+.tv-auth-ok,
+.tv-plan-pill.is-basic,
+.tv-co-cur,
+.tv-adm3-mode.is-server,
+.tv-wa-ok,
+.lp2-tag-c,
+.lp2-pilar-row.done .lp2-pilar-count,
+.sug-today.done,
+.sug-mine,
+.tv-diet-badge.is-on,
+.tv-aver.is-ok,
+.rc-st.is-ok,
+.val-focus-n.is-ok,
+.val-tag.is-ok,
+.fz-tag.is-fort,
+.pp-step.is-done,
+.vd-ref.is-c,
+.vd-wk.is-reto,
+.rt-card.is-cumplido .rt-status,
+.tv-mc-badge,
+.tv-wb-ex.is-in .tv-wb-ex-add,
+.tv-fis-chip.is-ok,
+.tv-fis-delta.is-down,
+.tv-les-parts .tag.t-bien,
+.tv-les-nav-ok,
+.tvh-row.tvh-up .tvh-ch b,
+.tvmx-conf.is-alta,
+.tvmx-tipo.is-dicho{color:var(--teal-ink);}
+.pill.cardio,
+.status-chip.trabajando,
+.banner,
+.reminder-banner,
+.post-pinned-chip,
+.post-author-badges,
+.pill.gold,
+.icp-streak-pill,
+.tv-co-save,
+.tv-co-demo,
+.tv-plan-pill.is-own,
+.tv-mod-flag,
+.lp2-tag-p,
+.lp2-pilar-count.started,
+.val-tag.is-gap,
+.val-chip-b,
+.fz-tag.is-apr,
+.rt-msg,
+.tv-fis-chip.is-warn,
+.tvh-row.tvh-down .tvh-ch b,
+.tvmx-conf.is-baja,
+.tvmx-tipo.is-hipotesis,
+.tvmx-badge{color:var(--gold-ink);}
+.tv-plan-pill.is-mix,
+.lp2-tag-e,
+.fz-tag.is-eme,
+.vd-ref.is-e,
+.tvmx-badge.is-clara{color:var(--rose-ink);}
