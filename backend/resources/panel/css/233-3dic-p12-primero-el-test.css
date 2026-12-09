@@ -1,0 +1,29 @@
+
+/* ==== 3 dic · Parte 12: primero el test, luego las tareas ==== */
+.p12-tablock{display:inline-grid; place-items:center; width:18px; height:18px; margin-left:6px; border-radius:50%; background:var(--surface-3); color:var(--muted); vertical-align:middle;}
+.p12-is-locked{color:var(--muted);}
+.p12-lock{max-width:720px; margin:0 auto; display:flex; flex-direction:column; align-items:flex-start; gap:10px; padding:28px;}
+.p12-lock-ic{width:48px; height:48px; border-radius:16px; display:grid; place-items:center; background:var(--accent-soft); color:var(--accent);}
+.p12-lock h2{margin:6px 0 0; font-size:22px;}
+.p12-lock .sub{margin:0; max-width:56ch;}
+.p12-how{margin:6px 0 0; font-weight:600; font-size:14px;}
+.p12-quiz{width:100%; display:flex; flex-direction:column; gap:16px; margin-top:8px;}
+.p12-q{border:0; padding:0; margin:0; min-width:0;}
+.p12-q legend{display:flex; gap:10px; align-items:baseline; padding:0; margin-bottom:8px; font-size:15px; font-weight:600; line-height:1.4;}
+.p12-q legend span{flex:none; width:24px; height:24px; border-radius:50%; display:grid; place-items:center; background:var(--surface-2); color:var(--muted); font-size:12.5px; font-weight:700;}
+.p12-opts{display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px;}
+.p12-o{position:relative; display:grid; place-items:center; text-align:center; min-height:44px; padding:6px 8px; border:1.5px solid var(--border); border-radius:12px; background:var(--surface); font-size:13px; font-weight:600; cursor:pointer; transition:border-color .16s ease, background .16s ease, color .16s ease;}
+.p12-o input{position:absolute; opacity:0; pointer-events:none;}
+.p12-o.is-on{border-color:var(--accent); background:var(--accent); color:#fff;}
+.p12-o:has(input:focus-visible){outline:2px solid var(--accent); outline-offset:2px;}
+@media (hover:hover) and (pointer:fine){ .p12-o:not(.is-on):hover{border-color:var(--accent);} }
+.p12-err{margin:0; min-height:1.2em; color:var(--danger); font-size:13.5px; font-weight:600;}
+.p12-send{align-self:flex-start;}
+@media (max-width:600px){
+  .p12-lock{padding:20px;}
+  .p12-opts{grid-template-columns:1fr;}
+  .p12-o{place-items:center start; text-align:left; padding:8px 14px;}
+  .p12-send{align-self:stretch; justify-content:center;}
+}
+@media (prefers-reduced-motion: reduce){ .p12-o{transition:none;} }
+.p12-page{grid-column:1 / -1; width:100%;}

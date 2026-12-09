@@ -5,13 +5,12 @@
  */
 ?>
 <!doctype html>
-<html lang="es">
+<html lang="es" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>The Value</title>
-<meta name="theme-color" content="#EEEEF1" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0B0A0E" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#EEEEF1">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='64' y2='64' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%23F07623'/%3E%3Cstop offset='.5' stop-color='%23B95C69'/%3E%3Cstop offset='1' stop-color='%236A4398'/%3E%3C/linearGradient%3E%3Cmask id='m'%3E%3Crect width='64' height='64' fill='%23fff'/%3E%3Ccircle cx='32' cy='32' r='10.8' fill='%23000'/%3E%3C/mask%3E%3C/defs%3E%3Cg fill='url(%23g)'%3E%3Cg mask='url(%23m)'%3E%3Crect x='3.4' y='3.4' width='27.6' height='27.6' rx='4.6'/%3E%3Crect x='33' y='3.4' width='27.6' height='27.6' rx='4.6'/%3E%3Crect x='3.4' y='33' width='27.6' height='27.6' rx='4.6'/%3E%3Crect x='33' y='33' width='27.6' height='27.6' rx='4.6'/%3E%3C/g%3E%3Ccircle cx='32' cy='32' r='8.6'/%3E%3C/g%3E%3C/svg%3E">
 <script src="<?= $asset('assets/panel/js/tema.js') ?>"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">

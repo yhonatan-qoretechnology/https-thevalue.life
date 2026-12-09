@@ -1,0 +1,42 @@
+
+/* ==== 3 dic · Parte 11: la comunidad como red social ==== */
+.tv-rail-btn[data-tab="comunidad"]{background:var(--brand-grad) !important; color:#fff !important; box-shadow:0 4px 12px rgba(122,63,176,.28);}
+.tv-rail-btn[data-tab="comunidad"].active{ box-shadow:0 0 0 3px var(--surface), 0 0 0 5px var(--accent);}
+.tab-btn[data-tab="comunidad"], .you-menu-item[data-tab="comunidad"]{color:var(--accent); font-weight:700;}
+.tv-bottom-tab[data-tab="comunidad"] svg{color:var(--accent);}
+
+.p11-lvl{display:inline-flex; align-items:center; padding:2px 8px; border-radius:999px; background:var(--gold-soft); color:var(--gold-ink, #A6450C); font-size:11.5px; font-weight:700; white-space:nowrap; font-variant-numeric:tabular-nums;}
+.p11-demo{display:inline-flex; align-items:center; padding:2px 7px; border-radius:6px; border:1px solid var(--border-strong); color:var(--muted); font-size:10.5px; font-weight:700; letter-spacing:.02em; white-space:nowrap;}
+.p11-stories{display:flex; gap:14px; overflow-x:auto; padding:14px 16px; scrollbar-width:none; overscroll-behavior-x:contain;}
+.p11-stories::-webkit-scrollbar{display:none;}
+.p11-story{flex:none; width:68px; display:flex; flex-direction:column; align-items:center; gap:6px; background:none; border:0; padding:0; font:inherit; color:var(--fg); cursor:pointer;}
+.p11-story-ring{position:relative; width:62px; height:62px; border-radius:50%; padding:3px; background:var(--brand-grad); display:grid; place-items:center;}
+.p11-story.is-me .p11-story-ring{background:var(--border-strong);}
+.p11-story-ring img, .p11-story-ph{width:100%; height:100%; border-radius:50%; object-fit:cover; border:2px solid var(--surface); background:var(--surface-2); display:grid; place-items:center; font-weight:700; color:var(--accent);}
+.p11-story-ring i{position:absolute; right:-3px; bottom:-3px; min-width:22px; height:22px; padding:0 5px; border-radius:11px; background:var(--fg); color:var(--surface); border:2px solid var(--surface); font-style:normal; font-size:11px; font-weight:700; display:grid; place-items:center; font-variant-numeric:tabular-nums;}
+.p11-story small{max-width:68px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; color:var(--muted);}
+.p11-story:focus-visible{outline:2px solid var(--accent); outline-offset:3px; border-radius:12px;}
+@media (hover:hover) and (pointer:fine){ .p11-story:hover small{color:var(--fg);} }
+
+.p11-feed{max-width:680px; margin:0 auto; width:100%; display:flex; flex-direction:column; gap:14px;}
+.p11-feed > *{margin-top:0 !important; margin-bottom:0 !important;}
+.p11-post{gap:12px;}
+.p11-post .post-head .avatar{width:44px; height:44px; box-shadow:0 0 0 2px var(--surface), 0 0 0 4px var(--accent-soft);}
+.p11-post .post-author-wrap{flex-wrap:wrap;}
+.p11-post .post-text{font-size:15.5px; line-height:1.55;}
+.p11-post .post-media{margin:2px -4px; border-radius:16px;}
+.p11-post .post-media.n1 img{width:100%; max-height:560px; object-fit:cover; display:block;}
+.p11-post .post-actions{padding-top:10px; border-top:1px solid var(--border);}
+.p11-city::after{content:"·"; margin-left:6px;}
+.p11-msg{margin-left:auto;}
+.p11-admin{display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:12px; align-items:center;}
+.p11-admin-ic{width:34px; height:34px; border-radius:11px; display:grid; place-items:center; background:var(--accent-soft); color:var(--accent);}
+.p11-admin b{display:block; font-size:14px;} .p11-admin small{display:block; color:var(--muted); font-size:12.5px; line-height:1.4;}
+.p11-pfmeta{display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; margin:6px 0 10px;}
+.p11-meta{display:inline-flex; align-items:center; gap:5px; font-size:13px; color:var(--muted);}
+.p11-live{display:inline-flex; align-items:center; gap:6px; padding:3px 9px; border-radius:999px; background:var(--teal-soft); color:var(--teal-ink, #08735E); font-size:12px; font-weight:700; margin-right:8px;}
+.p11-live i{width:7px; height:7px; border-radius:50%; background:currentColor; animation:p11pulse 1.6s ease-in-out infinite;}
+@keyframes p11pulse{0%,100%{opacity:1} 50%{opacity:.35}}
+.near-item-t b .p11-lvl, .near-item-t b .p11-demo{vertical-align:middle; font-weight:700;}
+@media (max-width:600px){ .p11-admin{grid-template-columns:auto minmax(0,1fr);} .p11-admin .btn{grid-column:1 / -1;} }
+@media (prefers-reduced-motion: reduce){ .p11-live i{animation:none;} }

@@ -1135,7 +1135,7 @@ function saveSettingsSection(sectionKey, sectionObj){
   applySettingsSideEffects();
 }
 function applySettingsSideEffects(){
-  var theme = state.settings.prefs.theme;
+  var theme = "light";   /* solo modo claro */
   var root = document.documentElement, prevTheme = root.getAttribute('data-theme');
   var nextTheme = (theme==="dark" || theme==="light") ? theme : null;
   if(prevTheme!==nextTheme && root.classList && applySettingsSideEffects._ran){

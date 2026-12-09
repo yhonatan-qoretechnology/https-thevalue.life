@@ -456,7 +456,7 @@ tvWkCatalogHTML = function(){
     '<p class="tv-wk-count tv-span-all">'+list.length+(list.length===1 ? ' rutina' : ' rutinas')+'</p>'+
     (list.length ? '<div class="tv-body-block tv-span-all tv-routine-grid'+(anim?' tv-anim-in':'')+'">'+list.map(function(r, i){ return tvWkCardHTML(r, i, w); }).join('')+'</div>'
       : '<div class="card empty tv-span-all"><p class="sub">No hay rutinas con esos filtros. Prueba con otra zona u objetivo, o <button type="button" class="tv-link" data-wk-build>crea la tuya</button>.</p></div>')+
-    '<p class="tv-body-note tv-span-all">'+iconSVG('info',13)+'<span>Calorías estimadas para '+tvNum(w.kg,1)+' kg'+(w.src==="estimado" ? ' (añade tu peso en Físico → Medidas o en Nutrición para afinarlas)' : '')+', con los valores MET del Compendio de Actividades Físicas.</span></p>';
+    '<p class="tv-body-note tv-span-all">'+iconSVG('info',13)+'<span>Calorías estimadas para '+tvNum(w.kg,1)+' kg'+(w.src==="estimado" ? ' (añade tu peso en Mi perfil › Tu físico para afinarlas)' : '')+', con los valores MET del Compendio de Actividades Físicas.</span></p>';
 };
 function tvWkMineHTML(){
   if(state.db && !state.wkCustomLoaded) return '<div class="tv-span-all">'+loadingOrStuckCard("Mis rutinas", true)+'</div>';

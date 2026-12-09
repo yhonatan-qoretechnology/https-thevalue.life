@@ -171,10 +171,6 @@ function tvRenderRail(){
   var el = document.getElementById('tv-rail'); if(!el) return;
   var dark = tvEffectiveTheme()==="dark";
   var html =
-    '<div class="tv-rail-group tv-rail-theme" role="group" aria-label="Tema de color">'+
-      '<button type="button" class="tv-rail-btn'+(dark?'':' on')+'" data-tv-theme-set="light" aria-pressed="'+(dark?'false':'true')+'" aria-label="Modo claro" data-tip="Modo claro">'+iconSVG('sun',18)+'</button>'+
-      '<button type="button" class="tv-rail-btn'+(dark?' on':'')+'" data-tv-theme-set="dark" aria-pressed="'+(dark?'true':'false')+'" aria-label="Modo oscuro" data-tip="Modo oscuro">'+iconSVG('moon',17)+'</button>'+
-    '</div>'+
     '<nav class="tv-rail-group tv-rail-nav" aria-label="Más secciones">'+TV_RAIL_TABS.map(tvRailBtnHTML).join('')+'</nav>'+
     '<div class="tv-rail-group tv-rail-foot">'+
       '<button type="button" class="tv-rail-btn'+(state.activeTab==="config" && state.configSection==="ayuda"?' active':'')+'" data-tv-go="config:ayuda" data-tip="Ayuda y soporte" aria-label="Ayuda y soporte">'+iconSVG('help',19)+'</button>'+

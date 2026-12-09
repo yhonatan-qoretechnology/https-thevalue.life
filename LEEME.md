@@ -28,6 +28,14 @@ GUIA-HOSTINGER.md   ← guía paso a paso para publicarlo en Hostinger
 
 Súbelo tal cual a tu hosting. La web queda en `tudominio.com/` y el panel en `tudominio.com/app/`.
 
+## Cambios del 3 y 4 de diciembre (partes 8 a 17) — integrados
+
+- **Parte 8:** Visualización usa los mismos vídeos de Abundancia. **Parte 9:** perfil y registro. **Parte 10:** Cuerpo conectado al perfil. **Parte 11:** la comunidad como red social. **Parte 12:** primero el test, luego las tareas. **Parte 13:** las 37 meditaciones del Libro Maestro. **Parte 14:** un vídeo por meditación. **Parte 15:** solo modo claro (sin botón de tema). **Parte 16:** tests con respuestas concretas en vez de puntuar del 1 al 10. **Parte 17:** duración real de las meditaciones.
+- **Vídeos de las meditaciones (parte 14):** van en subcarpetas por módulo, `app/dev/Assets/meditaciones/<carpeta>/<archivo>.mp4` (y `.mp3`), con los nombres exactos de `app/dev/Assets/meditaciones/LEEME.txt`. No van en git. Si falta uno, esa meditación sale «Vídeo en preparación» y se puede leer el guion.
+- Lo nuevo se guarda en `config/settings.profile` (`modTests`, `planChecks`). No hay que tocar la base de datos ni el `.env`.
+- Cada parte tiene su módulo en `backend/resources/panel/` (JS `3960`-`3967`; CSS `230`-`236`). El modo claro se fija en `assets/panel/js/tema.js` y en los dos layouts.
+- Detalle del paquete: `app/CAMBIOS-03-DIC.md`.
+
 ## Cambios del 26 y 27 de noviembre (partes 1 a 6) — integrados
 
 - **Parte 1:** ajustes de Tareas diarias. **Parte 2:** motor de inteligencia personal con «Mi análisis» y «Mi evolución». **Parte 3:** nivel de conciencia diario. **Parte 4:** el Mapa de vida se llena solo con lo que escribes. **Parte 5:** pulido visual de toda la app. **Parte 6:** meditaciones guiadas en vídeo (Abundancia 1-4 y Perdón, un vídeo por etapa).

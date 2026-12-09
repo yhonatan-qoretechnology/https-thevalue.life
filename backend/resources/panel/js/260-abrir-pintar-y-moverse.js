@@ -471,8 +471,6 @@ function configPreferenciasHTML(){
   var home = TABS.filter(function(t){ return t.id!=="config" && t.id!=="notificaciones"; });
   return '<p class="tv-set-intro">'+iconSVG('check',13)+'<span>Los cambios se aplican y se guardan al momento.</span></p>'+
     tvSetCardHTML('look', 'Apariencia', '',
-      tvSetRowHTML('Tema', 'Automático sigue el modo claro u oscuro de tu dispositivo.',
-        tvSetSegHTML('theme', pr.theme || 'auto', [{v:'auto', l:'Automático'}, {v:'light', l:'Claro', icon:'sun'}, {v:'dark', l:'Oscuro', icon:'moon'}], 'Tema')) +
       tvSetRowHTML('Densidad', 'Compacta junta un poco más las tarjetas para ver más en pantalla.',
         tvSetSegHTML('density', pr.density || 'comodo', [{v:'comodo', l:'Cómoda'}, {v:'compacto', l:'Compacta'}], 'Densidad'))) +
     tvSetCardHTML('time', 'Fecha y hora', '',

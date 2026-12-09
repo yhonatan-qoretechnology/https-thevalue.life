@@ -1,2 +1,2 @@
-/* Tema claro/oscuro guardado: se aplica antes de pintar la página (sin parpadeo). */
-try{var t=localStorage.getItem("thevalue_theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);}catch(e){}
+/* Solo modo claro (4 dic · parte 15): se fija antes de pintar la página y se guarda «light» por si quedaba «dark» de antes. */
+try{document.documentElement.setAttribute("data-theme","light");localStorage.setItem("thevalue_theme","light");}catch(e){}

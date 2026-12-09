@@ -1,0 +1,14 @@
+
+/* ==== 3 dic · Parte 13: las 37 meditaciones del Libro Maestro ==== */
+.p13-facts{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 20px;}
+.p13-facts .is-w{grid-column:1 / -1;}
+.p13-facts dd{line-height:1.55;}
+.p13-cod{display:inline-flex; margin-left:8px; padding:3px 9px; border-radius:999px; background:var(--surface-2); color:var(--muted); font-size:12px; font-weight:700; vertical-align:middle;}
+.p13-aviso{display:flex; gap:10px; align-items:flex-start; margin:0 0 4px; padding:12px 14px; border-radius:14px; background:var(--gold-soft); color:var(--gold-ink, #A6450C); font-size:13.5px; line-height:1.5;}
+.p13-aviso svg{flex:none; margin-top:2px;}
+.p13-note{display:flex; gap:8px; align-items:flex-start; margin:10px 0 0; color:var(--muted); font-size:13px; line-height:1.45;}
+.p13-note svg{flex:none; margin-top:2px;}
+.p13-guion .med-guion p{font-size:14.5px; line-height:1.65; margin-top:8px; max-width:68ch;}
+.p13-guion .med-guion li{padding-bottom:6px;}
+.p13-guion .med-guion b{font-size:14.5px;}
+@media (max-width:600px){ .p13-facts{grid-template-columns:1fr;} }

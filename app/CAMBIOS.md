@@ -1,5 +1,10 @@
 # The Value — rediseño del panel
 
+## 3 y 4 dic · Partes 8 a 17
+
+- Parte 8: Visualización con los vídeos de Abundancia. Parte 9: perfil y registro. Parte 10: Cuerpo conectado al perfil. Parte 11: la comunidad como red social. Parte 12: primero el test, luego las tareas. Parte 13: las 37 meditaciones del Libro Maestro. Parte 14: un vídeo por meditación. Parte 15: solo modo claro. Parte 16: test con respuestas concretas. Parte 17: duraciones reales de las meditaciones.
+- Detalle: `CAMBIOS-03-DIC.md`.
+
 ## 26 y 27 nov · Partes 1 a 6
 
 - Parte 1: ajustes de Tareas diarias. Parte 2: «Mi análisis» y «Mi evolución» (motor de inteligencia personal; IA por el servidor con `AI_API_KEY`). Parte 3: nivel de conciencia diario. Parte 4: Mapa de vida automático. Parte 5: pulido visual. Parte 6: meditaciones guiadas en vídeo (`app/dev/Assets/meditaciones/`).

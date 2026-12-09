@@ -411,7 +411,7 @@ function vzmInicioCardsHTML(){
   var m = vzmMem(), hoy = fzToday();
   return diarioMentCardsHTML({img:"dev/Assets/Visualizacion.jpg", meds:vzmActMeds(), has:vzmHasData(), st:vzmStreak(), ok:m.logs.some(function(l){ return l.date===hoy; }),
     bgs:["#E6B8DD","#D69CCC","#C987BE","#B86AAE","#A85A9E","#C8566F"],
-    descCover:"Lo que imaginas, lo haces", descT:"Entiende cómo visualizar bien", actCover:"Imagina y actúa", actFoot:"Visualizaciones guiadas cortas",
+    descCover:"Lo que imaginas, lo haces", descT:"Entiende cómo visualizar bien", actCover:"Imagina y actúa", actFoot:"Te ayuda a imaginar y pasar a la acción",
     reg:{id:"registro", cover:"Mis metas", n:m.reg.length, u1:"meta", u2:"metas", empty:"Aún sin metas", t0:"Convierte una meta en un plan", t1:"Revisa tus metas", s:"Deseo, obstáculo y plan", foot:"Lo que llenes aquí pasa a Resultados"},
     hoyFoot:"Qué técnica practicaste hoy",
     bib:{id:"tecnicas", title:"Mis técnicas", cover:"Tus técnicas", meta:"Las que mejor te funcionan", t:"Mira tus técnicas", s:"Técnicas de visualización"},

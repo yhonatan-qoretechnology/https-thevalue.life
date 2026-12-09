@@ -860,7 +860,7 @@ function pdmInicioCardsHTML(){
 function pdmInicioHTML(){
   var m = pdmMem(), cards = pdmInicioCardsHTML();
   var next = !m.heridas.length ? {t:'Empieza por «Registro»', d:'Registra lo que todavía te pesa: algo de lo que te culpas, alguien a quien no has perdonado o algo de la vida que te cuesta aceptar. Empieza por lo menos intenso.', go:'heridas', b:'Registrar un perdón'}
-    : !m.evals.length ? {t:'Haz tu test inicial', d:'Nueve aspectos del 1 al 10, en unos 3 minutos. Te servirá de punto de partida para ver tu avance.', go:'evaluacion', b:'Hacer el test'}
+    : !m.evals.length ? {t:'Haz tu test inicial', d:'Nueve preguntas con respuestas escritas, en unos 3 minutos. Te servirá de punto de partida para ver tu avance.', go:'evaluacion', b:'Hacer el test'}
     : null;
   return diarioInicioCarouselHTML(cards, "perdon")+
     '<div class="val-page fz-page pdm-page">'+(next ? '<section class="card fz-next">'+
@@ -885,7 +885,7 @@ function pdmDescripcionHTML(){
         step(2, "Tareas diarias", "Un registro rápido, de 2 a 5 minutos, de cuánto te pesa hoy cada perdón y cuántas vueltas le has dado.", "hoy")+
         step(3, "Ejercicios", "24 ejercicios paso a paso para perdonarte, perdonar a otros y aceptar la vida, con lo que escribas guardado en tu historial.", "ejercicios")+
         step(4, "Meditaciones", "Cuatro meditaciones guiadas: Reconocer mis heridas y emociones, Comprender y liberar lo que me duele, Perdonar a quienes me hicieron daño y Perdonarme y comenzar de nuevo.", "actividades")+
-        step(5, "Test", "Nueve aspectos del 1 al 10. Hazlo al empezar y repítelo cada cierto tiempo para ver tu avance en Biblioteca › Resultados.", "evaluacion")+
+        step(5, "Test", "Nueve preguntas con respuestas escritas. Hazlo al empezar y repítelo cada cierto tiempo para ver tu avance en Biblioteca › Resultados.", "evaluacion")+
       '</ol></section>'+
       '<section class="card"><h3>Lo que el perdón no es</h3><ul class="val-list">'+PDM.noes.map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('')+'</ul>'+
         '<p class="sub"><b>Dos tipos de perdón.</b> '+esc(PDM.tipos.decisional)+' '+esc(PDM.tipos.emocional)+'</p></section>'+

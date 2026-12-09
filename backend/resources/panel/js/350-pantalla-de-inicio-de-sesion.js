@@ -245,18 +245,18 @@ function tvBoot(){
 
 /* ---- Modo claro / oscuro: botón rápido (barra superior y pantalla de entrada) ---- */
 function tvEffectiveTheme(){
-  var t = document.documentElement.getAttribute('data-theme');
-  if(t==="dark" || t==="light") return t;
+  return "light";   /* solo modo claro */
   try{ return window.matchMedia('(prefers-color-scheme: dark)').matches ? "dark" : "light"; }catch(e){ return "light"; }
 }
 function tvThemeBtnHTML(extraClass){
+  return '';   /* solo modo claro: sin botón */
   var dark = tvEffectiveTheme()==="dark";
   return '<button type="button" class="topnav-icon-btn tv-theme-btn'+(extraClass?' '+extraClass:'')+'" data-tv-theme-toggle aria-label="'+(dark?'Cambiar a modo claro':'Cambiar a modo oscuro')+'" title="'+(dark?'Modo claro':'Modo oscuro')+'">'+
     '<span class="tv-theme-ic tv-ic-sun">'+iconSVG('sun',18)+'</span><span class="tv-theme-ic tv-ic-moon">'+iconSVG('moon',17)+'</span></button>';
 }
-function tvStoredTheme(){ var t = tvLSGet(TV_THEME_KEY); return (t==="dark" || t==="light") ? t : null; }
+function tvStoredTheme(){ return "light"; }
 function tvSetTheme(next){
-  if(next!=="dark" && next!=="light") return;
+  next = "light";
   tvLSSet(TV_THEME_KEY, next);
   applySettingsSideEffects._ran = true;   // que el cambio se vea como un fundido suave
   if(state.settingsLoaded && state.db){
@@ -722,7 +722,7 @@ function tvWkCatalogHTML(){
           '<span class="tv-routine-meta"><span>'+iconSVG('clock',13)+r.minutes+' min</span><span>'+iconSVG('flame',13)+'≈'+kcal+' kcal</span><span>'+iconSVG('list',13)+r.ex.length+' ejercicios</span></span>'+
         '</span></button>';
     }).join('')+'</div>' : '<div class="card empty tv-span-all"><p class="sub">No hay rutinas con esos filtros. Prueba con otro objetivo.</p></div>')+
-    '<p class="tv-body-note tv-span-all">'+iconSVG('info',13)+'<span>Calorías estimadas para '+tvNum(w.kg,1)+' kg'+(w.src==="estimado" ? ' (añade tu peso en Físico → Medidas o en Nutrición para afinarlas)' : '')+', con los valores MET del Compendio de Actividades Físicas 2024.</span></p>';
+    '<p class="tv-body-note tv-span-all">'+iconSVG('info',13)+'<span>Calorías estimadas para '+tvNum(w.kg,1)+' kg'+(w.src==="estimado" ? ' (añade tu peso en Mi perfil › Tu físico para afinarlas)' : '')+', con los valores MET del Compendio de Actividades Físicas 2024.</span></p>';
 }
 function tvRoutineDetailHTML(r){
   var w = tvBodyWeight(), kcal = Math.round(tvKcal(r.met, w.kg, r.minutes));

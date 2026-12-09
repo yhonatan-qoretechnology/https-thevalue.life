@@ -1,52 +1,64 @@
-Vídeos y audios de las meditaciones guiadas (voz de ElevenLabs).
-Sube aquí, con estos nombres exactos, los MP4 y los MP3 de cada parte.
-Los .vtt no hacen falta: los subtítulos ya van dentro de cada vídeo.
-Si falta un archivo, esa parte sale en la app como «en preparación».
+Meditaciones The Value: archivos de vídeo, audio y subtítulos
 
-Abundancia 1 · «Abrir la mente a nuevas posibilidades» (6 partes)
-  abundancia-1-01.mp4 / .mp3   Introducción. Abrir la mente a nuevas posibilidades
-  abundancia-1-02.mp4 / .mp3   Primera etapa. Reconocer tu mentalidad actual
-  abundancia-1-03.mp4 / .mp3   Segunda etapa. Reconocer tu abundancia actual
-  abundancia-1-04.mp4 / .mp3   Tercera etapa. Visualizar tu mejor yo posible
-  abundancia-1-05.mp4 / .mp3   Cuarta etapa. Ampliar tus posibilidades
-  abundancia-1-06.mp4 / .mp3   Cierre. Una nueva forma de mirar
+Sube cada archivo a esta ruta del servidor, respetando carpetas y nombres (mayúsculas incluidas):
 
-Abundancia 2 · «Permitirte imaginar» (7 partes)
-  abundancia-2-01.mp4 / .mp3   Introducción. Permitirte imaginar
-  abundancia-2-02.mp4 / .mp3   Primera etapa. Tu día perfecto
-  abundancia-2-03.mp4 / .mp3   Segunda etapa. Conectar con tus experiencias deseadas
-  abundancia-2-04.mp4 / .mp3   Tercera etapa. Encuentro con tu yo futuro
-  abundancia-2-05.mp4 / .mp3   Cuarta etapa. El crecimiento que necesitas
-  abundancia-2-06.mp4 / .mp3   Quinta etapa. La contribución al mundo
-  abundancia-2-07.mp4 / .mp3   Cierre. Regresar con una dirección
+    app/dev/Assets/meditaciones/<carpeta del módulo>/<nombre>.mp4  .mp3  .vtt
 
-Abundancia 3 · «Dar dirección a tus deseos» (8 partes)
-  abundancia-3-01.mp4 / .mp3   Introducción. Dar dirección a tus deseos
-  abundancia-3-02.mp4 / .mp3   Primera etapa. Identificar tu deseo
-  abundancia-3-03.mp4 / .mp3   Segunda etapa. Visualizar el resultado deseado
-  abundancia-3-04.mp4 / .mp3   Tercera etapa. Reconocer el obstáculo
-  abundancia-3-05.mp4 / .mp3   Cuarta etapa. Crear tu plan de respuesta
-  abundancia-3-06.mp4 / .mp3   Quinta etapa. Ensayar el camino
-  abundancia-3-07.mp4 / .mp3   Sexta etapa. Compromiso con la acción
-  abundancia-3-08.mp4 / .mp3   Cierre
+Si falta un archivo, esa meditación sale en la app como «en preparación» y el resto funciona.
+Visualización usa los mismos archivos de VIII · Abundancia.
 
-Abundancia 4 · «La vida no siempre ocurre como esperamos» (8 partes)
-  abundancia-4-01.mp4 / .mp3   Introducción. La vida no siempre ocurre como esperamos
-  abundancia-4-02.mp4 / .mp3   Primera etapa. Construir tu lugar de calma
-  abundancia-4-03.mp4 / .mp3   Segunda etapa. Prepararte para la adversidad
-  abundancia-4-04.mp4 / .mp3   Tercera etapa. Ensayar una situación difícil
-  abundancia-4-05.mp4 / .mp3   Cuarta etapa. Entrenar tu capacidad de aprender
-  abundancia-4-06.mp4 / .mp3   Quinta etapa. Transformar la incertidumbre en confianza
-  abundancia-4-07.mp4 / .mp3   Sexta etapa. Tu nueva relación con las dificultades
-  abundancia-4-08.mp4 / .mp3   Cierre. La abundancia de poder responder
 
-Perdón · «Meditación para perdonar» (9 partes)
-  perdon-01.mp4 / .mp3   Llegar
-  perdon-02.mp4 / .mp3   Profundizar: conteo de 1 a 10
-  perdon-03.mp4 / .mp3   Etapa 1. Visualiza a la persona
-  perdon-04.mp4 / .mp3   Etapa 2. Expón tu caso, como en un tribunal
-  perdon-05.mp4 / .mp3   Etapa 3. Los valores afectados y las emociones
-  perdon-06.mp4 / .mp3   Etapa 4. Escucha su versión
-  perdon-07.mp4 / .mp3   Etapa 5. Perdona y abraza
-  perdon-08.mp4 / .mp3   Etapa 6. Mide la intensidad y repite
-  perdon-09.mp4 / .mp3   Volver
+I · Fortalezas  →  app/dev/Assets/meditaciones/I-fortalezas/
+  I.1    Descubrir mis fortalezas                             14:01  I-1-descubrir-mis-fortalezas.(mp4|mp3|vtt)
+  I.2    Comprender mi potencial y mis capacidades            12:33  I-2-comprender-mi-potencial-y-mis-capacidades.(mp4|mp3|vtt)
+  I.3    Convertir mis fortalezas en mi identidad             12:39  I-3-convertir-mis-fortalezas-en-mi-identidad.(mp4|mp3|vtt)
+  I.4    Utilizar mis fortalezas para contribuir al mundo     11:11  I-4-utilizar-mis-fortalezas-para-contribuir-al-mundo.(mp4|mp3|vtt)
+
+II · Gratitud  →  app/dev/Assets/meditaciones/II-gratitud/
+  II.1   Reconocer y agradecer lo que tengo                   11:04  II-1-reconocer-y-agradecer-lo-que-tengo.(mp4|mp3|vtt)
+  II.2   Agradecer quién soy y mi camino                       9:32  II-2-agradecer-quien-soy-y-mi-camino.(mp4|mp3|vtt)
+  II.3   Encontrar gratitud en las experiencias de la vida    10:08  II-3-encontrar-gratitud-en-las-experiencias-de-la-vid.(mp4|mp3|vtt)
+  II.4   Vivir desde la gratitud y compartirla                 9:52  II-4-vivir-desde-la-gratitud-y-compartirla.(mp4|mp3|vtt)
+
+III · Mi historia  →  app/dev/Assets/meditaciones/III-mi-historia/
+  III.1  Un viaje por mi historia: recordar mi vida           13:14  III-1-un-viaje-por-mi-historia-recordar-mi-vida.(mp4|mp3|vtt)
+  III.2  Las personas y experiencias que dejaron huella       12:06  III-2-las-personas-y-experiencias-que-dejaron-huella.(mp4|mp3|vtt)
+  III.3  Los momentos que cambiaron mi vida                   12:19  III-3-los-momentos-que-cambiaron-mi-vida.(mp4|mp3|vtt)
+  III.4  Comprender mi historia y reconocer quién soy         12:11  III-4-comprender-mi-historia-y-reconocer-quien-soy.(mp4|mp3|vtt)
+
+IV · Emociones  →  app/dev/Assets/meditaciones/IV-emociones/
+  IV.1   Reconocer mis emociones                              11:36  IV-1-reconocer-mis-emociones.(mp4|mp3|vtt)
+  IV.2   Comprender mis emociones                             10:30  IV-2-comprender-mis-emociones.(mp4|mp3|vtt)
+  IV.3   Aceptar y gestionar mis emociones                    12:36  IV-3-aceptar-y-gestionar-mis-emociones.(mp4|mp3|vtt)
+  IV.4   Vivir en equilibrio emocional                        10:38  IV-4-vivir-en-equilibrio-emocional.(mp4|mp3|vtt)
+
+V · Creencias  →  app/dev/Assets/meditaciones/V-creencias/
+  V.1    La frase escondida                                   13:11  V-1-la-frase-escondida.(mp4|mp3|vtt)
+  V.2    La creencia en el banquillo                          14:51  V-2-la-creencia-en-el-banquillo.(mp4|mp3|vtt)
+  V.3    La parte que te frena                                13:26  V-3-la-parte-que-te-frena.(mp4|mp3|vtt)
+  V.4    Un día con la creencia nueva                         14:11  V-4-un-dia-con-la-creencia-nueva.(mp4|mp3|vtt)
+
+VI · Perdón  →  app/dev/Assets/meditaciones/VI-perdon/
+  VI.1   Reconocer mis heridas y emociones                    10:51  VI-1-reconocer-mis-heridas-y-emociones.(mp4|mp3|vtt)
+  VI.2   Comprender y liberar lo que me duele                 11:03  VI-2-comprender-y-liberar-lo-que-me-duele.(mp4|mp3|vtt)
+  VI.3   Perdonar a quienes me hicieron daño                  13:16  VI-3-perdonar-a-quienes-me-hicieron-dano.(mp4|mp3|vtt)
+  VI.4   Perdonarme y comenzar de nuevo                       11:43  VI-4-perdonarme-y-comenzar-de-nuevo.(mp4|mp3|vtt)
+  VI.5   El tribunal interior (sesión extendida)              28:47  VI-5-el-tribunal-interior-sesion-extendida.(mp4|mp3|vtt)
+
+VII · Valores  →  app/dev/Assets/meditaciones/VII-valores/
+  VII.1  Descubriendo mis verdaderos valores                  12:56  VII-1-descubriendo-mis-verdaderos-valores.(mp4|mp3|vtt)
+  VII.2  Comprendiendo y profundizando en mis valores         11:17  VII-2-comprendiendo-y-profundizando-en-mis-valores.(mp4|mp3|vtt)
+  VII.3  Transformando mis valores en mi identidad            10:58  VII-3-transformando-mis-valores-en-mi-identidad.(mp4|mp3|vtt)
+  VII.4  Viviendo mis valores y contribuyendo al mundo        11:39  VII-4-viviendo-mis-valores-y-contribuyendo-al-mundo.(mp4|mp3|vtt)
+
+VIII · Abundancia  →  app/dev/Assets/meditaciones/VIII-abundancia/
+  VIII.1 Abrir la mente a nuevas posibilidades                12:31  VIII-1-abrir-la-mente-a-nuevas-posibilidades.(mp4|mp3|vtt)
+  VIII.2 Permitirte imaginar                                  11:00  VIII-2-permitirte-imaginar.(mp4|mp3|vtt)
+  VIII.3 Dar dirección a tus deseos                           12:21  VIII-3-dar-direccion-a-tus-deseos.(mp4|mp3|vtt)
+  VIII.4 La vida no siempre ocurre como esperamos             12:23  VIII-4-la-vida-no-siempre-ocurre-como-esperamos.(mp4|mp3|vtt)
+
+IX · Propósito  →  app/dev/Assets/meditaciones/IX-proposito/
+  IX.1   Descubrir las experiencias que quiero vivir          12:17  IX-1-descubrir-las-experiencias-que-quiero-vivir.(mp4|mp3|vtt)
+  IX.2   Visualizar la persona en la que quiero convertirme   12:31  IX-2-visualizar-la-persona-en-la-que-quiero-convertir.(mp4|mp3|vtt)
+  IX.3   Conectar mi crecimiento con mi propósito             11:29  IX-3-conectar-mi-crecimiento-con-mi-proposito.(mp4|mp3|vtt)
+  IX.4   Integrar mi propósito y comenzar a vivirlo           14:26  IX-4-integrar-mi-proposito-y-comenzar-a-vivirlo.(mp4|mp3|vtt)

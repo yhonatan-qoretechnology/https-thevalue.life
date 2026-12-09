@@ -53,7 +53,7 @@
 .cd-done{display:flex; gap:12px; align-items:flex-start; margin-top:14px; padding:16px; border-radius:16px; background:var(--teal-soft);}
 .cd-done > svg{flex:none; color:var(--teal); margin-top:2px;}
 .cd-done p{margin:4px 0 0; line-height:1.5;}
-.cd-done blockquote,.cd-comp blockquote,.cd-log blockquote{margin:10px 0 0; padding:10px 14px; border:1px solid var(--border); border-radius:12px; background:var(--surface); font-size:14.5px; line-height:1.55; white-space:pre-wrap;}
+.cd-done blockquote,.cd-comp blockquote,.cd-log blockquote{margin:10px 0 0; padding:10px 14px; border-left:3px solid var(--accent); border-radius:0 12px 12px 0; background:var(--surface); font-size:14.5px; line-height:1.55; white-space:pre-wrap;}
 .cd-crit{display:flex; gap:6px; align-items:flex-start; font-size:13px; color:var(--muted);}
 .cd-done .fz-link{margin-top:8px;}
 .cd-comp .cd-q{margin-top:8px;}
