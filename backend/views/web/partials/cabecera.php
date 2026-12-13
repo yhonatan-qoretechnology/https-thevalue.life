@@ -14,7 +14,7 @@
         </div>
       </div>
       <a href="#programa" data-i18n="nav.1">Programa</a>
-      <a href="#ipc">ICP</a>
+      <a href="#ipc"><span class="ipc-l">ICP<small>Índice de Crecimiento Personal</small></span></a>
       <a href="#inspiracion" data-i18n="nav.insp">Inspiración</a>
       <a href="#planes">Membresía</a>
     </nav>
@@ -30,7 +30,7 @@
       <span class="sep" aria-hidden="true"></span>
       <a class="login" href="app/" data-app-link data-i18n="nav.login">Iniciar sesión</a>
       <a class="btn primary" href="#membresia" data-i18n="nav.cta">Empieza ahora</a>
-      <button type="button" class="burger" id="burger" aria-expanded="false" aria-controls="mobile" aria-label="Menú"><svg><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <button type="button" class="burger" id="burger" aria-expanded="false" aria-controls="mobile" aria-label="Menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="b1" d="M4 7h16"/><path class="b2" d="M4 12h16"/><path class="b3" d="M4 17h16"/></svg></button>
     </div>
   </div>
   <div class="promo" id="promo"><div class="wrap">
@@ -47,12 +47,11 @@
       <a class="sub" href="#calidad" data-i18n="ab.4">Política de calidad</a>
       <a class="sub" href="https://vdnvalue.com" target="_blank" rel="noopener">VDN Value ↗</a>
       <a href="#programa" data-i18n="nav.1">Programa</a>
-      <a href="#ipc">ICP</a>
+      <a href="#ipc">ICP <span class="ipc-s">(Índice de Crecimiento Personal)</span></a>
       <a href="#inspiracion" data-i18n="nav.insp">Inspiración</a>
       <a href="#planes">Membresía</a>
       <a href="#ayuda" data-i18n="nav.help">Ayuda</a>
-      <a href="app/" data-app-link data-i18n="nav.login">Iniciar sesión</a>
-      <a href="#membresia" data-i18n="nav.cta">Empieza ahora</a>
+      <div class="m-acts"><a href="app/" data-app-link data-i18n="nav.login">Iniciar sesión</a><a class="m-cta" href="#membresia" data-i18n="nav.cta">Empieza ahora</a></div>
     </div>
   </div>
 </header>

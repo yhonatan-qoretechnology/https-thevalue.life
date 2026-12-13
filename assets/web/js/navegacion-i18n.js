@@ -206,13 +206,13 @@
   /* ---------- i18n ---------- */
   var EN = {
     'pr.bf':'Launch offer','pr.off':'Up to 55% off','pr.end':'on every plan, during launch only',
-    'inc.t':'Discover your purpose. Become the version of yourself you always dreamed of.','inc.s':'300 days. 1% better every day.',
+    'inc.t':'All your personal growth, in one place.','inc.s':'300 days. 1% better every day.',
     'inc.l':'For the first time, all your personal growth in one place. A complete methodology that brings together learning, analysis, daily tasks, nutrition, exercise, sleep and community to help you transform your life.',
     'inc.1t':'Personal Growth Index','inc.1':'Access lessons, workshops and tools designed to help you know yourself better, discover your strengths, overcome your limits and develop your full potential.',
     'inc.2t':'Daily tasks','inc.2':'Practical challenges and exercises that help you bring what you learn into your life, assess your progress and measure your evolution in real time.',
     'inc.3t':'Inspiration','inc.3':'A methodology built on the teachings of great philosophers, thinkers and leaders in personal and spiritual growth. The best of each one, brought together in a single platform.',
     'ka.t':'days. 1% better every day.','ka.l':'Small daily changes can transform your life. Commit to yourself, discover your purpose and build, step by step, the person you have always wanted to be.','ka.c':'Your transformation starts today.',
-    'hw.end':'Become the best version of yourself.','hv.h':'Become the best version of <span class="hl">yourself.</span>','hv.1':'Beliefs','hv.2':'Purpose','hv.3':'Forgiveness','hv.4':'Emotions','hv.5':'Abundance',
+    'hw.end':'Become the best version of yourself.','ft.s':'Become the version of yourself you always dreamed of.','hv.h':'Discover your purpose. Become the version of yourself you always <span class="hl">dreamed of.</span>','hv.1':'Beliefs','hv.2':'Purpose','hv.3':'Forgiveness','hv.4':'Emotions','hv.5':'Abundance',
     'nav.insp':'Inspiration','nav.help':'Help','nav.login':'Log in','nav.cta':'Get started',
     'ab.3s':'How we see the world and our values','va.c2':'Our values',
     'hw.t':'How the app works','hw.1t':'Complete your ICP','hw.1':'Answer the questions of your Personal Growth Index.',

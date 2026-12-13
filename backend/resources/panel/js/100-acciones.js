@@ -130,6 +130,248 @@ var CRM_PROG = {"sems":[{"n":1,"t":"Descubrir","d":"Detectar tus creencias, ente
 var CRM_EJ_IDX = {}; CRM_EJ.forEach(function(e){ CRM_EJ_IDX[e.id] = e; });
 var CRM_GRUPOS = [["detectar","Descubrir",["detectar","flecha","origen","hechos","abc","palabras"]],["cuestionar","Cuestionar",["evidencias","socratico","doble","continuo","preguntar","costes"]],["nueva","Construir",["alternativa","registro","exitos","futuro","todavia","carta"]],["actuar","Actuar",["experimento","comosi","intencion","identidad","autocompasion"]]];
 var CRM_GRUPO = {}; CRM_GRUPOS.forEach(function(g){ g[2].forEach(function(id){ CRM_GRUPO[id] = g; }); });
+/* ---- Cuestionario unificado de creencias (sustituye a los 23 ejercicios sueltos) ----
+   Basado en la «Investigación maestra» de The Value: cuatro etapas (Descubrir, Cuestionar,
+   Construir, Actuar), escala de identificación 0–100 separada de la disposición al cambio,
+   comprensión antes que sustitución y acción pequeña y medible. Una pregunta por pantalla.
+   Es un cuestionario de autoconocimiento: no es un diagnóstico ni una escala validada.
+   Borrador por creencia en config/creencias.cq[creId]; cada avance se guarda también en
+   m.ejs (ej:"cuestionario") para Evaluación y vuelca en la ficha (resp, nueva, log). */
+var CRM_CQ_ETAPAS = {
+  detectar:{p:"¿Qué creo y por qué lo creo?", obj:"Identificar la creencia con tus propias palabras, entender de dónde viene, qué función cumple y cómo influye en tu vida.",
+    edu:"Una creencia es una idea que das por cierta y desde la que interpretas lo que te pasa. Muchas se aprendieron por buenas razones y funcionan sin que las notemos: se descubren mirando situaciones concretas.",
+    res:"Tu creencia formulada, su origen y cuánto te identificas con ella.", av:"Para avanzar: haber escrito la creencia con tus palabras y puntuado cuánto te identificas con ella."},
+  cuestionar:{p:"¿Es realmente cierto lo que creo?", obj:"Examinar la creencia con pruebas, buscar generalizaciones, sesgos y contradicciones, y ver qué consecuencias tiene.",
+    edu:"Cuestionar no es pelearse con la creencia ni cambiarla por una frase positiva. Es comprobarla como lo haría un buen juez: algunas partes pueden ser ciertas y otras no.",
+    res:"Una evaluación crítica y equilibrada de la creencia.", av:"Para avanzar: haber revisado pruebas a favor y en contra y escrito una conclusión equilibrada."},
+  nueva:{p:"¿Qué interpretación tiene más sentido?", obj:"Formular una creencia alternativa realista, flexible, coherente con tus valores y que sientas verdadera.",
+    edu:"Funciona mejor una creencia más precisa que una afirmación exagerada. La nueva no tiene que ser perfecta ni positiva: tiene que poder sostenerse con hechos y orientar decisiones.",
+    res:"Una creencia nueva formulada conscientemente y las pruebas que la sostienen.", av:"Para avanzar: haber formulado la creencia nueva y puntuado cuánto te identificas con ella."},
+  actuar:{p:"¿Qué voy a hacer para vivir de acuerdo con ella?", obj:"Convertir la nueva perspectiva en una acción pequeña, ponerla a prueba, observar qué pasa y aprender.",
+    edu:"Las creencias cambian sobre todo con experiencias: cada acción pequeña te da datos reales para evaluar la creencia nueva y fortalecerla.",
+    res:"Un plan de acción concreto y, después, evidencia de lo que pasó.", av:"Para terminar: haber definido una primera acción y, cuando la hagas, volver a puntuar ambas creencias."}
+};
+var CRM_CQ = [
+  /* DESCUBRIR · de la situación concreta a la creencia, su significado, origen y función */
+  {id:"d_sit", f:"detectar", q:"Piensa en una situación reciente en la que apareció esta creencia. ¿Qué pasó (solo hechos, como lo grabaría una cámara) y qué pensaste en ese momento?", h:"Primero los hechos; después la frase tal como sonó en tu cabeza.", de:["detectar","hechos","abc","flecha"]},
+  {id:"d_emo", f:"detectar", q:"¿Qué sentiste, qué decidiste y qué hiciste? ¿En qué otras situaciones te pasa algo parecido?", h:"Piensa en el trabajo, la pareja, la familia, el dinero o tus proyectos. No buscamos culpables: solo ver el patrón.", de:["abc","detectar"]},
+  {id:"d_flecha", f:"detectar", q:"Si eso que pensaste fuera cierto, ¿qué significaría para ti o qué temes que pasaría? Repite la pregunta con cada respuesta hasta llegar a una frase sobre ti, los demás, el mundo o el futuro.", h:"Es normal que la frase final remueva. Respira y trátate con amabilidad.", de:["flecha"]},
+  {id:"d_cre", f:"detectar", r:["dice"], q:"Escribe con tus palabras la creencia a la que llegas. ¿Qué te pide o te prohíbe hacer?", h:"Puede ser una regla («tengo que…», «si…, entonces…») o una idea sobre ti, los demás o el mundo. Tú decides cómo se formula; puede coincidir o no con la que elegiste.", de:["detectar","flecha"]},
+  {id:"d_origen", f:"detectar", r:["origen","protege"], q:"¿Cuándo y de quién o de qué experiencias la aprendiste? ¿Qué función cumplía: de qué te protegía o qué necesidad cubría?", h:"No se trata de culpar a nadie. Tiene sentido que la creyeras: se aprendió por algo.", de:["origen","autocompasion","costes"]},
+  {id:"d_pct", f:"detectar", k:"pct", q:"¿Hasta qué punto te identificas hoy con esta creencia?", h:"Responde pensando en cómo sueles verlo en general, no solo en cómo te sientes hoy. Mide intensidad, no es un diagnóstico.", de:["evidencias"]},
+  {id:"d_disp", f:"detectar", k:"pct", q:"¿Hasta qué punto quieres revisar esta creencia ahora?", h:"Es una medida distinta: puedes creerla mucho y no querer revisarla todavía. Las dos respuestas son válidas.", de:[]},
+  /* CUESTIONAR · evidencias, generalización y sesgos, alternativas, vigencia y consecuencias */
+  {id:"c_evid", f:"cuestionar", r:["favor","contra"], q:"¿Qué evidencia tienes a favor (solo hechos) y qué evidencia la contradice? ¿Recuerdas excepciones?", h:"Fíjate también en contradicciones entre lo que piensas, dices y haces. Si no encuentras nada en contra, pregunta a alguien de confianza.", de:["evidencias","socratico","preguntar"]},
+  {id:"c_gen", f:"cuestionar", q:"¿Estás convirtiendo una o varias experiencias en una regla universal (siempre, nunca, todo, nadie)? ¿Qué atajos de la mente pueden influir: suponer lo que piensan otros, esperar lo peor, verlo en blanco o negro, tomártelo como algo personal?", h:"Reescribe la frase con palabras más precisas: «a veces», «en esta situación», «todavía».", de:["palabras","continuo","socratico"]},
+  {id:"c_otras", f:"cuestionar", q:"¿Qué otras explicaciones podría tener lo que pasó? ¿Qué le dirías a alguien que quieres si pensara esto de sí mismo?", h:"Algunas interpretaciones negativas son correctas: no se trata de descartarlas, sino de comprobarlas.", de:["hechos","doble","socratico"]},
+  {id:"c_valor", f:"cuestionar", r:["cuesta"], q:"¿Sigue siendo válida hoy? ¿Qué parte sí es cierta o útil, y qué te cuesta mantenerla (decisiones, relaciones, oportunidades que dejas pasar)?", h:"Una creencia puede haber sido útil antes y no serlo ahora, o ser cierta solo en parte.", de:["costes","origen"]},
+  {id:"c_concl", f:"cuestionar", q:"Con todo lo anterior, ¿qué conclusión equilibrada sacas? ¿Qué quieres conservar y qué quieres revisar?", h:"Una conclusión equilibrada reconoce lo que sí es cierto y lo que no.", de:["evidencias","costes"]},
+  {id:"c_pct", f:"cuestionar", k:"pct", q:"Después de examinarla, ¿hasta qué punto te identificas ahora con la creencia?", h:"Puede no cambiar, y está bien: el cambio suele llegar con la experiencia.", de:["evidencias"]},
+  /* CONSTRUIR · revisar y reconocer la necesidad, creencia nueva auténtica, pruebas, cambios */
+  {id:"n_rev", f:"nueva", q:"¿Qué parte de la creencia antigua no se sostiene? ¿Cómo podrías cubrir de otra manera la necesidad que había detrás?", h:"Quédate con lo que sí sea cierto: no hace falta tirarlo todo.", de:["alternativa","costes","autocompasion"]},
+  {id:"n_nueva", f:"nueva", q:"Formula tu creencia nueva: una frase realista, flexible y coherente con tus valores, que puedas sentir verdadera aunque todavía te cueste. Por ejemplo: «Mi valor no depende de demostrar siempre mi capacidad; puedo aprender y mejorar».", h:"No es una afirmación positiva forzada: tiene que poder sostenerse con hechos. Si suena falsa, hazla más precisa o añade «todavía».", de:["alternativa","todavia","carta"]},
+  {id:"n_pct", f:"nueva", k:"pct", q:"¿Hasta qué punto te identificas con la creencia nueva?", h:"Si es menos de 25, suavízala hasta que te resulte creíble. Es normal empezar bajo.", de:["alternativa"]},
+  {id:"n_pruebas", f:"nueva", q:"¿Qué pruebas tienes ya, aunque sean pequeñas, de que la nueva es cierta? ¿Qué evidencia te ayudaría a fortalecerla en las próximas semanas?", h:"Repasa también logros de distintas etapas de tu vida: los pequeños son los que más se olvidan.", de:["registro","exitos","alternativa"]},
+  {id:"n_cambio", f:"nueva", r:["sinella"], q:"Si la creyeras de verdad, ¿qué pensamientos, decisiones y comportamientos cambiarían?", h:"Piensa en un día concreto de tu vida.", de:["futuro"]},
+  /* ACTUAR · acción pequeña y medible, prueba, plan si-entonces y hábito, aprendizaje */
+  {id:"a_accion", f:"actuar", q:"¿Qué primera acción, pequeña, concreta y medible, demostraría la nueva perspectiva? ¿Qué harás, cuándo y dónde?", h:"Tan pequeña que puedas hacerla esta semana. «Como si» no es fingir emociones, sino probar conductas.", de:["comosi","experimento"]},
+  {id:"a_prueba", f:"actuar", q:"¿Qué predice la creencia antigua que pasará? ¿Qué observarás para saber cómo fue?", h:"Anótalo en Tareas diarias: cuánto te crees cada creencia y la prueba del día.", de:["experimento","registro"]},
+  {id:"a_si", f:"actuar", q:"Prepara tu plan: «Si aparece la creencia antigua cuando [situación], entonces [acción]». ¿Qué hábito de dos minutos demostrará cada día quién quieres ser («Soy alguien que…»)?", h:"Empieza tan pequeño que no puedas fallar.", de:["intencion","identidad","futuro"]},
+  {id:"a_result", f:"actuar", opt:1, q:"Después de actuar: ¿qué pasó de verdad y qué has aprendido?", h:"Si aún no lo has hecho, sáltala: queda guardado y puedes volver. Si la predicción se cumplió, aprende de ello sin castigarte.", de:["experimento","comosi"]},
+  {id:"a_pct", f:"actuar", k:"pct", q:"Hoy, ¿hasta qué punto te identificas con la creencia antigua?", h:"Compárala con lo que pusiste al principio.", de:["evidencias"]},
+  {id:"a_pctn", f:"actuar", k:"pct", q:"¿Y con la creencia nueva?", h:"Vuelve a puntuar las dos dentro de unas semanas para ver tu evolución.", de:["alternativa"]}
+];
+var CRM_CQ_IDX = {}; CRM_CQ.forEach(function(q, i){ q.i = i; CRM_CQ_IDX[q.id] = q; });
+/* Cada ejercicio antiguo abre el cuestionario en la pregunta que lo recoge (programa de 90 días, enlaces viejos) */
+var CRM_CQ_DE = {detectar:"d_sit", hechos:"d_sit", abc:"d_emo", flecha:"d_flecha", origen:"d_origen", autocompasion:"d_origen", palabras:"c_gen", evidencias:"c_evid", socratico:"c_evid", doble:"c_otras", continuo:"c_gen", preguntar:"c_evid", costes:"c_valor",
+  alternativa:"n_rev", registro:"n_pruebas", exitos:"n_pruebas", todavia:"n_nueva", futuro:"n_cambio", carta:"n_nueva", experimento:"a_prueba", comosi:"a_accion", intencion:"a_si", identidad:"a_si"};
+var CRM_CQ_ESC = [[0,"No me identifico en absoluto"],[25,"Me identifico ligeramente"],[50,"Me identifico parcialmente"],[75,"Me identifico bastante"],[100,"Me identifico plenamente"]];
+CRM_EJ_IDX.cuestionario = {id:"cuestionario", n:"Cuestionario de creencias", preguntas:CRM_CQ.map(function(q){ return q.q; })};
+function crmCqFases(){ return CRM_GRUPOS.map(function(g){ return {id:g[0], n:g[1], qs:CRM_CQ.filter(function(q){ return q.f===g[0]; })}; }); }
+function crmCqFase(id){ return crmCqFases().find(function(F){ return F.id===id; }); }
+function crmCqD(cid, create){
+  var m = crmMem(); if(!m.cq || typeof m.cq!=="object" || Array.isArray(m.cq)) m.cq = {};
+  var d = m.cq[cid];
+  if(!d && create) d = m.cq[cid] = {sid:crmUid(), i:0, resp:{}, fases:{}, ap:{}, start:fzToday(), upd:nowISO()};
+  if(d){ d.resp = d.resp || {}; d.fases = d.fases || {}; d.ap = d.ap || {}; d.i = Math.max(0, Math.min(CRM_CQ.length-1, +d.i||0)); }
+  return d || null;
+}
+function crmCqVal(d, q, C){ var v = d ? d.resp[q.id] : undefined; if(q.id==="n_nueva" && v===undefined && C) v = C.nueva || ""; return v; }
+function crmCqHas(d, q){ var v = d ? d.resp[q.id] : undefined; return q.k==="pct" ? typeof v==="number" : String(v==null ? "" : v).trim().length>0; }
+function crmCqCount(d, F){ var qs = F ? F.qs : CRM_CQ; return qs.filter(function(q){ return crmCqHas(d, q); }).length; }
+function crmCqRounds(cid){ return crmMem().ejs.filter(function(z){ return z.ej==="cuestionario" && z.cre===cid && z.fin; }); }
+function crmCqFaseDone(cid, f){
+  var d = crmCqD(cid); if(d && d.fases[f]) return true;
+  return crmMem().ejs.some(function(z){ return z.ej==="cuestionario" && z.cre===cid && (z.fases||[]).indexOf(f)>=0; });
+}
+function crmCqCur(){
+  var m = crmMem(), cid = state.crmCqCre;
+  if(cid && crmCre(cid)) return cid;
+  if(m.mis.length===1) return m.mis[0].id;
+  var best = null; Object.keys(m.cq||{}).forEach(function(k){ var d = m.cq[k]; if(crmCre(k) && d && (!best || String(d.upd||"")>String(m.cq[best].upd||""))) best = k; });
+  return best;
+}
+/* Guarda el avance: entrada en m.ejs (Evaluación) y vuelca a la ficha de la creencia */
+function crmCqCommit(cid){
+  var m = crmMem(), C = crmCre(cid), d = crmCqD(cid); if(!C || !d) return false;
+  var ans = {}, any = false;
+  CRM_CQ.forEach(function(q){ var v = d.resp[q.id];
+    if(q.k==="pct"){ if(typeof v==="number"){ ans[q.id] = v; any = true; } }
+    else { v = String(v==null ? "" : v).trim(); if(v){ ans[q.id] = v; any = true; } } });
+  if(!any) return false;
+  var rec = {id:d.sid, ej:"cuestionario", date:fzToday(), start:d.start, cre:cid, ans:ans, fin:!!d.fin,
+    fases:Object.keys(d.fases).filter(function(k){ return d.fases[k]; }),
+    resp:CRM_CQ.map(function(q){ return ans[q.id]===undefined ? "" : (q.k==="pct" ? ans[q.id]+" %" : ans[q.id]); })};
+  var e = m.ejs.find(function(z){ return z.id===d.sid; });
+  if(e) Object.assign(e, rec); else m.ejs.push(rec);
+  /* Ficha: «Preguntas para conocerla» (solo si estaban vacías o las rellenó este cuestionario) */
+  C.resp = C.resp || {}; var newOrigen = false;
+  CRM_CQ.forEach(function(q){ if(!q.r || !ans[q.id]) return; [].concat(q.r).forEach(function(k){ var cur = String(C.resp[k]||"").trim();
+    if(!cur || cur===d.ap[k]){ if(k==="origen" && !cur) newOrigen = true; C.resp[k] = ans[q.id]; d.ap[k] = ans[q.id]; } }); });
+  if(ans.n_nueva) C.nueva = ans.n_nueva;
+  C.log = C.log || [];
+  function logSet(tag, o){ var t = d.sid+":"+tag, k = C.log.findIndex(function(l){ return l.cq===t; });
+    o.cq = t; o.at = new Date().toTimeString().slice(0, 5); o.date = k>=0 ? C.log[k].date : fzToday();
+    if(k>=0) C.log[k] = o; else C.log.push(o); }
+  if(typeof ans.d_pct==="number") logSet("v0", {vieja:ans.d_pct});
+  if(typeof ans.c_pct==="number") logSet("vc", {vieja:ans.c_pct});
+  if(typeof ans.n_pct==="number" || ans.n_pruebas) logSet("n", {nueva:typeof ans.n_pct==="number" ? ans.n_pct : null, ev:ans.n_pruebas||""});
+  if(typeof ans.a_pct==="number" || typeof ans.a_pctn==="number") logSet("v1", {vieja:typeof ans.a_pct==="number" ? ans.a_pct : null, nueva:typeof ans.a_pctn==="number" ? ans.a_pctn : null});
+  if(typeof ans.n_pct==="number" && (C.nueva0===null || C.nueva0===undefined)) C.nueva0 = ans.n_pct;
+  if(d.fases.cuestionar && (C.estado||"activa")==="activa") C.estado = "cuestionando";
+  d.upd = nowISO();
+  crmPersist();
+  if(newOrigen && typeof crmOrigenAMapa==="function"){ crmOrigenAMapa(cid); return true; }
+  return false;
+}
+function crmCqEscT(v){ var t = CRM_CQ_ESC[0][1]; CRM_CQ_ESC.forEach(function(e){ if(Math.abs(e[0]-v)<=12.5) t = e[1]; }); return t; }
+function crmCqPctHTML(cur, q){
+  var disp = q && q.id==="d_disp", has = typeof cur==="number", v = has ? cur : 50;
+  return '<div class="crm-cq-rng'+(has?' is-set':'')+'"><output class="crm-cq-num" id="crm-cq-num">'+(has ? v : '—')+'</output>'+
+    '<input type="range" min="0" max="100" step="1" value="'+v+'" data-crm-cqr="'+q.id+'" aria-labelledby="crm-cq-q" style="--p:'+v+'%">'+
+    '<div class="abm-s10l"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>'+
+    '<p class="em-msg crm-cq-sel" id="crm-cq-sel">'+(has ? esc(disp ? crmCqDispT(v) : crmCqEscT(v)) : 'Desliza o toca la barra para elegir cualquier número del 0 al 100.')+'</p></div>'+
+    (disp ? '' : '<div class="crm-cq-esc">'+CRM_CQ_ESC.map(function(e){ return '<span><b>'+e[0]+'</b> '+esc(e[1])+'</span>'; }).join('')+'</div>');
+}
+function crmCqDispT(v){ return v<15 ? "Todavía no quiero revisarla" : v<40 ? "Quiero revisarla un poco" : v<65 ? "Quiero revisarla bastante" : v<90 ? "Quiero revisarla mucho" : "Quiero revisarla del todo"; }
+function crmCqCss(){
+  if(document.getElementById('crm-cq-css')) return;
+  document.addEventListener('input', function(e){
+    var t = e.target; if(!t || !t.getAttribute || !t.getAttribute('data-crm-cqr')) return;
+    var cid = crmCqCur(), d = cid && crmCqD(cid, true); if(!d) return;
+    var v = Math.max(0, Math.min(100, Math.round(+t.value))), id = t.getAttribute('data-crm-cqr');
+    d.resp[id] = v; d.upd = nowISO(); crmPersistSoon();
+    t.style.setProperty('--p', v+'%'); var w = t.closest('.crm-cq-rng'); if(w) w.classList.add('is-set');
+    var n = document.getElementById('crm-cq-num'), sl = document.getElementById('crm-cq-sel');
+    if(n) n.textContent = v; if(sl) sl.textContent = id==="d_disp" ? crmCqDispT(v) : crmCqEscT(v);
+    var sk = document.querySelector('.crm-cq-nav .fz-link[data-crm="cqnext:0"]'); if(sk) sk.remove();
+  });
+  var s = document.createElement('style'); s.id = 'crm-cq-css';
+  s.textContent = '.crm-cq-bar{height:8px;border-radius:99px;background:var(--border);overflow:hidden;margin:10px 0 6px}.crm-cq-bar i{display:block;height:100%;background:#7A56C8;border-radius:99px;transition:width .25s}'+
+    '.crm-cq-q{font-size:19px;line-height:1.35;margin:6px 0 8px}.crm-cq-cre{margin:0 0 10px;font-weight:650}.crm-cq-de{margin-top:10px;font-size:12.5px}'+
+    '.crm-cq-nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}.crm-cq-nav .crm-cq-sp{flex:1}.crm-cq-nav .btn{display:inline-flex;align-items:center;gap:6px}'+
+    '.crm-cq-rng{margin-top:8px}.crm-cq-num{display:block;font-size:44px;font-weight:800;line-height:1;margin:4px 0 10px;color:var(--muted)}.crm-cq-rng.is-set .crm-cq-num{color:#7A56C8}.crm-cq-rng input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:12px;border-radius:99px;background:linear-gradient(90deg,#7A56C8 var(--p),var(--border) var(--p));outline:none;margin:10px 0 4px;cursor:pointer}.crm-cq-rng:not(.is-set) input[type=range]{background:var(--border)}.crm-cq-rng input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:3px solid #7A56C8;box-shadow:0 2px 6px rgba(0,0,0,.2)}.crm-cq-rng input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid #7A56C8}.crm-cq-rng input[type=range]:focus-visible{outline:2px solid #7A56C8;outline-offset:4px}.crm-cq-esc{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:12.5px;color:var(--muted)}.crm-cq-esc b{color:var(--fg)}.crm-cq-sel{margin-top:10px}.crm-cq-intro{margin:10px 0 14px}.crm-cq-intro p{margin:4px 0}.crm-cq-pq{font-size:15px;font-weight:700;margin:0 0 4px}'+
+    '.crm-cq-list{list-style:none;margin:0;padding:0}.crm-cq-list li{border-top:1px solid var(--border)}.crm-cq-list li:first-child{border-top:0}.crm-cq-it{display:flex;gap:10px;width:100%;text-align:left;padding:10px 2px;border:0;background:none;font:inherit;color:inherit;cursor:pointer}.crm-cq-it .pdm-dn{flex:none}.crm-cq-it span.sub{display:block;margin-top:3px;white-space:pre-wrap}'+
+    '.crm-cq-fp{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.fz-seg-b small{opacity:.7;font-weight:600;margin-left:4px}'+
+    '@media (max-width:520px){.crm-cq-q{font-size:17px}}';
+  document.head.appendChild(s);
+}
+function crmCqHTML(){
+  crmCqCss();
+  var m = crmMem(), FS = crmCqFases(), cid0 = crmCqCur(), d0 = cid0 ? crmCqD(cid0) : null;
+  var h = d0 && crmCqCount(d0) ? '' : '<section class="card val-hero"><span class="fz-stepk">Ejercicios · '+CRM_CQ.length+' preguntas · 4 etapas</span><h2 class="val-hero-t">Cuestionario de creencias</h2>'+
+    '<p>Una sola guía para trabajar una creencia de principio a fin: descubrir qué crees y por qué, cuestionar si es cierto, construir una interpretación más precisa y actuar para comprobarla. Una pregunta cada vez.</p>'+
+    '<p class="sub">Trabaja una creencia cada vez. Se guarda solo: puedes parar y seguir otro día. Lo que respondes pasa a la ficha de la creencia y a tu Evaluación. Es una herramienta de autoconocimiento, no un diagnóstico.</p></section>';
+  if(!m.mis.length) return h+'<section class="card"><div class="em-msg"><p style="margin:0 0 8px;">Para empezar, añade en el Registro la creencia que quieres trabajar.</p><button type="button" class="btn" data-diario-module-tab="mis">Ir al registro</button></div></section>';
+  var cid = crmCqCur();
+  h += '<section class="card"><p class="fz-q" style="margin-top:0;">¿Sobre qué creencia vas a trabajar?</p><p class="sub" style="margin-top:0;">Elige la que quieres trabajar ahora. Quedará guardado en su ficha y en tu Evaluación.</p><div class="fz-chips crm-ejcre">'+
+    m.mis.map(function(x){ var on = cid===x.id, dx = crmCqD(x.id), n = dx ? crmCqCount(dx) : 0, r = crmCqRounds(x.id).length;
+      return '<button type="button" class="val-fchip fz-chip'+(on?' is-on':'')+'" data-crm="cqcre:'+x.id+'" aria-pressed="'+on+'">'+esc(x.texto)+(n ? ' · '+Math.round(n*100/CRM_CQ.length)+' %' : r ? ' ✓' : '')+'</button>'; }).join('')+'</div></section>';
+  if(!cid) return h;
+  var C = crmCre(cid);
+  if(state.crmCqDone && state.crmCqDone===cid){
+    return h+'<section class="card val-hero"><span class="fz-stepk">Cuestionario terminado</span><h2 class="val-hero-t">Buen trabajo</h2>'+
+      '<p>Has recorrido las cuatro fases con «'+esc(C.texto)+'». Tus respuestas están en su ficha y en tu Evaluación.</p>'+
+      '<p class="em-msg">Tiene sentido que lo creyeras. Ahora puedes elegir otra cosa. Cambiar una creencia no significa que la vieja no vuelva a aparecer, sino que decida menos por ti. Lleva tu acción a la práctica, anota lo que pase en Tareas diarias y vuelve a hacer el cuestionario en unas semanas para comparar.</p>'+
+      '<div class="crm-acts"><button type="button" class="btn primary" data-crm="sel:'+cid+'">Ver la ficha</button><button type="button" class="btn" data-diario-module-tab="hoy">Anotar en Tareas diarias</button><button type="button" class="btn" data-crm="cqnew:'+cid+'">Empezar otra ronda</button></div></section>'+crmCqPrevHTML(cid);
+  }
+  var d = crmCqD(cid, true);
+  if(state.crmCqJump!==null && state.crmCqJump!==undefined){ d.i = state.crmCqJump; state.crmCqJump = null; state.crmCqF = null; }
+  var q = CRM_CQ[d.i], all = state.crmCqF==="todas", cur = all ? "todas" : q.f, n = crmCqCount(d);
+  h += '<section class="card"><div class="seg fz-seg" role="group" aria-label="Fase">'+
+    [["todas","Todos", ""]].concat(FS.map(function(F){ return [F.id, F.n, crmCqCount(d, F)+'/'+F.qs.length]; })).map(function(o){
+      return '<button type="button" class="fz-seg-b'+(cur===o[0]?' is-on':'')+'" data-crm="cqf:'+o[0]+'"'+(cur===o[0]?' aria-current="step"':'')+'>'+o[1]+(o[2] ? '<small>'+o[2]+'</small>' : '')+'</button>'; }).join('')+'</div>'+
+    '<div class="crm-cq-bar"><i style="width:'+Math.round(n*100/CRM_CQ.length)+'%"></i></div><p class="sub" style="margin:0;"><b>'+Math.round(n*100/CRM_CQ.length)+' % del ejercicio</b> · '+n+' de '+CRM_CQ.length+' respondidas'+(d.start ? ' · empezaste el '+esc(fzFDate(d.start)) : '')+'</p></section>';
+  if(all){
+    FS.forEach(function(F){
+      h += '<section class="card"><div class="fz-dom">'+esc(F.n)+(crmCqFaseDone(cid, F.id) ? ' ✓' : '')+'</div><ul class="crm-cq-list">'+F.qs.map(function(x){ var has = crmCqHas(d, x), v = d.resp[x.id];
+        return '<li><button type="button" class="crm-cq-it" data-crm="cqgo:'+x.i+'"><span class="pdm-dn">'+(has ? iconSVG('check',13) : (x.i+1))+'</span><span><b>'+esc(x.q)+'</b><span class="sub">'+(has ? esc(x.k==="pct" ? v+' %' : v) : (x.opt ? 'Opcional · sin responder' : 'Sin responder'))+'</span></span></button></li>'; }).join('')+'</ul></section>';
+    });
+    return h + crmCqPrevHTML(cid);
+  }
+  var F = crmCqFase(q.f), pos = F.qs.indexOf(q), last = d.i===CRM_CQ.length-1, lastF = pos===F.qs.length-1, nextF = lastF && !last ? crmCqFase(CRM_CQ[d.i+1].f) : null;
+  var v = crmCqVal(d, q, C), src = q.id==="n1" && C.src && typeof tvSugerenciaById==="function" ? tvSugerenciaById(C.src) : null;
+  h += '<section class="card crm-cq-card"><span class="fz-stepk">'+esc(F.n)+' · Pregunta '+(pos+1)+' de '+F.qs.length+(q.opt ? ' · opcional' : '')+'</span>'+
+    (pos===0 && CRM_CQ_ETAPAS[q.f] ? '<div class="em-msg crm-cq-intro"><p class="crm-cq-pq">'+esc(CRM_CQ_ETAPAS[q.f].p)+'</p><p><b>Objetivo:</b> '+esc(CRM_CQ_ETAPAS[q.f].obj)+'</p><p>'+esc(CRM_CQ_ETAPAS[q.f].edu)+'</p><p><b>Resultado:</b> '+esc(CRM_CQ_ETAPAS[q.f].res)+'</p></div>' : '')+
+    '<p class="sub crm-cq-cre">«'+esc(C.texto)+'»</p>'+
+    '<h3 class="crm-cq-q" id="crm-cq-q">'+esc(q.q)+'</h3>'+(q.h ? '<p class="sub">'+esc(q.h)+'</p>' : '')+
+    (src && src.alternativa ? '<p class="sub">Sugerencia: «'+esc(src.alternativa)+'».</p>' : '')+
+    (q.k==="pct" ? crmCqPctHTML(typeof v==="number" ? v : null, q)
+      : '<textarea class="fz-input vd-ta" data-crm-cq="'+q.id+'" aria-labelledby="crm-cq-q" rows="'+(q.id==="n_pruebas"||q.id==="d_flecha"||q.id==="d_sit" ? 6 : 4)+'" maxlength="3000">'+esc(v==null ? "" : v)+'</textarea>')+
+    (lastF && CRM_CQ_ETAPAS[q.f] ? '<p class="sub crm-cq-de"><b>'+esc(CRM_CQ_ETAPAS[q.f].av)+'</b></p>' : '')+
+    (q.de.length ? '<p class="sub crm-cq-de">Reúne: ' : '<span hidden>')+q.de.map(function(id){ return CRM_EJ_IDX[id] ? esc(CRM_EJ_IDX[id].n) : ''; }).filter(Boolean).join(' · ')+(q.de.length ? '</p>' : '</span>')+
+    '<div class="crm-cq-nav">'+(d.i>0 ? '<button type="button" class="btn" data-crm="cqprev:0">'+iconSVG('chevronLeft',14)+'<span>Anterior</span></button>' : '')+
+      '<span class="crm-cq-sp"></span>'+(!last && !crmCqHas(d, q) ? '<button type="button" class="fz-link" data-crm="cqnext:0">Saltar</button>' : '')+
+      '<button type="button" class="btn primary" data-crm="'+(last ? 'cqfin:0' : 'cqnext:0')+'">'+(last ? iconSVG('check',15)+'<span>Terminar y guardar</span>' : nextF ? '<span>Guardar y pasar a '+esc(nextF.n)+'</span>'+iconSVG('chevronRight',14) : '<span>Siguiente</span>'+iconSVG('chevronRight',14))+'</button></div></section>';
+  return h + crmCqPrevHTML(cid);
+}
+function crmCqAnsHTML(z){
+  if(z.ans) return Object.keys(z.ans).map(function(k){ var q = CRM_CQ_IDX[k]; return '<p><b>'+esc(q ? q.q : 'Respuesta')+'</b> '+esc(q && q.k==="pct" ? z.ans[k]+' %' : z.ans[k])+'</p>'; }).join('');
+  var e = CRM_EJ_IDX[z.ej]; return (z.resp||[]).map(function(r, i){ return r ? '<p><b>'+esc(e && e.preguntas[i] || "")+'</b> '+esc(r)+'</p>' : ''; }).join('');
+}
+function crmCqPrevHTML(cid){
+  var prev = crmMem().ejs.filter(function(z){ return z.cre===cid && (z.ej!=="cuestionario" || z.fin); }).slice(-5).reverse();
+  if(!prev.length) return '';
+  return '<section class="card"><h3>Tus veces anteriores con esta creencia</h3>'+prev.map(function(z){ var e = CRM_EJ_IDX[z.ej];
+    return '<details class="pdm-prev"><summary>'+esc(fzFDate(z.date))+' · '+esc(e ? e.n : 'Ejercicio')+'</summary>'+crmCqAnsHTML(z)+'</details>'; }).join('')+'</section>';
+}
+function crmCqFichaHTML(c){
+  var d = crmCqD(c.id), n = d ? crmCqCount(d) : 0, r = crmCqRounds(c.id).length;
+  return '<section class="card"><h3>Cuestionario de esta creencia</h3><p class="sub">'+(n ? 'Llevas el '+Math.round(n*100/CRM_CQ.length)+' %: '+n+' de '+CRM_CQ.length+' preguntas.' : r ? 'Lo has completado '+r+' '+(r===1?'vez':'veces')+'.' : CRM_CQ.length+' preguntas en cuatro fases, una a una.')+'</p>'+
+    '<div class="crm-cq-fp">'+crmCqFases().map(function(F){ var ok = crmCqFaseDone(c.id, F.id); return '<span class="fz-tag '+(ok?'is-fort':'is-conf')+'">'+esc(F.n)+(ok?' ✓':'')+'</span>'; }).join('')+'</div>'+
+    '<button type="button" class="btn primary" data-crm="cqcre:'+c.id+'">'+iconSVG('play',14)+'<span>'+(n ? 'Seguir el cuestionario' : r ? 'Hacer otra ronda' : 'Empezar el cuestionario')+'</span></button></section>'+crmCqPrevHTML(c.id);
+}
+function crmCqScroll(){
+  var el = document.querySelector('.crm-cq-card'); if(!el){ window.scrollTo(0, 0); return; }
+  window.scrollTo(0, Math.max(0, el.getBoundingClientRect().top + window.scrollY - 90));
+}
+function crmCqAct(a, b, c){
+  var cid = crmCqCur(), d = cid ? crmCqD(cid, a!=="cqcre" && a!=="cqnew") : null;
+  switch(a){
+    case "cqcre": state.crmCqCre = b; state.crmCqDone = null; state.crmCqF = null; state.crmSel = null; if(crmView()!=="ejercicios") return crmGo("ejercicios"); crmRerender(); window.scrollTo(0, 0); return;
+    case "cqnew": state.crmCqDone = null; state.crmCqF = null; state.crmCqCre = b; crmCqD(b, true); crmPersist(); crmRerender(); window.scrollTo(0, 0); return;
+    case "cqf":
+      if(b==="todas"){ state.crmCqF = "todas"; break; }
+      state.crmCqF = null; var F = crmCqFase(b); if(d && F){ var nx = F.qs.find(function(q){ return !crmCqHas(d, q); }) || F.qs[0]; d.i = nx.i; crmCqCommit(cid); } break;
+    case "cqgo": state.crmCqF = null; if(d){ d.i = +b; crmCqCommit(cid); } crmRerender(); crmCqScroll(); return;
+    case "cqpct": if(d){ var q = CRM_CQ[d.i]; d.resp[q.id] = d.resp[q.id]===+b ? null : +b; crmPersistSoon(); } break;
+    case "cqprev": if(d && d.i>0){ d.i--; crmCqCommit(cid); } crmRerender(); crmCqScroll(); return;
+    case "cqnext":
+      if(!d) return; var q2 = CRM_CQ[d.i], F2 = crmCqFase(q2.f), lastF = F2.qs[F2.qs.length-1]===q2;
+      if(lastF) d.fases[q2.f] = true;
+      if(d.i<CRM_CQ.length-1) d.i++;
+      var o = crmCqCommit(cid);
+      if(lastF && !o) tvToast("Fase «"+F2.n+"» guardada en la ficha y en tu Evaluación", "ok");
+      crmRerender(); crmCqScroll(); return;
+    case "cqfin":
+      if(!d) return; if(!crmCqCount(d)){ tvToast("Responde al menos una pregunta", "err"); return; }
+      crmCqFases().forEach(function(F){ d.fases[F.id] = true; }); d.fin = true;
+      crmCqCommit(cid); delete crmMem().cq[cid]; crmPersist();
+      state.crmCqCre = cid; state.crmCqDone = cid; tvToast("Cuestionario guardado en la ficha y en tu Evaluación", "ok"); crmRerender(); window.scrollTo(0, 0); return;
+  }
+  crmRerender();
+}
+/* ---- fin del cuestionario de creencias ---- */
 var CRM_REF_T = {f:["Filosofía","is-f"], c:["Investigación","is-c"], e:["Espiritual","is-e"], o:["Divulgación","is-o"]};
 var CRM_INICIO_CARDS = [
   {id:"descripcion", label:"Descripción", icon:"info", color:"#D3C5F1"},
@@ -271,7 +513,7 @@ function crmInicioCardsHTML(){
     {id:"actividades", title:"Meditaciones", cover:"Medita y suelta", img:IMG2, pos:"50% 50%", bg:"#B79CEA",
       meta:"Meditaciones guiadas", pct:null, k:"Paso 2", t:"Escucha una meditación", s:"Para cualquier día", foot:"Te ayuda a mirar tus creencias con calma"},
     {id:"test", title:"Test", cover:"37 creencias", img:IMG, pos:"75% 45%", bg:"#7A56C8",
-      meta:crmTestN() ? (crmTestN()+' de '+crmTestTotal()+' respondidas') : 'Sin empezar', pct:crmTestTotal() ? Math.round(crmTestN()*100/crmTestTotal()) : 0, k:"Antes de empezar", t:"¿Te identificas con cada creencia?", s:"6 ámbitos de la vida", foot:"Verás cuáles te limitan más"},
+      meta:crmTestN() ? (crmTestN()+' de '+crmTestTotal()+' respondidas') : 'Sin empezar', pct:crmTestTotal() ? Math.round(crmTestN()*100/crmTestTotal()) : 0, k:"Antes de empezar", t:"¿Cuánto te identificas con cada afirmación?", s:"6 ámbitos de la vida", foot:"Verás cuáles te limitan más"},
     {id:"mis", title:"Registro", cover:"Mis creencias", img:IMG, pos:"40% 55%", bg:"#A98BE0",
       meta:n ? (n+(n===1?' creencia':' creencias')+' en trabajo') : 'Aún sin creencias', pct:n?Math.round(con*100/n):0, k:"Paso 3", t:n ? "Revisa tus creencias" : "Añade tu primera creencia", s:n ? (con+' de '+n+' con creencia nueva') : 'Empieza por una o dos', foot:"Lo que llenes aquí pasa a Tareas diarias"},
     {id:"hoy", title:"Tareas diarias", cover:"Hoy cuenta", img:IMG, pos:"60% 62%", bg:"#8E6AD6",
@@ -422,7 +664,7 @@ function crmDescripcionHTML(){
         step(1, "Test", "Antes de empezar, responde si te identificas con cada una de las 37 creencias habituales y guárdalo. Verás las que más te limitan y podrás pasarlas al Registro. Repítelo cuando quieras: el historial te muestra cómo cambian.", "test")+
         step(2, "Registro", "Añade las creencias que quieres trabajar (del test o escritas por ti) y responde a siete preguntas. Al final de cada una puedes guardarla, editarla o eliminarla. Empieza por una o dos.", "mis")+
         step(3, "Tareas diarias", "Cada día, para las creencias de tu Registro: cuánto te creíste la vieja y la nueva, y una prueba a favor de la nueva. Si sigues el programa de 90 días, aquí verás también el día que toca.", "hoy")+
-        step(4, "Ejercicios", "23 ejercicios paso a paso en cuatro etapas: descubrir, cuestionar, construir y actuar. En cada uno eliges la creencia del Registro que vas a trabajar.", "ejercicios")+
+        step(4, "Ejercicios", "Un solo cuestionario, pregunta a pregunta, que reúne los ejercicios en cuatro fases: descubrir, cuestionar, construir y actuar. Eliges la creencia del Registro que vas a trabajar y se guarda solo.", "ejercicios")+
         step(5, "Meditaciones", "Meditaciones guiadas para mirar tus creencias con calma. Marca cada una como practicada.", "actividades")+
         step(6, "Evaluación", "Todo tu avance junto: cuánto te crees cada creencia al empezar y ahora, la tendencia semana a semana, tus tests, tus ejercicios, tus meditaciones y la autoevaluación en 8 aspectos.", "resultados")+
       '</ol></section>'+
@@ -560,7 +802,7 @@ function crmFichaHTML(c){
     CRM.preguntas.map(function(q){ return '<p class="fz-q">'+esc(q[1])+'</p><textarea class="fz-input vd-ta" data-crm-resp="'+c.id+':'+q[0]+'" rows="2" maxlength="800">'+esc(resp[q[0]]||"")+'</textarea>'; }).join('')+'</section>';
   h += crmHistHTML(c, 0);
   if(evs.length) h += '<section class="card"><h3>Pruebas a favor de la nueva</h3><ul class="val-list">'+evs.map(function(l){ return '<li>'+esc(l.ev)+' <span class="sub">'+esc(fzFDate(l.date))+'</span></li>'; }).join('')+'</ul></section>';
-  h += '<section class="card"><h3>Ejercicios para esta creencia</h3>'+CRM_GRUPOS.map(function(g){ return '<div class="fz-dom">'+esc(g[1])+'</div><div class="fz-chips">'+g[2].map(function(id){ var k = hechos.filter(function(z){ return z.ej===id; }).length; return '<button type="button" class="val-fchip fz-chip'+(k?' is-on':'')+'" data-crm="ejc:'+id+':'+c.id+'">'+esc(CRM_EJ_IDX[id].n)+(k ? ' ✓' : '')+'</button>'; }).join('')+'</div>'; }).join('')+'</section>';
+  h += crmCqFichaHTML(c);
   h += '<section class="card crm-ficha-acts"><h3>Esta creencia</h3><p class="sub">Guarda para volver al registro y añadir otra. Puedes editarla o eliminarla cuando quieras.</p>'+
     '<div class="crm-acts"><button type="button" class="btn primary" data-crm="fsave:'+c.id+'">'+iconSVG('check',15)+'<span>Guardar creencia</span></button>'+
     '<button type="button" class="btn" data-crm="edit:'+c.id+'">'+iconSVG('edit',15)+'<span>Editar</span></button>'+
@@ -640,7 +882,7 @@ function crmCatalogoHTML(){
 
 /* ---- Ejercicios ---- */
 function crmEjerciciosHTML(){
-  if(state.crmEj && CRM_EJ_IDX[state.crmEj]) return crmEjHTML(CRM_EJ_IDX[state.crmEj]);
+  return crmCqHTML();
   var f = state.crmEjF || "todas", m = crmMem();
   var h = '<section class="card"><h3>23 ejercicios</h3><p class="sub">Organizados en cuatro etapas: descubrir, cuestionar, construir y actuar. Cada uno con objetivo, pasos, duración, preguntas, resultado esperado y precauciones.</p>'+
     '<div class="seg fz-seg" role="group" aria-label="Etapa">'+[["todas","Todos"]].concat(CRM_GRUPOS.map(function(g){ return [g[0], g[1]]; })).map(function(o){ return '<button type="button" class="fz-seg-b'+(f===o[0]?' is-on':'')+'" data-crm="ejf:'+o[0]+'">'+o[1]+'</button>'; }).join('')+'</div></section>';
@@ -733,7 +975,7 @@ function crmResultadosHTML(){
   /* Cada creencia con todo lo que la toca */
   if(m.mis.length){
     var lastT = hist.length ? hist[hist.length-1].scores : crmTestScores(), firstT = hist.length ? hist[0].scores : null;
-    h += '<section class="card"><h3>Tus creencias, una a una</h3><p class="sub">Para cada creencia: cuánto te la creías al empezar y ahora, la creencia nueva, su puntuación en el test y lo que has hecho con ella.</p><div class="crm-ev-list">'+
+    h += '<section class="card"><h3>Tus creencias, una a una</h3><p class="sub">Para cada creencia: cuánto te la creías al empezar y ahora, la creencia nueva, su porcentaje en el test y lo que has hecho con ella.</p><div class="crm-ev-list">'+
       m.mis.map(function(c){ var v0 = crmViejaIni(c), v = crmViejaNow(c), n = crmNuevaNow(c), est = CRM.estados.find(function(e){ return e[0]===(c.estado||"activa"); });
         var ej = m.ejs.filter(function(z){ return z.cre===c.id; }).length, dr = (c.log||[]).filter(function(l){ return l.daily; }).length;
         var t1 = c.src && lastT ? lastT[c.src] : undefined, t0 = c.src && firstT ? firstT[c.src] : undefined;
@@ -741,31 +983,24 @@ function crmResultadosHTML(){
           '<div class="crm-ev-r"><span>Me la creo</span><div class="fz-bar"><i style="width:'+v+'%;background:'+crmPctCol(v, true)+'"></i>'+(crmHasLog(c) ? '<em style="left:'+v0+'%"></em>' : '')+'</div><b>'+(crmHasLog(c) ? v0+' → '+v+' %' : '—')+'</b></div>'+
           '<div class="crm-ev-r"><span>La nueva</span><div class="fz-bar"><i style="width:'+n+'%;background:#2f7d4f"></i></div><b>'+(c.nueva ? n+' %' : '—')+'</b></div>'+
           (c.nueva ? '<p class="sub crm-ev-n">Nueva: '+esc(c.nueva)+'</p>' : '<p class="sub crm-ev-n">Aún sin creencia nueva: escríbela en su ficha.</p>')+
-          '<div class="fz-tags">'+(t1!==undefined ? '<span class="fz-tag is-conf">Test: '+(t0!==undefined && t0!==t1 ? t0+' → ' : '')+t1+'/10</span>' : '')+'<span class="fz-tag is-conf">'+dr+' '+(dr===1?'registro':'registros')+'</span><span class="fz-tag is-conf">'+ej+' '+(ej===1?'ejercicio':'ejercicios')+'</span></div></button>';
+          '<div class="fz-tags">'+(t1!==undefined ? '<span class="fz-tag is-conf">Test: '+(t0!==undefined && t0!==t1 ? p17P(t0)+' → ' : '')+p17P(t1)+' %</span>' : '')+'<span class="fz-tag is-conf">'+dr+' '+(dr===1?'registro':'registros')+'</span><span class="fz-tag is-conf">'+ej+' '+(ej===1?'ejercicio':'ejercicios')+'</span></div></button>';
       }).join('')+'</div></section>';
   }
   /* Test: primero frente al último */
   if(hist.length){
     var f = crmTestStats(hist[0].scores), l = crmTestStats(hist[hist.length-1].scores);
-    h += '<section class="card"><h3>Lo que te limita según el test</h3><p class="sub">'+(hist.length>1 ? 'Tu primer test ('+esc(fzFDate(hist[0].date))+') frente al último ('+esc(fzFDate(hist[hist.length-1].date))+').' : 'Tu primer test. Repítelo más adelante para ver el cambio.')+'</p>'+
-      '<div class="crm-kpis is-2"><div class="crm-kpi"><b>'+(hist.length>1 ? crmFmt1(f.avg)+' → ' : '')+crmFmt1(l.avg)+'</b><span>media de 0 a 10</span></div><div class="crm-kpi"><b>'+(hist.length>1 ? f.lim+' → ' : '')+l.lim+'</b><span>creencias limitantes (6 o más)</span></div></div>'+
+    h += '<section class="card"><h3>Tus afirmaciones según el test</h3><p class="sub">'+(hist.length>1 ? 'Tu primer test ('+esc(fzFDate(hist[0].date))+') frente al último ('+esc(fzFDate(hist[hist.length-1].date))+').' : 'Tu primer test. Repítelo más adelante para ver el cambio.')+'</p>'+
+      '<div class="crm-kpis is-2"><div class="crm-kpi"><b>'+(hist.length>1 ? p17P(f.avg)+' → ' : '')+p17P(l.avg)+' %</b><span>identificación media</span></div><div class="crm-kpi"><b>'+(hist.length>1 ? f.lim+' → ' : '')+l.lim+'</b><span>afirmaciones por fortalecer (40 % o menos)</span></div></div>'+
       '<button type="button" class="fz-link" data-diario-module-tab="test">Ver el historial de tests '+iconSVG('chevronRight',13)+'</button></section>';
   }
-  /* Ejercicios por etapa */
-  if(m.ejs.length){
-    h += '<section class="card"><h3>Ejercicios por etapa</h3><p class="sub">Cuántos ejercicios distintos has hecho de cada etapa.</p>'+CRM_GRUPOS.map(function(g){
-      var done = g[2].filter(function(id){ return m.ejs.some(function(z){ return z.ej===id; }); }).length, pc = Math.round(done*100/g[2].length);
-      return '<div class="fz-bars vd-evo"><span>'+esc(g[1])+'</span><div class="fz-bar"><i style="width:'+pc+'%;background:#7A56C8"></i></div><b>'+done+' de '+g[2].length+'</b></div>'; }).join('')+'</section>';
+  /* Cuestionario por fase */
+  if(m.mis.length && (m.ejs.length || Object.keys(m.cq||{}).length)){
+    h += '<section class="card"><h3>Cuestionario por fase</h3><p class="sub">Cuántas de tus creencias han pasado por cada fase del cuestionario.</p>'+crmCqFases().map(function(F){
+      var done = m.mis.filter(function(c){ return crmCqFaseDone(c.id, F.id); }).length, pc = Math.round(done*100/m.mis.length);
+      return '<div class="fz-bars vd-evo"><span>'+esc(F.n)+'</span><div class="fz-bar"><i style="width:'+pc+'%;background:#7A56C8"></i></div><b>'+done+' de '+m.mis.length+'</b></div>'; }).join('')+
+      '<button type="button" class="btn fz-mt" data-diario-module-tab="ejercicios">Ir al cuestionario</button></section>';
   }
-  /* Autoevaluación de 8 aspectos (la pide el programa de 90 días) */
-  var ae = '<section class="card"><h3>Autoevaluación en 8 aspectos</h3>';
-  if(m.evals.length){
-    var a = m.evals[0], b = m.evals[m.evals.length-1];
-    ae += '<p class="sub">'+(m.evals.length>1 ? 'Primera ('+esc(fzFDate(a.date))+') frente a la última ('+esc(fzFDate(b.date))+'). La marca es tu punto de partida.' : 'Tu punto de partida. Repítela más adelante para ver el cambio.')+'</p>'+
-      CRM.evdims.map(function(d){ var x = a.v[d.id], y = b.v[d.id];
-        return '<div class="fz-bars vd-evo"><span>'+esc(d.n)+'</span><div class="fz-bar"><i style="width:'+((y||0)*10)+'%;background:'+crmScoreCol(y||1)+'"></i>'+(m.evals.length>1 && x ? '<em style="left:'+(x*10)+'%"></em>' : '')+'</div><b>'+(m.evals.length>1 ? (x||'—')+' → ' : '')+(y||'—')+'</b></div>'; }).join('');
-  } else ae += '<p class="sub">Ocho preguntas sobre cómo te relacionas con tus creencias. Hazla al empezar y repítela cada mes para comparar.</p>';
-  h += ae + '<button type="button" class="btn fz-mt" data-diario-module-tab="evaluacion">'+(m.evals.length ? 'Repetir la autoevaluación' : 'Hacer la autoevaluación')+'</button></section>';
+
   return h;
 }
 
@@ -844,6 +1079,7 @@ function crmGo(tab){ state.diarioModuleViewBySubtab = state.diarioModuleViewBySu
 /* ---- Acciones ---- */
 function crmAct(a, b, c){
   var m = crmMem(), sel = '[data-crm="'+[a, b, c].filter(function(x){ return x!==undefined; }).join(':')+'"]';
+  if(/^cq/.test(a)) return crmCqAct(a, b, c);
   switch(a){
     case "nueva": state.crmNew = {}; state.crmSel = null; if(crmView()!=="mis") return crmGo("mis"); crmRerender(); window.scrollTo(0, 0); return;
     case "nuevacancel": if(state.crmNew && state.crmNew.edit) state.crmSel = state.crmNew.edit; state.crmNew = null; break;
@@ -889,8 +1125,7 @@ function crmAct(a, b, c){
       if(C.nueva && C.nueva0===null && ck.n!==null) C.nueva0 = ck.n;
       state.crmCk = {id:ck.id, v:null, n:null, ev:""}; crmPersist(); tvToast("Anotado", "ok");
       break;
-    case "ej": state.crmEj = b; state.crmEjCre = null; state.crmEjCk = null; if(crmView()!=="ejercicios") return crmGo("ejercicios"); crmRerender(); window.scrollTo(0, 0); return;
-    case "ejc": state.crmEj = b; state.crmEjCre = c; state.crmEjCk = null; return crmGo("ejercicios");
+    case "ej": case "ejc": var jq = CRM_CQ_IDX[CRM_CQ_DE[b]]; state.crmEj = null; state.crmEjCk = null; state.crmCqDone = null; state.crmCqF = null; state.crmCqJump = jq ? jq.i : null; if(c) state.crmCqCre = c; if(crmView()!=="ejercicios") return crmGo("ejercicios"); crmRerender(); window.scrollTo(0, 0); return;
     case "ejback": state.crmEj = null; state.crmEjCk = null; crmRerender(); window.scrollTo(0, 0); return;
     case "ejf": state.crmEjF = b; break;
     case "ejcre": var ec = state.crmEjCk; ec.cre = b; break;
@@ -944,6 +1179,7 @@ function wireCreenciasMod(){
   }); });
   root.querySelectorAll('[data-crm-nueva]').forEach(function(inp){ inp.addEventListener('input', function(){ var C = crmCre(inp.getAttribute('data-crm-nueva')); if(C){ C.nueva = inp.value; crmPersistSoon(); } }); inp.addEventListener('change', function(){ tvToast("Creencia nueva guardada", "ok"); }); });
   root.querySelectorAll('[data-crm-ej]').forEach(function(ta){ ta.addEventListener('input', function(){ if(state.crmEjCk) state.crmEjCk.resp[+ta.getAttribute('data-crm-ej')] = ta.value; }); });
+  root.querySelectorAll('[data-crm-cq]').forEach(function(ta){ ta.addEventListener('input', function(){ var cid = crmCqCur(), d = cid && crmCqD(cid, true); if(d){ d.resp[ta.getAttribute('data-crm-cq')] = ta.value; d.upd = nowISO(); crmPersistSoon(); } }); });
   root.querySelectorAll('[data-crm-dia]').forEach(function(ta){ ta.addEventListener('input', function(){ if(state.crmDia) state.crmDia.resp[+ta.getAttribute('data-crm-dia')] = ta.value; }); });
 }
 

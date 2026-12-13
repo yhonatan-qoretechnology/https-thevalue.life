@@ -21,8 +21,8 @@
         <fieldset class="ob-step" data-step="0">
           <legend><small>Paso 1 de 5</small>¿Cómo te llamas?</legend>
           <div class="ob-row2">
-            <label class="fl"><input name="nombre" required autocomplete="given-name" placeholder=" "><span>Nombre</span></label>
-            <label class="fl"><input name="apellidos" required autocomplete="family-name" placeholder=" "><span>Apellidos</span></label>
+            <label class="fl"><input name="nombre" required maxlength="60" autocomplete="given-name" placeholder=" "><span>Nombre</span></label>
+            <label class="fl"><input name="apellidos" required maxlength="60" autocomplete="family-name" placeholder=" "><span>Apellidos</span></label>
           </div>
           <p class="ob-err" data-err="0"></p>
         </fieldset>
@@ -99,7 +99,7 @@
 
         <div class="ob-step ob-done" data-step="5" hidden>
           <div class="ob-burst"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></div>
-          <h2>¡Bienvenido a The Value, <span id="ob-name"></span>!</h2>
+          <h2>¡Te damos la bienvenida a The Value, <span id="ob-name"></span>!</h2>
           <p id="ob-done-tx">Tu cuenta está lista.</p>
           <dl class="ob-receipt" id="ob-receipt" hidden></dl>
           <div class="ob-done-ctas"><a class="btn primary" id="ob-final" href="app/" data-app-link>Entrar a la app</a><a class="btn ghost" href="#inicio">Volver al inicio</a></div>

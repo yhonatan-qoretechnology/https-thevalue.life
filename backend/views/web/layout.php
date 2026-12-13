@@ -31,6 +31,7 @@
 <link rel="stylesheet" href="<?= $asset('assets/web/css/07-inicio.css') ?>">
 <link rel="stylesheet" href="<?= $asset('assets/web/css/08-pulido-apple.css') ?>">
 <link rel="stylesheet" href="<?= $asset('assets/web/css/09-secciones-nuevas.css') ?>">
+<link rel="stylesheet" href="<?= $asset('assets/web/css/11-menu-adaptable.css') ?>">
 <link rel="stylesheet" id="tvx-css" href="<?= $asset('assets/web/css/10-animaciones-cuadros.css') ?>">
 </head>
 <body>
@@ -67,6 +68,7 @@
 <script src="<?= $asset('assets/web/js/icp-recorrido.js') ?>"></script>
 <script src="<?= $asset('assets/web/js/comunidad-video.js') ?>"></script>
 <script src="<?= $asset('assets/web/js/interacciones.js') ?>"></script>
+<script src="<?= $asset('assets/web/js/historia.js') ?>"></script>
 <script src="<?= $asset('assets/web/js/navegacion-i18n.js') ?>"></script>
 
 <script src="<?= $asset('assets/web/js/curva.js') ?>"></script>

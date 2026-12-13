@@ -287,8 +287,8 @@ function vzmInicioHTML(){
   var pend = vzmMem().reg.filter(function(r){ return vzmCompleta(r) && (r.estado||1)<3; });
   var next = !todayLog ? {t:'Tu registro de hoy', d:'En menos de un minuto: qué técnica practicaste, con qué claridad, si incluiste el obstáculo y qué hiciste después.', go:'hoy', b:'Registrar hoy'}
     : !vzmMem().reg.length ? {t:'Convierte una meta en un plan', d:'En «Registro», con el método WOOP: lo que visualizas, el obstáculo que hay dentro de ti y tu plan si-entonces.', go:'registro', b:'Ir a Registro'}
-    : pend.length ? {t:'Visualiza tu plan en 1 minuto', d:'Practica «'+String(pend[0].q).slice(0, 80)+(String(pend[0].q).length>80 ? '…' : '')+'» con la visualización guiada.', go:'resultados', b:'Ver en Resultados'}
-    : {t:'Registro de hoy completado', d:'Mira qué técnicas te funcionan mejor y cuánto te mueven a actuar.', go:'resultados', b:'Ver mis resultados'};
+    : pend.length ? {t:'Practica tu visualización', d:'Elige una de las cuatro meditaciones y practica «'+String(pend[0].q).slice(0, 80)+(String(pend[0].q).length>80 ? '…' : '')+'».', go:'hoy', b:'Elegir meditación'}
+    : {t:'Registro de hoy completado', d:'Mira qué técnicas te funcionan mejor y cuánto te mueven a actuar.', go:'resultados', b:'Ver mi evolución'};
   return diarioInicioCarouselHTML(cards, "visualizacion")+
     '<div class="val-page fz-page"><section class="card fz-next">'+
       '<div class="fz-next-t"><h3>'+esc(next.t)+'</h3><p class="sub">'+esc(next.d)+'</p></div>'+
@@ -569,7 +569,7 @@ function vzmResultadosHTML(){
   }
   var baja = mem.reg.filter(function(r){ return vzmCompleta(r) && (r.estado||1)<3 && r.conf!=null && r.conf<=VZM_P.CONF_BAJA; });
   if(baja.length) h += '<section class="card"><h3>Confianza baja</h3><p class="sub">Cuando crees poco que puedes lograrlo, es mejor visualizar un paso más pequeño de la meta.</p><div class="fz-res-list">'+baja.map(function(r){
-      return '<div class="fz-res is-learn"><div class="fz-res-top"><b>'+esc(r.q)+'</b><span>'+r.conf+'/10</span></div><p>¿Cuál es el primer paso de esta meta en el que confías al menos un 7? Visualiza ese paso.</p><button type="button" class="fz-link" data-vzm="celled:'+r.id+':q">Editar esta visualización</button></div>'; }).join('')+'</div></section>';
+      return '<div class="fz-res is-learn"><div class="fz-res-top"><b>'+esc(r.q)+'</b><span>'+Math.round(r.conf*10)+' %</span></div><p>¿Cuál es el primer paso de esta meta en el que confías al menos un 70 %? Visualiza ese paso.</p><button type="button" class="fz-link" data-vzm="celled:'+r.id+':q">Editar esta visualización</button></div>'; }).join('')+'</div></section>';
   var bien = con.filter(function(t){ return t.cls==="bien"; }).sort(function(a, b){ return b.C-a.C; }).slice(0, 4);
   if(bien.length) h += '<section class="card"><h3>Técnicas que mejor te funcionan</h3><div class="fz-res-list">'+bien.map(function(t){ return '<div class="fz-res is-fort"><div class="fz-res-top"><b>'+esc(t.n)+'</b><span>'+fzNum(t.C)+'</span></div><p>'+esc(t.para)+'</p></div>'; }).join('')+'</div></section>';
   var probar = R.tecnicas.filter(function(t){ return t.ev<1; }).slice(0, 3);

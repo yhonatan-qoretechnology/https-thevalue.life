@@ -1,5 +1,10 @@
 # The Value — rediseño del panel
 
+## 11 y 12 dic · Partes 18 a 22
+
+- Parte 18: Creencias en positivo y cuestionario único (afirmaciones 0-100 %). Parte 19 (web): titular nuevo, Historia interactiva, ICP con nombre completo, menú móvil y meditaciones que no se cortan. Parte 20: Visualización (Registro, Tareas, Evolución y Técnicas). Parte 21: cursos del ICP estilo Mindvalley (portadas, estrellas, insignias, porcentajes). Parte 22: ajustes de la auditoría (reto desde el día de alta, prueba gratis primero, precio en pesos, accesibilidad, carga y compresión).
+- Detalle: `CAMBIOS-12-DIC.md`.
+
 ## 3 y 4 dic · Partes 8 a 17
 
 - Parte 8: Visualización con los vídeos de Abundancia. Parte 9: perfil y registro. Parte 10: Cuerpo conectado al perfil. Parte 11: la comunidad como red social. Parte 12: primero el test, luego las tareas. Parte 13: las 37 meditaciones del Libro Maestro. Parte 14: un vídeo por meditación. Parte 15: solo modo claro. Parte 16: test con respuestas concretas. Parte 17: duraciones reales de las meditaciones.

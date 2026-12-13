@@ -152,6 +152,19 @@
   });
   window.TV_ACCOUNTS={save:saveAccount, get:function(){ var l=lsGet(ACC_KEY); return Array.isArray(l)?l:[]; }, pendingKey:PEND_KEY, money:money, plans:PLANS};
 
+  /* Nombre y apellidos: al menos dos letras, sin símbolos de código, hasta 60 caracteres */
+  function p22Name(v){ v=String(v||'').trim(); return v.length>1 && v.length<=60 && /\p{L}.*\p{L}|\p{L}{2}/u.test(v) && !/[<>{}\[\]\\|=@#$%^*_~`"]/.test(v) && !/^[\d\s.'-]+$/.test(v); }
+  /* Con prueba gratis activa, se ofrece primero y viene marcada (la persona puede elegir un plan de pago) */
+  var p22PlanSet=false;
+  function p22PlanDefault(){
+    if(p22PlanSet) return; p22PlanSet=true;
+    if(!(TRIAL.active&&TRIAL.days>0)) return;
+    var sk=f.querySelector('.ob-plan.skip'), first=f.querySelector('.ob-plan:not(.skip)');
+    if(sk&&first&&first.parentNode===sk.parentNode) first.parentNode.insertBefore(sk, first);
+    var r=f.querySelector('[name=plan][value=ninguno]'); if(r) r.checked=true;
+  }
+  function p22Cop(eur){ var t=+CFG.tasaCOP||0; if(!t||paisVal()!=='CO') return ''; return '<small class="ob-cop">Se cobra en euros. Son unos $ '+(Math.round(eur*t/1000)*1000).toLocaleString('es-CO')+' COP; tu banco aplica la tasa del día.</small>'; }
+
   function show(i){
     cur=i; paying=false; nextB.classList.remove('busy'); nextB.disabled=false;
     steps.forEach(function(s,k){s.hidden=k!==i;});
@@ -160,7 +173,7 @@
     backB.hidden=i===0||i===5; nav.hidden=i===5;
     nextB.hidden=false;
     nextB.textContent=i===1?'Enviar código':i===2?'Verificar':i===3?'Crear mi cuenta':'Continuar';
-    if(i===4) renderPay(false); else { pp.hidden=true; }
+    if(i===4){ p22PlanDefault(); renderPay(false); } else { pp.hidden=true; }
     var first=steps[i].querySelector('input:not([type=radio]):not([type=checkbox])'); if(first&&i!==4) setTimeout(function(){first.focus({preventScroll:true});},80);
     if(i===2){boxes.forEach(function(b){b.value='';}); document.getElementById('ob-code').className='ob-code';}
     if(i===5) setTimeout(function(){ var a=document.getElementById('ob-final'); if(a) a.focus({preventScroll:true}); },120);
@@ -188,7 +201,7 @@
   function trialUntilISO(){ return (TRIAL.active&&TRIAL.days>0) ? new Date(Date.now()+TRIAL.days*864e5).toISOString() : null; }
   function validate(i){
     err(i,'');
-    if(i===0){var a=mark($('nombre'),$('nombre').value.trim().length>1), b=mark($('apellidos'),$('apellidos').value.trim().length>1); if(!(a&&b)){err(0,'Escribe tu nombre y tus apellidos.');return false;} document.getElementById('ob-hi').textContent=$('nombre').value.trim().split(' ')[0]; return true;}
+    if(i===0){var a=mark($('nombre'),p22Name($('nombre').value)), b=mark($('apellidos'),p22Name($('apellidos').value)); if(!(a&&b)){err(0,'Escribe tu nombre y tus apellidos con letras.');return false;} document.getElementById('ob-hi').textContent=$('nombre').value.trim().split(' ')[0]; return true;}
     if(i===1){var t=mark($('telefono'),telOk($('telefono').value)), e=mark($('email'),emailOk($('email').value.trim())); if(!t||!e){err(1,!t&&!e?'Revisa tu teléfono y tu correo.':!t?'Revisa tu número de teléfono.':'Revisa tu correo electrónico.');return false;} paisRemember(); return true;}
     if(i===2){var v=boxes.map(function(b){return b.value;}).join(''); var c=document.getElementById('ob-code'); if(v.length<6){err(2,'Introduce los 6 dígitos.');return false;} if(srvVerify()) return true; if(v!==code){c.className='ob-code bad';err(2,'El código no es correcto. Inténtalo de nuevo.');return false;} c.className='ob-code good'; verified=true; return true;}
     if(i===3){var un=uNorm($('usuario').value), ue=uErr(un), u=mark($('usuario'),!ue&&!(uState.u===un&&uState.ok===false)), p=mark($('password'),pwScore($('password').value)>=3), p2=mark($('password2'),$('password2').value&&$('password2').value===$('password').value);
@@ -236,6 +249,7 @@
     sum.innerHTML = P.recurring
       ? line('Plan '+P.tier+' · '+P.name, money(P.price)+' / mes')+'<div class="ln tot"><span>Hoy pagas</span><b>'+money(P.price)+'</b></div><small>Después, '+money(P.price)+' cada mes. Cancela cuando quieras.</small>'
       : line('Plan '+P.tier+' · '+P.name, money(disc?P.regular:P.price))+(disc?line('Descuento de lanzamiento ('+disc+' %)','−'+money(P.regular-P.price),'disc'):'')+'<div class="ln tot"><span>Total hoy</span><b>'+money(P.price)+'</b></div><small>Pago único. IVA incluido según tu país.</small>';
+    sum.insertAdjacentHTML('beforeend', p22Cop(P.price));
     if(flash){ sum.classList.remove('flash'); void sum.offsetWidth; sum.classList.add('flash'); }
     var demo=isDemo(plan,method), canDemo=demoAllowed();
     demoBox.hidden=!demo;
@@ -339,15 +353,17 @@
       else acc=saveAccount({email:m.email, plan:info.plan, paid:true, method:info.method, ref:info.ref, demo:!!info.demo, paidAt:new Date().toISOString()});
     }
     var username=(acc&&acc.user)||m.user;
+    /* Sesión iniciada al terminar: la app se abre sin volver a pedir correo y contraseña */
+    if(!API.active && acc && acc.id) lsSet('thevalue_session_v1',{userId:acc.id, at:new Date().toISOString()});
     document.getElementById('ob-name').textContent=m.name;
     var tx=document.getElementById('ob-done-tx'), rc=document.getElementById('ob-receipt'), note=document.getElementById('ob-done-note');
     var trial=(TRIAL.active&&TRIAL.days>0);
     if(info.skipped){
-      tx.textContent='Tu cuenta @'+username+' está lista.'+(trial?' Tienes '+TRIAL.days+' días de Pro gratis para probarlo todo.':'')+' Entra a la app con '+m.email+' y tu contraseña. Puedes elegir tu plan cuando quieras desde Mi perfil.';
+      tx.textContent='Tu cuenta @'+username+' está lista.'+(trial?' Tienes '+TRIAL.days+' días de Pro gratis para probarlo todo.':'')+' Tu sesión ya está iniciada: pulsa «Entrar a la app». En otro dispositivo, entra con '+m.email+' y tu contraseña. Puedes elegir tu plan cuando quieras desde Mi perfil.';
       rc.hidden=true; note.textContent='';
     } else {
       var P=PLANS[info.plan];
-      tx.textContent='Tu pago se ha completado. Entra a la app con '+m.email+' y tu contraseña.';
+      tx.textContent='Tu pago se ha completado y tu sesión ya está iniciada: pulsa «Entrar a la app». En otro dispositivo, entra con '+m.email+' y tu contraseña.';
       rc.innerHTML=dl('Plan',planLabel(info.plan))+dl('Importe',P.recurring?money(P.price)+' / mes':money(P.price))+dl('Método',info.method==='paypal'?'PayPal':'Tarjeta (Stripe)')+dl('Referencia',info.ref||'—');
       rc.hidden=false;
       note.textContent=info.demo?'Modo demostración: no se ha realizado ningún cargo.':'Te enviaremos el recibo por correo electrónico.';
@@ -355,6 +371,9 @@
     }
     show(5);
   }
+
+  /* Al entrar a la app no queda el formulario de pago detrás del botón Atrás */
+  (function(){ var a=document.getElementById('ob-final'); if(a) a.addEventListener('click',function(e){ e.preventDefault(); location.replace(a.getAttribute('href')); }); })();
 
   f.addEventListener('submit',function(e){
     e.preventDefault();

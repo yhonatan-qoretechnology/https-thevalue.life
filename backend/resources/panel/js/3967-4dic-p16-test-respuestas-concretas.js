@@ -86,4 +86,3 @@ crmTestHTML = function(){
     (hist.length && nn ? '<button type="button" class="btn" data-crm="treset:0">Empezar de cero</button>' : '')+'</div></section>';
   return h;
 };
-

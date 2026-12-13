@@ -1,0 +1,20 @@
+/* ==== 12 dic · Barra de porcentaje (toda la app) ==== */
+.tv-pct{margin:6px 0 4px}
+.tv-pct-row{display:flex;align-items:center;gap:14px}
+.tv-pct input[type=range]{flex:1;min-width:0;height:32px;margin:0;background:transparent;cursor:pointer;-webkit-appearance:none;appearance:none;touch-action:pan-y}
+.tv-pct input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:999px;background:linear-gradient(90deg,var(--surface-3,#d9d6e3) 0 var(--p,50%),var(--surface-2) var(--p,50%) 100%)}
+.tv-pct input[type=range]::-moz-range-track{height:8px;border-radius:999px;background:var(--surface-2)}
+.tv-pct input[type=range]::-moz-range-progress{height:8px;border-radius:999px;background:var(--surface-3,#d9d6e3)}
+.tv-pct input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:24px;height:24px;margin-top:-8px;border-radius:50%;background:var(--surface);border:2px solid var(--border);box-shadow:0 1px 4px rgba(20,16,40,.18)}
+.tv-pct input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--surface);border:2px solid var(--border)}
+.tv-pct.is-set input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--accent) 0 var(--p,50%),var(--surface-2) var(--p,50%) 100%)}
+.tv-pct.is-set input[type=range]::-moz-range-progress{background:var(--accent)}
+.tv-pct.is-set input[type=range]::-webkit-slider-thumb{background:var(--accent);border-color:var(--accent)}
+.tv-pct.is-set input[type=range]::-moz-range-thumb{background:var(--accent);border-color:var(--accent)}
+.tv-pct input[type=range]:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:8px}
+.tv-pct output{flex:none;min-width:62px;text-align:right;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--muted)}
+.tv-pct.is-set output{color:var(--accent)}
+.tv-pct-ends{display:flex;justify-content:space-between;gap:8px;margin:2px 76px 0 0;font-size:12px;color:var(--muted)}
+.p12-q .tv-pct{margin-top:10px}
+@media (max-width:600px){.tv-pct-ends{margin-right:0}.tv-pct-ends span:nth-child(2){display:none}}
+

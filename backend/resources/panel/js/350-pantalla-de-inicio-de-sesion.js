@@ -38,7 +38,7 @@ function tvLoginHTML(){
         '</div>'+
         '<form class="tv-auth-form" id="tv-login-form" novalidate>'+
           '<h1 id="tv-auth-title">Inicia sesión</h1>'+
-          '<p class="tv-auth-sub">Bienvenido a The Value. Entra para seguir tu camino.</p>'+
+          '<p class="tv-auth-sub">Te damos la bienvenida a The Value. Entra para seguir tu camino.</p>'+
           '<p class="tv-auth-error tv-auth-banner" id="tv-login-banner" role="alert" hidden></p>'+
           '<label class="tv-field"><span>Correo electrónico</span>'+
             '<span class="tv-input">'+iconSVG('mail',16)+'<input type="email" id="tv-login-email" name="email" autocomplete="username" inputmode="email" placeholder="tu@correo.com" required></span></label>'+
@@ -199,7 +199,7 @@ function tvShowLogin(opts){
     setBusy(rb, true, 'Guardando…');
     tvApiFetch("auth/reset", {body:{token:opts.token, password:p1.value}}).then(function(j){
       try{ history.replaceState(null, "", location.pathname + location.search + "#home"); }catch(e3){ location.hash = "#home"; }
-      tvToast("Contraseña cambiada. ¡Bienvenido de nuevo!", "ok");
+      tvToast("Contraseña cambiada. Ya puedes seguir con tu camino.", "ok");
       return tvApiLoginSuccess(j.user, j.token, j.config);
     }).catch(function(e2){ setBusy(rb, false, '', 'Guardar y entrar'); rErr.textContent = (e2 && e2.message) || "No se pudo cambiar la contraseña."; });
   });

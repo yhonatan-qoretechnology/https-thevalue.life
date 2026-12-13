@@ -277,7 +277,7 @@ function renderICPInicio(){
   var html = '<div class="card icp-greeting-card">'+
     '<div class="row between" style="align-items:flex-start;gap:14px;">'+
       '<div><h1 class="icp-greeting-title">Hola, '+esc(profileDisplayName())+'</h1>'+
-        '<p class="sub" style="margin:6px 0 0;">Bienvenido a tu índice de crecimiento personal.</p></div>'+
+        '<p class="sub" style="margin:6px 0 0;">Te damos la bienvenida a tu índice de crecimiento personal.</p></div>'+
       '<span class="icp-streak-pill">'+iconSVG('flame',14)+'<span>'+tvDaysLabel(icpStreakDays())+' de racha</span></span>'+
     '</div>'+
   '</div>';
@@ -1028,7 +1028,7 @@ function emocionesHeadHTML(){
   return '<div class="card icp-greeting-card">'+
     '<div class="row between" style="align-items:flex-start;gap:14px;">'+
       '<div><h1 class="icp-greeting-title">Hola, '+esc(profileDisplayName())+'</h1>'+
-        '<p class="sub" style="margin:6px 0 0;">Bienvenido a tus emociones.</p></div>'+
+        '<p class="sub" style="margin:6px 0 0;">Te damos la bienvenida a tus emociones.</p></div>'+
       '<div class="row" style="gap:8px;align-items:center;flex:none;">'+
         '<button type="button" class="icp-head-cta-info icp-comunidad-btn" data-diario-module-tab="comunidad" aria-label="Comunidad" title="Comunidad">'+iconSVG('users',14)+'</button>'+
         '<span class="icp-streak-pill">'+iconSVG('flame',14)+'<span>'+tvDaysLabel(diarioStreakDays())+' de racha</span></span>'+

@@ -11,6 +11,6 @@
       <div><h4 data-i18n="ft.3">Grupo</h4><ul><li><a href="https://vdnvalue.com" target="_blank" rel="noopener">VDN Value ↗</a></li><li><a href="#ayuda" data-i18n="nav.help">Ayuda</a></li><li><a href="app/" data-app-link data-i18n="nav.login">Iniciar sesión</a></li></ul></div>
     </div>
     <nav class="lg-foot" aria-label="Legal"><a href="#aviso-legal">Aviso legal</a><a href="#privacidad">Privacidad</a><a href="#cookies">Cookies</a><a href="#terminos">Términos y condiciones</a><button type="button" data-cookie-cfg>Configurar cookies</button></nav>
-    <div class="bottom"><span>© 2026 The Value · <a href="https://vdnvalue.com" target="_blank" rel="noopener" class="ft-vdn" data-i18n="ft.g">Una marca del Grupo VDN</a></span><span>Become the best version of yourself.</span></div>
+    <div class="bottom"><span>© 2026 The Value · <a href="https://vdnvalue.com" target="_blank" rel="noopener" class="ft-vdn" data-i18n="ft.g">Una marca del Grupo VDN</a></span><span data-i18n="ft.s">Sé la versión de ti que siempre soñaste.</span></div>
   </div>
 </footer>

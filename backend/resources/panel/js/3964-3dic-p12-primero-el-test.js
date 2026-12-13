@@ -29,11 +29,12 @@ function p12Done(mod){
 function p12Locked(mod){ return !!P12_MOD[mod] && !(typeof tvIsAdmin==="function" && tvIsAdmin()) && !p12Done(mod); }
 var p12Draft = {};
 function p12QuizHTML(mod){
+  /* 12 dic: cada pregunta se responde con una barra de 0 % a 100 %. Por dentro se guarda de 1 a 5 (1 + %/25). */
   var M = P12_MOD[mod], d = p12Draft[mod] = p12Draft[mod] || {};
   return '<form class="p12-quiz" data-p12-quiz="'+mod+'" novalidate>'+M.q.map(function(q, i){
-    return '<fieldset class="p12-q"><legend><span>'+(i+1)+'</span><div>'+esc(q[0])+'<small>('+esc(q[1])+')</small></div></legend><div class="p12-opts">'+P12_ESCALAS[q[2]].map(function(o){
-      return '<label class="p12-o'+(d[i]===o[0]?' is-on':'')+'"><input type="radio" name="p12q'+i+'" value="'+o[0]+'"'+(d[i]===o[0]?' checked':'')+'><span>'+esc(o[1])+'</span></label>';
-    }).join('')+'</div></fieldset>';
+    var lo = q[2]==="S" ? "No" : "Nunca", hi = q[2]==="S" ? "Sí, totalmente" : "Siempre";
+    return '<fieldset class="p12-q"><legend><span>'+(i+1)+'</span><div>'+esc(q[0])+'<small>('+esc(q[1])+')</small></div></legend>'+
+      tvPctHTML('data-p12-r="'+i+'"', d[i] ? Math.round((d[i]-1)*25) : null, lo, hi, q[0])+'</fieldset>';
   }).join('')+'<p class="p12-err" role="alert"></p><button type="submit" class="btn primary p12-send">'+iconSVG('check',15)+'<span>Guardar test y desbloquear</span></button></form>';
 }
 function p12LockHTML(mod){
@@ -42,7 +43,7 @@ function p12LockHTML(mod){
     '<h2>Primero, el test de '+esc(M.n)+'</h2>'+
     '<p class="sub">Tus tareas diarias se desbloquean al hacer el test. Así sabes de dónde partes y puedes ver tu avance después.</p>'+
     (M.test ? '<button type="button" class="btn primary" data-p12-go="'+esc(M.test)+'">'+iconSVG('book',15)+'<span>Hacer el test</span></button>'
-            : '<p class="p12-how">Son 5 preguntas. Elige la respuesta que más se parece a ti. Te toma un minuto.</p>'+p12QuizHTML(mod))+
+            : '<p class="p12-how">Son 5 preguntas. Mueve cada barra de 0 % a 100 % según cuánto se parece a ti. Te toma un minuto.</p>'+p12QuizHTML(mod))+
   '</section>';
 }
 function p12Apply(mod){
@@ -65,21 +66,20 @@ function p12Apply(mod){
   if(go) go.addEventListener('click', function(){ state.diarioModuleViewBySubtab["diarioSubtab:"+mod] = go.getAttribute('data-p12-go'); renderDiario(); window.scrollTo(0, 0); });
   var f = page.querySelector('[data-p12-quiz]');
   if(f){
-    f.addEventListener('change', function(e){
-      var r = e.target; if(!r || r.type!=="radio") return;
-      p12Draft[mod][+r.name.slice(4)] = +r.value;
-      f.querySelectorAll('input[name="'+r.name+'"]').forEach(function(o){ o.closest('label').classList.toggle('is-on', o.checked); });
+    ['input','change','click'].forEach(function(ev){ f.addEventListener(ev, function(e){
+      var r = e.target; if(!r || !r.hasAttribute || !r.hasAttribute('data-p12-r')) return;
+      p12Draft[mod][+r.getAttribute('data-p12-r')] = 1 + (+r.value)/25;
       f.querySelector('.p12-err').textContent = '';
-    });
+    }); });
     f.addEventListener('submit', function(e){
       e.preventDefault();
       var d = p12Draft[mod], a = M.q.map(function(_, i){ return d[i]||0; }), miss = a.indexOf(0);
       if(miss>=0){ f.querySelector('.p12-err').textContent = 'Te falta responder la pregunta '+(miss+1)+'.'; var q = f.querySelectorAll('.p12-q')[miss]; if(q) q.scrollIntoView({block:'center'}); return; }
-      var avg = Math.round(a.reduce(function(x, y){ return x+y; }, 0)/a.length*10)/10, all = Object.assign({}, p12Tests());
+      var avg = Math.round(a.reduce(function(x, y){ return x+y; }, 0)/a.length*100)/100, all = Object.assign({}, p12Tests());
       all[mod] = {at:nowISO(), a:a, avg:avg, prev:(all[mod] && all[mod].avg) || null};
       saveSettingsSection('profile', Object.assign({}, state.settings.profile, {modTests:all}));
       delete p12Draft[mod];
-      tvToast('Test guardado: '+tvNum(avg,1)+' de 5. '+(avg<2.5 ? 'Aquí tienes mucho por ganar.' : (avg<3.8 ? 'Buena base para crecer.' : 'Partes de un punto fuerte.'))+' Tus tareas ya están abiertas.', 'ok');
+      tvToast('Test guardado: '+Math.round((avg-1)*25)+' %. '+(avg<2.5 ? 'Aquí tienes mucho por ganar.' : (avg<3.8 ? 'Buena base para crecer.' : 'Partes de un punto fuerte.'))+' Tus tareas ya están abiertas.', 'ok');
       renderDiario(); window.scrollTo(0, 0);
     });
   }

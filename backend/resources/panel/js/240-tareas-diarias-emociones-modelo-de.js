@@ -860,7 +860,7 @@ function perdonHeadHTML(){
   return '<div class="card icp-greeting-card">'+
     '<div class="row between" style="align-items:flex-start;gap:14px;">'+
       '<div><h1 class="icp-greeting-title">Hola, '+esc(profileDisplayName())+'</h1>'+
-        '<p class="sub" style="margin:6px 0 0;">Bienvenido a tu perdón.</p></div>'+
+        '<p class="sub" style="margin:6px 0 0;">Te damos la bienvenida a tu perdón.</p></div>'+
       '<div class="row" style="gap:8px;align-items:center;flex:none;">'+
         '<button type="button" class="icp-head-cta-info icp-comunidad-btn" data-diario-module-tab="comunidad" aria-label="Comunidad" title="Comunidad">'+iconSVG('users',14)+'</button>'+
         '<span class="icp-streak-pill">'+iconSVG('flame',14)+'<span>'+tvDaysLabel(diarioStreakDays())+' de racha</span></span>'+
@@ -1072,7 +1072,7 @@ function visualizacionHeadHTML(){
   return '<div class="card icp-greeting-card">'+
     '<div class="row between" style="align-items:flex-start;gap:14px;">'+
       '<div><h1 class="icp-greeting-title">Hola, '+esc(profileDisplayName())+'</h1>'+
-        '<p class="sub" style="margin:6px 0 0;">Bienvenido a tu visualización.</p></div>'+
+        '<p class="sub" style="margin:6px 0 0;">Te damos la bienvenida a tu visualización.</p></div>'+
       '<div class="row" style="gap:8px;align-items:center;flex:none;">'+
         '<button type="button" class="icp-head-cta-info icp-comunidad-btn" data-diario-module-tab="comunidad" aria-label="Comunidad" title="Comunidad">'+iconSVG('users',14)+'</button>'+
         '<span class="icp-streak-pill">'+iconSVG('flame',14)+'<span>'+tvDaysLabel(diarioStreakDays())+' de racha</span></span>'+
@@ -1168,7 +1168,7 @@ function pensamientosHeadHTML(){
   return '<div class="card icp-greeting-card">'+
     '<div class="row between" style="align-items:flex-start;gap:14px;">'+
       '<div><h1 class="icp-greeting-title">Hola, '+esc(profileDisplayName())+'</h1>'+
-        '<p class="sub" style="margin:6px 0 0;">Bienvenido a tus pensamientos.</p></div>'+
+        '<p class="sub" style="margin:6px 0 0;">Te damos la bienvenida a tus pensamientos.</p></div>'+
       '<div class="row" style="gap:8px;align-items:center;flex:none;">'+
         '<button type="button" class="icp-head-cta-info icp-comunidad-btn" data-diario-module-tab="comunidad" aria-label="Comunidad" title="Comunidad">'+iconSVG('users',14)+'</button>'+
         '<span class="icp-streak-pill">'+iconSVG('flame',14)+'<span>'+tvDaysLabel(diarioStreakDays())+' de racha</span></span>'+

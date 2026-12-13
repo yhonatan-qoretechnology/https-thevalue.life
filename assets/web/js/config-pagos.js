@@ -22,6 +22,7 @@
    ========================================================================== */
 window.TV_PAY = {
   moneda: 'EUR',
+  tasaCOP: 3800,   /* pesos colombianos por euro, solo para mostrar el precio aproximado a quien vive en Colombia */
   diasPrueba: 10,    // días de Pro gratis al crear la cuenta (lanzamiento)
   stripe: {
     pro: '',       // Pro · Programa completo, p. ej. 'https://buy.stripe.com/abc123'

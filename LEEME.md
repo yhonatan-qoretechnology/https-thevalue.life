@@ -28,6 +28,14 @@ GUIA-HOSTINGER.md   ← guía paso a paso para publicarlo en Hostinger
 
 Súbelo tal cual a tu hosting. La web queda en `tudominio.com/` y el panel en `tudominio.com/app/`.
 
+## Cambios del 11 y 12 de diciembre (partes 18 a 22) — integrados
+
+- **Parte 18:** Creencias en positivo con un cuestionario único (afirmaciones del 0 al 100 %), una sola tarea diaria. **Parte 19 (web):** titular nuevo, sección Historia interactiva, ICP con su nombre completo, menú que funciona en móvil y tableta, y las meditaciones ya no se cortan. **Parte 20:** Visualización con menú propio (Registro, Tareas diarias, Evolución y Técnicas). **Parte 21:** cursos del ICP estilo Mindvalley (portadas, estrellas, insignias; los números pasan a porcentaje). **Parte 22:** el reto empieza el día del registro, la prueba gratis sale primero, precio aproximado en pesos para Colombia, más accesibilidad, pantalla de carga y compresión.
+- **Panel:** módulos nuevos `3968`-`3971` (JS) y `237`-`241` (CSS). **Web:** `assets/web/css/11-menu-adaptable.css` y `assets/web/js/historia.js`.
+- **Compresión:** el `app/.htaccess` del paquete se integró en el `.htaccess` de la raíz (aquí los archivos pesados se sirven desde `/assets`).
+- **Precio en pesos:** el registro ya lo soporta; solo se muestra si el servidor expone `tasaCOP` (de momento no lo hace).
+- Detalle del paquete: `app/CAMBIOS-12-DIC.md`.
+
 ## Cambios del 3 y 4 de diciembre (partes 8 a 17) — integrados
 
 - **Parte 8:** Visualización usa los mismos vídeos de Abundancia. **Parte 9:** perfil y registro. **Parte 10:** Cuerpo conectado al perfil. **Parte 11:** la comunidad como red social. **Parte 12:** primero el test, luego las tareas. **Parte 13:** las 37 meditaciones del Libro Maestro. **Parte 14:** un vídeo por meditación. **Parte 15:** solo modo claro (sin botón de tema). **Parte 16:** tests con respuestas concretas en vez de puntuar del 1 al 10. **Parte 17:** duración real de las meditaciones.

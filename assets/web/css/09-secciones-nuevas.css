@@ -197,3 +197,4 @@
 :root[data-theme="dark"] .hb-flow li{background:var(--surface);border-color:var(--line)}
 :root[data-theme="dark"] .hb-k{background:color-mix(in srgb,var(--c) 20%,var(--surface))}
 @media (max-width:520px){.hb-today{left:-4px;bottom:-20px;width:86%}.hb-coach{right:-4px;top:14px;max-width:200px;font-size:12.5px}.hb-media{margin-bottom:28px}}
+.ob-cop{display:block;margin-top:6px;color:#6e6e73}

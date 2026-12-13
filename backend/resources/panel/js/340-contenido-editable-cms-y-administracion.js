@@ -574,8 +574,8 @@ var TV_SITE_FIELDS = [
     {k:"tiktokUrl", label:"TikTok", ph:"https://www.tiktok.com/@…", wide:true, hint:"Los iconos aparecen siempre en el pie; cada uno abre su enlace cuando lo pongas aquí."}
   ]},
   {group:"Portada", items:[
-    {k:"heroTitle", label:"Titular", ph:"Conviértete en la mejor versión de *ti mismo.*", hint:"Pon entre asteriscos la parte que va con el degradado de marca.", wide:true},
-    {k:"incTitle", label:"Título de la sección siguiente", ph:"Descubre tu propósito. Sé la versión de ti que siempre soñaste.", wide:true},
+    {k:"heroTitle", label:"Titular", ph:"Descubre tu propósito. Sé la versión de ti que siempre *soñaste.*", hint:"Pon entre asteriscos la parte que va con el degradado de marca.", wide:true},
+    {k:"incTitle", label:"Título de la sección siguiente", ph:"Todo tu crecimiento personal, en un solo lugar.", wide:true},
     {k:"incSub", label:"Subtítulo", ph:"300 días. Un 1 % mejor cada día.", wide:true}
   ]},
   {group:"Datos legales y contacto (aviso legal, privacidad, condiciones y Ayuda de la app)", items:[

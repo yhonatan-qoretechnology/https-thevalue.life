@@ -94,7 +94,7 @@ function retosHeadHTML(){
   return '<div class="card icp-greeting-card">'+
     '<div class="row between" style="align-items:flex-start;gap:14px;">'+
       '<div><h1 class="icp-greeting-title">Hola, '+esc(profileDisplayName())+'</h1>'+
-        '<p class="sub" style="margin:6px 0 0;">Bienvenido a tus retos.</p></div>'+
+        '<p class="sub" style="margin:6px 0 0;">Te damos la bienvenida a tus retos.</p></div>'+
       '<span class="icp-streak-pill">'+iconSVG('flame',14)+'<span>'+tvDaysLabel(streak)+' de racha</span></span>'+
     '</div>'+
     '<div class="text-tabs" style="padding:0;margin-top:18px;">'+RETOS_SUBTABS.map(function(s){
