@@ -1,0 +1,46 @@
+name: Desplegar a Hostinger (thevalue.life)
+
+# Cada vez que subes cambios (push) a estas ramas, se suben SOLOS al servidor
+# por FTP, sin zip. También puedes lanzarlo a mano desde la pestaña "Actions".
+on:
+  push:
+    branches:
+      - main
+      - feat/cambios-25-nov
+  workflow_dispatch: {}
+
+concurrency:
+  group: deploy-thevalue
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el código del repositorio
+        uses: actions/checkout@v4
+
+      - name: Subir por FTP a public_html
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          # Carpeta del sitio en Hostinger. Si tu cuenta FTP ya entra directa a
+          # public_html, cambia esta línea por:   server-dir: ./
+          server-dir: domains/thevalue.life/public_html/
+          # Sube solo lo que cambió; no borres ni toques estas cosas del servidor:
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/.github/**
+            .env
+            .env.*
+            **/*.md
+            the-value-web-2026-11-20.zip
+            .impeccable/**
+            install.php
+            uploads/**
+            app/dev/Assets/meditaciones/**
