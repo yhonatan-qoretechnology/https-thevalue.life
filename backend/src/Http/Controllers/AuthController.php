@@ -16,6 +16,7 @@ use TheValue\Services\CommunityService;
 use TheValue\Services\Mailer;
 use TheValue\Services\PlanService;
 use TheValue\Services\PublicConfigService;
+use TheValue\Services\SignupVerification;
 use TheValue\Services\SiteUrl;
 use TheValue\Services\UsernameService;
 use TheValue\Services\VerificationService;
@@ -57,6 +58,10 @@ final class AuthController extends Controller
         if ($this->users->findByEmail($email)) {
             throw new HttpException(409, 'email_taken', 'Ya hay una cuenta con ese correo. Inicia sesión o recupera tu contraseña.');
         }
+        $signup = $this->app->get(SignupVerification::class);
+        if ($signup->enabled() && !$signup->isVerified($email)) {
+            throw new HttpException(403, 'unverified', 'Verifica tu correo con el código antes de crear la cuenta.');
+        }
         $name = $request->str('name', 120) ?: ucfirst((string) strstr($email, '@', true));
         $username = $this->usernames->normalize((string) preg_replace('/[^A-Za-z0-9._@-]/', '', $request->str('user', 60)));
         if ($username !== '') {
@@ -77,8 +82,37 @@ final class AuthController extends Controller
             throw $e;
         }
         $this->users->update($id, ['username' => $username !== '' ? $username : null, 'last_login' => Time::now()]);
+        $signup->clear($email);
         $token = $this->auth->startSession($id, $request);
         return $this->ok(['token' => $token, 'user' => $this->userView->present($this->users->find($id))]);
+    }
+
+    /** POST auth/signup/code {email, name?} — envía por correo el código para crear la cuenta. */
+    public function signupCode(Request $request): Response
+    {
+        $email = strtolower($request->str('email', 190));
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            throw new HttpException(400, 'bad_email', 'Ese correo no parece válido.');
+        }
+        if ($this->users->findByEmail($email)) {
+            throw new HttpException(409, 'email_taken', 'Ya hay una cuenta con ese correo. Inicia sesión o recupera tu contraseña.');
+        }
+        $signup = $this->app->get(SignupVerification::class);
+        if (!$signup->enabled()) {
+            return $this->ok(['skip' => true]);
+        }
+        return $this->ok($signup->send($email, $request->str('name', 120), $request->ip()));
+    }
+
+    /** POST auth/signup/verify {email, code} — comprueba el código antes de crear la cuenta. */
+    public function signupVerify(Request $request): Response
+    {
+        $email = strtolower($request->str('email', 190));
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            throw new HttpException(400, 'bad_email', 'Ese correo no parece válido.');
+        }
+        $this->app->get(SignupVerification::class)->confirm($email, $request->str('code', 20));
+        return $this->ok(['verified' => true]);
     }
 
     /** POST auth/login */

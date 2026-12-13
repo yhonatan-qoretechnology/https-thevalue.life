@@ -27,6 +27,8 @@ return static function (Router $r): void {
     $r->group(['installed'], static function (Router $r): void {
         /* ---------- Público ---------- */
         $r->any('public/config', [HealthController::class, 'publicConfig']);
+        $r->post('auth/signup/code', [AuthController::class, 'signupCode']);
+        $r->post('auth/signup/verify', [AuthController::class, 'signupVerify']);
         $r->post('auth/register', [AuthController::class, 'register']);
         $r->post('auth/login', [AuthController::class, 'login']);
         $r->any('auth/logout', [AuthController::class, 'logout']);

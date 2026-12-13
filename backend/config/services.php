@@ -48,6 +48,7 @@ return [
     Models\WebhookEvent::class => $model(Models\WebhookEvent::class),
     Models\WhatsAppLink::class => $model(Models\WhatsAppLink::class),
     Models\WhatsAppCode::class => $model(Models\WhatsAppCode::class),
+    Models\SignupCode::class => $model(Models\SignupCode::class),
     Models\RateBucket::class => $model(Models\RateBucket::class),
     Models\ExpLedger::class => $model(Models\ExpLedger::class),
 
@@ -79,6 +80,9 @@ return [
     ),
     Services\VerificationService::class => static fn (App $a): Services\VerificationService => new Services\VerificationService(
         $a->get(Models\User::class), $a->get(Models\Document::class), $a->get(Services\Mailer::class), $a->get(RateLimiter::class)
+    ),
+    Services\SignupVerification::class => static fn (App $a): Services\SignupVerification => new Services\SignupVerification(
+        $a->config(), $a->get(Models\SignupCode::class), $a->get(Services\Mailer::class), $a->get(RateLimiter::class)
     ),
     DocumentPolicy::class => static fn (App $a): DocumentPolicy => new DocumentPolicy(),
     DocumentService::class => static fn (App $a): DocumentService =>

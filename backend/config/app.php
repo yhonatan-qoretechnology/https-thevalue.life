@@ -44,6 +44,11 @@ return [
         'log' => $env === 'local' ? Env::str('MAIL_LOG') : '',   // solo en local: guarda los correos en un archivo
     ],
 
+    'signup' => [
+        // 'email' = el registro web exige validar el correo con un código; 'off' = no se exige (modo demostración)
+        'verify' => Env::str('SIGNUP_VERIFY', 'email'),
+    ],
+
     'session_days' => Env::int('SESSION_DAYS', 30),
     'trial_days_default' => Env::int('TRIAL_DAYS_DEFAULT', 10),
     'demo_login' => Env::bool('DEMO_LOGIN'),

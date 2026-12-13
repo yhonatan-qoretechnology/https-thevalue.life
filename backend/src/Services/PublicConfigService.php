@@ -36,6 +36,7 @@ final class PublicConfigService
                 'demo' => $this->plans->demoPaymentsEnabled(),
             ],
             'ai' => $this->config->str('ai.api_key') !== '',
+            'signupVerify' => $this->config->str('signup.verify', 'email') === 'email',
             'whatsapp' => $this->whatsapp->publicInfo(),
             'site' => is_array($site) ? $site : new \stdClass(),
         ];

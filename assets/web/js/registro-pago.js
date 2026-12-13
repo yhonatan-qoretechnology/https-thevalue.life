@@ -168,21 +168,29 @@
     var r=f.getBoundingClientRect(), top=(document.querySelector('header.nav')||{offsetHeight:70}).offsetHeight+12;
     if(r.top<top-4) window.scrollBy({top:r.top-top, behavior:reduce?'auto':'smooth'});
   }
-  function sendCode(){
-    code=String(Math.floor(100000+Math.random()*900000)); verified=false;
-    var via=f.querySelector('[name=via]:checked').value;
-    document.getElementById('ob-dest').textContent= via==='sms' ? 'por SMS al '+$('prefijo').value+' '+$('telefono').value : 'a '+$('email').value;
-    document.getElementById('ob-other').textContent= via==='sms' ? 'correo' : 'SMS';
-    document.getElementById('ob-demo').textContent=code;
+  /* Con servidor (SIGNUP_VERIFY=email) el código se envía de verdad por correo; sin servidor, se muestra en pantalla (demo). */
+  function srvVerify(){ return !!(API.active && API.cfg && API.cfg.signupVerify); }
+  function resendTimer(){
     var rb=document.getElementById('ob-resend'), t=document.getElementById('ob-timer'), n=30; rb.disabled=true; clearInterval(timer);
     t.textContent='('+n+' s)'; timer=setInterval(function(){n--; t.textContent=n>0?'('+n+' s)':''; if(n<=0){clearInterval(timer);rb.disabled=false;}},1000);
+  }
+  function sendCode(){
+    verified=false;
+    var sv=srvVerify(), via= sv ? 'email' : f.querySelector('[name=via]:checked').value;
+    document.getElementById('ob-dest').textContent= via==='sms' ? 'por SMS al '+$('prefijo').value+' '+$('telefono').value : 'a '+$('email').value;
+    document.getElementById('ob-other').textContent= via==='sms' ? 'correo' : 'SMS';
+    resendTimer();
+    if(sv){ code=''; return api('auth/signup/code',{email:$('email').value.trim(), name:$('nombre').value.trim()}); }
+    code=String(Math.floor(100000+Math.random()*900000));
+    document.getElementById('ob-demo').textContent=code;
+    return Promise.resolve();
   }
   function trialUntilISO(){ return (TRIAL.active&&TRIAL.days>0) ? new Date(Date.now()+TRIAL.days*864e5).toISOString() : null; }
   function validate(i){
     err(i,'');
     if(i===0){var a=mark($('nombre'),$('nombre').value.trim().length>1), b=mark($('apellidos'),$('apellidos').value.trim().length>1); if(!(a&&b)){err(0,'Escribe tu nombre y tus apellidos.');return false;} document.getElementById('ob-hi').textContent=$('nombre').value.trim().split(' ')[0]; return true;}
-    if(i===1){var t=mark($('telefono'),telOk($('telefono').value)), e=mark($('email'),emailOk($('email').value.trim())); if(!t||!e){err(1,!t&&!e?'Revisa tu teléfono y tu correo.':!t?'Revisa tu número de teléfono.':'Revisa tu correo electrónico.');return false;} paisRemember(); sendCode(); return true;}
-    if(i===2){var v=boxes.map(function(b){return b.value;}).join(''); var c=document.getElementById('ob-code'); if(v.length<6){err(2,'Introduce los 6 dígitos.');return false;} if(v!==code){c.className='ob-code bad';err(2,'El código no es correcto. Inténtalo de nuevo.');return false;} c.className='ob-code good'; verified=true; return true;}
+    if(i===1){var t=mark($('telefono'),telOk($('telefono').value)), e=mark($('email'),emailOk($('email').value.trim())); if(!t||!e){err(1,!t&&!e?'Revisa tu teléfono y tu correo.':!t?'Revisa tu número de teléfono.':'Revisa tu correo electrónico.');return false;} paisRemember(); return true;}
+    if(i===2){var v=boxes.map(function(b){return b.value;}).join(''); var c=document.getElementById('ob-code'); if(v.length<6){err(2,'Introduce los 6 dígitos.');return false;} if(srvVerify()) return true; if(v!==code){c.className='ob-code bad';err(2,'El código no es correcto. Inténtalo de nuevo.');return false;} c.className='ob-code good'; verified=true; return true;}
     if(i===3){var un=uNorm($('usuario').value), ue=uErr(un), u=mark($('usuario'),!ue&&!(uState.u===un&&uState.ok===false)), p=mark($('password'),pwScore($('password').value)>=3), p2=mark($('password2'),$('password2').value&&$('password2').value===$('password').value);
       if(!u){err(3, ue || 'Ese usuario ya está en uso. Elige otro.');return false;}
       if(!p){err(3,'La contraseña debe tener al menos 8 caracteres, una mayúscula y un número.');return false;}
@@ -241,6 +249,8 @@
   }
   f.addEventListener('change',function(e){ var n=e.target&&e.target.name; if(cur===4&&(n==='plan'||n==='metodo')) renderPay(true); });
 
+  function nextBusy(label){ paying=true; nextB.disabled=true; nextB.classList.add('busy'); nextB.innerHTML='<span class="tv-spin" aria-hidden="true"></span><span>'+label+'</span>'; }
+  function nextDone(label){ paying=false; nextB.classList.remove('busy'); nextB.disabled=false; nextB.textContent=label; }
   function busy(label){ paying=true; nextB.classList.add('busy'); nextB.innerHTML='<span class="tv-spin" aria-hidden="true"></span><span>'+label+'</span>'; }
   function unbusy(){ paying=false; nextB.classList.remove('busy'); renderPay(false); }
   function pay(){
@@ -351,6 +361,31 @@
     if(cur===4){ pay(); return; }
     if(paying) return;
     if(!validate(cur)) return;
+    if(cur===1){
+      var p=sendCode();
+      if(!srvVerify()){ show(2); return; }
+      nextBusy('Enviando el código…');
+      p.then(function(){ nextDone('Verificar'); show(2); }, function(e){
+        nextDone('Enviar código');
+        if(e&&e.code==='email_taken'){ mark($('email'),false); err(1,'Ya hay una cuenta con ese correo. Usa «Iniciar sesión» o cambia el correo.'); }
+        else if(e&&e.code==='too_soon'){ err(1,'Espera unos segundos antes de pedir otro código.'); }
+        else err(1,(e&&e.message)||'No pudimos enviar el código. Inténtalo de nuevo.');
+      });
+      return;
+    }
+    if(cur===2 && srvVerify()){
+      var vc=boxes.map(function(b){return b.value;}).join('');
+      nextBusy('Verificando…');
+      api('auth/signup/verify',{email:$('email').value.trim(), code:vc}).then(function(){
+        nextDone('Crear mi cuenta'); document.getElementById('ob-code').className='ob-code good'; verified=true; show(3);
+      }, function(e){
+        nextDone('Verificar'); document.getElementById('ob-code').className='ob-code bad';
+        if(e&&(e.code==='expired'||e.code==='no_code')){ err(2,'El código caducó. Pulsa «Reenviar código».'); }
+        else if(e&&e.code==='too_many'){ err(2,'Demasiados intentos. Pide un código nuevo.'); }
+        else err(2,(e&&e.message)||'El código no es correcto.');
+      });
+      return;
+    }
     if(cur===3){
       apiReady.then(function(){
         if(!API.active){ show(4); return; }
@@ -361,8 +396,18 @@
     show(cur+1);
   });
   backB.addEventListener('click',function(){ if(cur>0&&!paying) show(cur===3&&verified?1:cur-1); });
-  document.getElementById('ob-resend').addEventListener('click',sendCode);
-  document.getElementById('ob-switch').addEventListener('click',function(){var o=f.querySelector('[name=via]:not(:checked)'); o.checked=true; sendCode(); boxes[0].focus();});
+  document.getElementById('ob-resend').addEventListener('click',function(){ sendCode().then(function(){}, function(e){ err(2,(e&&e.message)||'No pudimos reenviar el código.'); }); });
+  document.getElementById('ob-switch').addEventListener('click',function(){var o=f.querySelector('[name=via]:not(:checked)'); if(o) o.checked=true; sendCode().then(function(){}, function(){}); boxes[0].focus();});
+  /* Con verificación por servidor: el código siempre va por correo; se ocultan la opción de SMS y la línea de demo. */
+  apiReady.then(function(){
+    if(!srvVerify()) return;
+    var em=f.querySelector('[name=via][value=email]'); if(em) em.checked=true;
+    var sms=f.querySelector('[name=via][value=sms]'); if(sms&&sms.closest('label')) sms.closest('label').style.display='none';
+    var q=f.querySelector('.ob-q'); if(q) q.style.display='none';
+    var seg=f.querySelector('.ob-seg'); if(seg) seg.style.display='none';
+    var sw=document.getElementById('ob-switch'); if(sw) sw.style.display='none';
+    var dm=document.querySelector('.ob-demo'); if(dm) dm.style.display='none';
+  });
   boxes.forEach(function(b,k){
     b.addEventListener('input',function(){b.value=b.value.replace(/\D/g,'').slice(-1); if(b.value&&boxes[k+1]) boxes[k+1].focus(); if(boxes.every(function(x){return x.value;})) f.requestSubmit();});
     b.addEventListener('keydown',function(e){if(e.key==='Backspace'&&!b.value&&boxes[k-1]) boxes[k-1].focus();});
