@@ -94,3 +94,25 @@
 .view section.block + section.block{position:relative}
 .view section.block + section.block::before{content:"";position:absolute;left:50%;top:0;width:min(160px,30vw);height:3px;border-radius:3px;transform:translateX(-50%);background:linear-gradient(90deg,#F39143,#B95C69,#6A4398);opacity:.0;transition:opacity .8s ease .2s}
 .sx-on .view section.block.sx-in + section.block::before{opacity:.55}
+
+/* ── Sección «Todo tu crecimiento»: tres datos que resumen el programa ── */
+.inc-facts{display:flex;gap:0;margin:28px 0 0;padding:18px 0 0;border-top:1px solid var(--line)}
+.inc-facts > div{flex:1;padding-right:18px}
+.inc-facts > div + div{padding-left:18px;border-left:1px solid var(--line)}
+.inc-facts dt{font-size:clamp(28px,3vw,38px);font-weight:800;letter-spacing:-.03em;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
+.inc-facts dd{margin:6px 0 0;font-size:14px;line-height:1.35;color:var(--muted)}
+
+/* ── Comparativa en móvil: cada alternativa como una ficha, con The Value visible ── */
+@media (max-width:760px){
+  .compare{overflow:visible;border:0;background:none;border-radius:0}
+  .compare table.cmp-t{min-width:0;display:block}
+  .compare table.cmp-t tbody{display:grid;gap:12px}
+  .compare table.cmp-t tr{display:grid;border:1px solid var(--line);border-radius:18px;background:var(--surface);overflow:hidden}
+  .compare table.cmp-t tr:first-child{display:none}
+  .compare table.cmp-t td{border:0;padding:0 18px}
+  .compare table.cmp-t td:first-child{padding-top:16px;font-size:16px}
+  .compare table.cmp-t td:nth-child(2){display:none}
+  .compare table.cmp-t td:nth-child(3){padding-top:4px;padding-bottom:14px;font-size:14.5px}
+  .compare table.cmp-t td:last-child{padding:12px 18px 14px;border-top:1px solid var(--line);font-size:14.5px}
+}
+@media (max-width:420px){.inc-facts > div{padding-right:10px}.inc-facts > div + div{padding-left:10px}.inc-facts dd{font-size:13px}}

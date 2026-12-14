@@ -21,6 +21,11 @@
         <h2 class="h2" data-i18n="inc.t">Todo tu crecimiento personal, en un solo lugar.</h2>
         <p class="inc-sub" data-i18n="inc.s">300 días. Un 1 % mejor cada día.</p>
         <p class="lede" style="margin-top:16px" data-i18n="inc.l">Por primera vez, todo tu crecimiento personal en un solo lugar. Una metodología integral que reúne formación, análisis, tareas diarias, nutrición, ejercicio, sueño y comunidad para ayudarte a transformar tu vida.</p>
+        <dl class="inc-facts">
+          <div><dt>300</dt><dd data-i18n="inc.f1">días de programa</dd></div>
+          <div><dt>11</dt><dd data-i18n="inc.f2">programas en 4 etapas</dd></div>
+          <div><dt>1</dt><dd data-i18n="inc.f3">ICP cada semana</dd></div>
+        </dl>
       </div>
       <div class="keyart">
         <div class="tvx-dial" aria-hidden="true"><svg viewBox="0 0 150 150" focusable="false"><defs><linearGradient id="tvxDialG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFC58F"/><stop offset=".5" stop-color="#F28BA2"/><stop offset="1" stop-color="#D6B4F4"/></linearGradient><mask id="tvxDialM" maskUnits="userSpaceOnUse" x="0" y="0" width="150" height="150"><circle class="tvx-dial-p" cx="75" cy="75" r="62" fill="none" stroke="#fff" stroke-width="18" pathLength="100" stroke-dasharray="100 100" transform="rotate(-90 75 75)"/></mask></defs><circle cx="75" cy="75" r="62" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="11" pathLength="100" stroke-dasharray=".42 .58" transform="rotate(-90 75 75)"/><g class="tvx-dial-lit" mask="url(#tvxDialM)"><circle cx="75" cy="75" r="62" fill="none" stroke="url(#tvxDialG)" stroke-width="11" pathLength="100" stroke-dasharray=".42 .58" transform="rotate(-90 75 75)"/></g><circle cx="75" cy="75" r="48" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="1"/><g class="tvx-dial-h" transform="rotate(360 75 75)"><circle cx="75" cy="13" r="4.5" fill="#FFFFFF"/></g><text class="tvx-dial-k" x="75" y="66" text-anchor="middle" data-tvx="dial.k">día</text><text class="tvx-dial-n" x="75" y="97" text-anchor="middle">300</text></svg></div>
@@ -257,7 +262,7 @@
         <h2 class="h2" data-i18n="cp.t">No somos una app de hábitos ni una biblioteca de contenidos</h2>
         <p class="lede" data-i18n="cp.l">Somos una plataforma que conecta propósito, conciencia, crecimiento, acción y evolución.</p>
       </div>
-      <div class="compare"><table>
+      <div class="compare"><table class="cmp-t">
         <tr><th style="width:22%" data-i18n="cp.h1">Alternativa</th><th data-i18n="cp.h2">Qué ofrece</th><th data-i18n="cp.h3">Dónde se queda corta</th><th style="width:26%">The Value</th></tr>
         <tr><td data-i18n="cp.1a">Plataformas de cursos</td><td data-i18n="cp.1b">Bibliotecas de programas con referentes.</td><td data-i18n="cp.1c">Mucho contenido, sin un camino que mida tu avance.</td><td data-i18n="cp.1d">Un solo camino de 300 días con ICP.</td></tr>
         <tr><td data-i18n="cp.2a">Apps de hábitos</td><td data-i18n="cp.2b">Rachas y recordatorios.</td><td data-i18n="cp.2c">Hábitos sueltos, sin preguntar quién eres ni para qué.</td><td data-i18n="cp.2d">Hábitos ligados a tu propósito y tus valores.</td></tr>
