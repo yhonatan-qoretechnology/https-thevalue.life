@@ -52,6 +52,19 @@ MAIL_FROM=no-reply@tudominio.com
 - La contraseña va **entre comillas simples** si tiene `#`, espacios o comillas.
 - `DB_HOST` déjalo en `localhost` (es lo normal en Hostinger). Si en la lista de bases de datos aparece otro host, usa ese.
 - `MAIL_FROM` debe ser un correo de tu dominio. Si no lo tienes, créalo en hPanel → **Correos electrónicos**.
+
+> **IMPORTANTE para que lleguen los correos (código de registro, recuperar contraseña).** En Hostinger la función `mail()` de PHP suele estar **desactivada**, y los correos que sí salen acaban en spam. Por eso debes enviar por **SMTP** con un buzón de tu dominio:
+> 1. En hPanel → **Correos electrónicos** crea un buzón, por ejemplo `no-reply@tudominio.com`, con una contraseña.
+> 2. En el `.env` rellena (el usuario es el correo completo del buzón, y `MAIL_FROM` debe ser **ese mismo** buzón):
+> ```ini
+> MAIL_FROM=no-reply@tudominio.com
+> MAIL_SMTP_HOST=smtp.hostinger.com
+> MAIL_SMTP_PORT=465
+> MAIL_SMTP_USER=no-reply@tudominio.com
+> MAIL_SMTP_PASS='la-contraseña-del-buzón'
+> MAIL_SMTP_SECURE=ssl
+> ```
+> Si dejas `MAIL_SMTP_HOST` vacío, el registro **no podrá enviar el código** y verás "No pudimos enviar el correo". (Para pruebas rápidas sin correo puedes poner `SIGNUP_VERIFY=off`, que quita la verificación; vuélvelo a `email` antes de abrir al público.)
 - `APP_KEY` e `INSTALL_TOKEN` ya vienen con valores aleatorios. Si empiezas desde `.env.example`, genera los tuyos con `php -r "echo bin2hex(random_bytes(32));"`.
 - **Nunca** compartas este archivo ni lo subas a git (ya está en `.gitignore`).
 

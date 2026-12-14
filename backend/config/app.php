@@ -42,6 +42,14 @@ return [
         'from' => Env::str('MAIL_FROM'),
         'from_name' => Env::str('MAIL_FROM_NAME', 'The Value'),
         'log' => $env === 'local' ? Env::str('MAIL_LOG') : '',   // solo en local: guarda los correos en un archivo
+        // SMTP recomendado en Hostinger (allí mail() suele estar deshabilitada y los correos caen en spam).
+        'smtp' => [
+            'host' => Env::str('MAIL_SMTP_HOST'),
+            'port' => Env::int('MAIL_SMTP_PORT', 465),
+            'user' => Env::str('MAIL_SMTP_USER'),
+            'pass' => Env::str('MAIL_SMTP_PASS'),
+            'secure' => Env::str('MAIL_SMTP_SECURE', 'ssl'),     // ssl (465) · tls (587) · '' (sin cifrar)
+        ],
     ],
 
     'signup' => [
