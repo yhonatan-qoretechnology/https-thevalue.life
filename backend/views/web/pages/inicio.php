@@ -210,11 +210,18 @@
       </div>
     </div>
   </section>
-  <section class="apps" aria-label="Descarga la app">
+  <section class="apps apps-x" aria-label="Descarga la app">
+    <div class="apps-bg" aria-hidden="true"><picture><source media="(max-width:760px)" srcset="assets/web/img/transformacion-movil.jpg"><img data-parallax="0.07" src="assets/web/img/transformacion.jpg" alt="" loading="lazy" decoding="async"></picture></div>
     <div class="wrap apps-in">
       <div class="apps-tx">
+        <p class="apps-k">La app de The Value</p>
         <h2>Tu transformación, en cualquier momento y lugar</h2>
-        <p>Lleva The Value en el bolsillo: tus tareas del día, recordatorios suaves, tu ICP y tu comunidad, estés donde estés.</p>
+        <p>Lleva The Value en el bolsillo, estés donde estés.</p>
+        <ul class="apps-list">
+          <li><span aria-hidden="true">01</span>Tus prácticas del día, en un toque</li>
+          <li><span aria-hidden="true">02</span>Recordatorios suaves, a tu hora</li>
+          <li><span aria-hidden="true">03</span>Tu ICP y tu evolución, siempre contigo</li>
+        </ul>
       </div>
       <div class="apps-act">
         <div class="apps-qr"><span class="apps-qr-c" id="apps-qr" aria-hidden="true"></span><span>Escanea y descarga<br>la app de The Value</span></div>

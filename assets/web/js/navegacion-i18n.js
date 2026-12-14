@@ -205,7 +205,7 @@
 
   /* ---------- i18n ---------- */
   var EN = {
-    'pr.bf':'Launch offer','pr.off':'Up to 55% off','pr.end':'on every plan, during launch only',
+    'pr.bf':'Launch offer','pr.off':'Up to 55% off','pr.end':'on every plan, during launch only','pr.trial':'10 days of Pro free, no card',
     'inc.t':'All your personal growth, in one place.','inc.s':'300 days. 1% better every day.',
     'inc.l':'For the first time, all your personal growth in one place. A complete methodology that brings together learning, analysis, daily tasks, nutrition, exercise, sleep and community to help you transform your life.',
     'inc.1t':'Personal Growth Index','inc.1':'Access lessons, workshops and tools designed to help you know yourself better, discover your strengths, overcome your limits and develop your full potential.',

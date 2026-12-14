@@ -33,10 +33,17 @@
       <button type="button" class="burger" id="burger" aria-expanded="false" aria-controls="mobile" aria-label="Menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="b1" d="M4 7h16"/><path class="b2" d="M4 12h16"/><path class="b3" d="M4 17h16"/></svg></button>
     </div>
   </div>
-  <div class="promo" id="promo"><div class="wrap">
-  <span class="pr-k" data-i18n="pr.bf">Promoción de lanzamiento</span>
-  <span class="pr-t"><b data-i18n="pr.off">Hasta un 55 % de descuento</b> <span class="pr-dot">•</span> <span data-i18n="pr.end">en todos los planes, solo durante el lanzamiento</span></span>
-</div></div>
+  <a class="promo" id="promo" href="#planes" aria-label="Promoción de lanzamiento: ver planes"><div class="pr-track">
+    <div class="pr-group">
+      <span class="pr-k" data-i18n="pr.bf">Promoción de lanzamiento</span>
+      <span class="pr-star" aria-hidden="true"></span>
+      <b class="pr-off" data-i18n="pr.off">Hasta un 55 % de descuento</b>
+      <span class="pr-t" data-i18n="pr.end">en todos los planes, solo durante el lanzamiento</span>
+      <span class="pr-star" aria-hidden="true"></span>
+      <span class="pr-t" data-i18n="pr.trial">10 días de Pro gratis, sin tarjeta</span>
+      <span class="pr-star" aria-hidden="true"></span>
+    </div>
+  </div></a>
   <div class="mobile" id="mobile" hidden>
     <div class="wrap">
       <a href="#inicio" data-i18n="nav.0">Inicio</a>

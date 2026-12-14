@@ -1,0 +1,96 @@
+/* ==== 14 dic · Diseño de la página principal ====
+   Menú ICP con su nombre al pasar el ratón, barra de oferta en marquesina, sección de la app con
+   parallax, entrada de secciones al hacer scroll y ajustes de ritmo sección por sección. */
+
+/* ---------- Menú: ICP con su nombre completo solo al pasar el ratón ---------- */
+.menu > a:has(.ipc-l){position:relative}
+.menu > a .ipc-l{display:inline;line-height:inherit}
+.menu > a .ipc-l small{
+  position:absolute;left:50%;top:calc(100% + 12px);z-index:60;
+  padding:8px 12px;border-radius:10px;background:#1E1529;color:#FFFFFF;
+  font-size:12.5px;font-weight:600;letter-spacing:0;line-height:1.2;white-space:nowrap;opacity:0;
+  transform:translate(-50%,-4px);pointer-events:none;
+  box-shadow:0 10px 30px -10px rgba(30,21,41,.45);
+  transition:opacity .16s ease,transform .2s cubic-bezier(.23,1,.32,1);
+}
+.menu > a .ipc-l small::before{content:"";position:absolute;left:50%;top:-5px;width:10px;height:10px;background:#1E1529;border-radius:2px;transform:translateX(-50%) rotate(45deg)}
+.menu > a:hover .ipc-l small,.menu > a:focus-visible .ipc-l small{opacity:1;transform:translate(-50%,0)}
+@media (hover:none){.menu > a .ipc-l small{display:none}}
+
+/* ---------- Barra de oferta: marquesina ---------- */
+.promo{display:block;position:relative;overflow:hidden;text-decoration:none;color:#FFFFFF;
+  background:linear-gradient(90deg,#2B1638,#4A1F4C 35%,#6A2A57 50%,#4A1F4C 65%,#2B1638);background-size:200% 100%;
+  animation:prBg 12s ease-in-out infinite alternate;font-size:14px;border-top:1px solid rgba(255,255,255,.08)}
+.promo::before,.promo::after{content:"";position:absolute;top:0;bottom:0;width:64px;z-index:2;pointer-events:none}
+.promo::before{left:0;background:linear-gradient(90deg,#2B1638,rgba(43,22,56,0))}
+.promo::after{right:0;background:linear-gradient(270deg,#2B1638,rgba(43,22,56,0))}
+.pr-track{display:flex;width:max-content;animation:prRun var(--pr-dur,30s) linear infinite}
+.promo:hover .pr-track,.promo:focus-visible .pr-track{animation-play-state:paused}
+.pr-group{display:flex;align-items:center;gap:18px;padding:9px 18px 9px 0;white-space:nowrap;flex:none}
+.promo .pr-k{font-weight:700;color:#F8B27A;letter-spacing:0;text-transform:none}
+.promo .pr-off{position:relative;overflow:hidden;font-weight:800;text-transform:none;letter-spacing:0;color:#2B1638;background:#F8B27A;padding:3px 10px;border-radius:999px}
+.promo .pr-off::after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:30%;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.75),rgba(255,255,255,0));transform:skewX(-20deg);animation:prShine 3.2s ease-in-out infinite}
+.promo .pr-t{color:#EEE3EF}
+.pr-star{width:7px;height:7px;flex:none;background:#F39143;transform:rotate(45deg);border-radius:1px;opacity:.9}
+.promo:focus-visible{outline:2px solid #F8B27A;outline-offset:-2px}
+.promo.is-static .pr-track{animation:none;width:auto;justify-content:center}
+.promo.is-static .pr-group{flex-wrap:wrap;justify-content:center;white-space:normal;padding-inline:16px}
+@keyframes prRun{from{transform:translate3d(0,0,0)}to{transform:translate3d(calc(-1 * var(--pr-w,600px)),0,0)}}
+@keyframes prBg{from{background-position:0 0}to{background-position:100% 0}}
+@keyframes prShine{0%,55%{left:-40%}100%{left:130%}}
+@media (prefers-reduced-motion: reduce){.promo,.pr-track,.promo .pr-off::after{animation:none}.promo .pr-off::after{display:none}}
+@media (max-width:700px){.promo{font-size:13px}.pr-group{gap:14px}}
+
+/* ---------- La app: «Tu transformación, en cualquier momento y lugar» ---------- */
+.apps.apps-x{position:relative;overflow:hidden;isolation:isolate;background:#3A1676;color:#FFFFFF;min-height:clamp(440px,42vw,600px);display:flex;align-items:center}
+.apps-x .apps-bg{position:absolute;inset:0;z-index:-1;overflow:hidden}
+.apps-x .apps-bg img{position:absolute;top:0;left:auto;right:0;width:68%;height:100%;object-fit:cover;object-position:right center;will-change:transform;transform:scale(1.08);transform-origin:right center}
+.apps-x .apps-bg{background:linear-gradient(90deg,#2A0D5A,#3C1580 60%)}
+.apps-x .apps-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#2C0E5E 0%,rgba(46,15,94,.92) 30%,rgba(52,18,104,.25) 48%,rgba(52,18,104,0) 62%)}
+.apps-x .apps-in{width:100%;flex-direction:column;align-items:flex-start;justify-content:center;gap:26px;padding-block:clamp(56px,7vw,96px)}
+.apps-x .apps-tx{max-width:430px;gap:14px}
+.apps-x .apps-k{margin:0;font-size:14px;font-weight:700;color:#F8B27A}
+.apps-x .apps-tx h2{font-size:clamp(30px,3.6vw,48px);line-height:1.06;letter-spacing:-0.03em;font-weight:800;text-wrap:balance}
+.apps-x .apps-tx > p:not(.apps-k){font-size:18px;color:rgba(255,255,255,.86)}
+.apps-list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px}
+.apps-list li{display:flex;align-items:center;gap:14px;font-size:16px;font-weight:600;color:#FFFFFF;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.16)}
+.apps-list li:last-child{border-bottom:0}
+.apps-list li span{font-size:12px;font-weight:800;color:#F8B27A;font-variant-numeric:tabular-nums}
+.apps-x .apps-act{flex-direction:row;align-items:center;gap:10px}
+.apps-x .apps-qr{background:rgba(255,255,255,.1);backdrop-filter:blur(8px)}
+@media (max-width:760px){
+  .apps.apps-x{display:block;min-height:0;background:#341269}
+  .apps-x .apps-bg{position:relative;height:300px}
+  .apps-x .apps-bg img{inset:0;width:100%;height:100%;object-position:center}
+  .apps-x .apps-bg::after{background:linear-gradient(180deg,rgba(52,18,105,0) 55%,#341269 100%)}
+  .apps-x .apps-in{padding-block:8px 48px}
+  .apps-x .apps-act{flex-direction:row;width:100%}
+}
+
+/* ---------- Entrada de secciones al hacer scroll ---------- */
+.sx-on .sx{opacity:0;transform:translate3d(0,28px,0);transition:opacity .7s cubic-bezier(.23,1,.32,1),transform .8s cubic-bezier(.23,1,.32,1);transition-delay:calc(var(--sx-i,0) * 70ms)}
+.sx-on .sx.sx-in{opacity:1;transform:none}
+.tv-read{position:fixed;left:0;right:0;top:0;height:3px;z-index:80;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,#F39143,#B95C69,#6A4398);pointer-events:none}
+@media print{.sx-on .sx{opacity:1!important;transform:none!important}.tv-read{display:none}}
+
+/* Más recorrido en las entradas que ya existían (movimiento.js): se nota el paso de una sección a otra */
+.rv{transform:translate3d(0,34px,0)}
+.head.rv:not(.rv-in),.pg-head.rv:not(.rv-in){transform:translate3d(0,44px,0) scale(.985)}
+.rv.rv-in{transform:none}
+@media (prefers-reduced-motion: reduce){.rv,.head.rv:not(.rv-in){transform:none}}
+/* Imágenes con un leve parallax dentro de su tarjeta */
+.cmx-card,.hb-media{overflow:hidden}
+[data-parallax-soft]{will-change:transform}
+
+/* ---------- Ritmo y acabado, sección por sección ---------- */
+.view .block .h2,.view section h2{text-wrap:balance}
+.view .block p{text-wrap:pretty}
+/* Tarjetas: elevación suave al pasar el ratón, solo con ratón */
+@media (hover:hover) and (pointer:fine){
+  .tile,.cmx-card,.pay,.tvd > *{transition:transform .25s cubic-bezier(.23,1,.32,1),box-shadow .25s ease}
+  a.tile:hover,.tile:hover{transform:translateY(-4px);box-shadow:0 22px 44px -24px rgba(58,22,118,.35)}
+}
+/* Cambio de sección: un filo de color entre bloques claros y oscuros para marcar el paso */
+.view section.block + section.block{position:relative}
+.view section.block + section.block::before{content:"";position:absolute;left:50%;top:0;width:min(160px,30vw);height:3px;border-radius:3px;transform:translateX(-50%);background:linear-gradient(90deg,#F39143,#B95C69,#6A4398);opacity:.0;transition:opacity .8s ease .2s}
+.sx-on .view section.block.sx-in + section.block::before{opacity:.55}
