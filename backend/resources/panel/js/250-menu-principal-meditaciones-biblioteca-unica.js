@@ -148,7 +148,7 @@ function renderDiarioInicio(){
   var html = '<div class="card icp-greeting-card">'+
     '<div class="row between" style="align-items:flex-start;gap:14px;">'+
       '<div><h1 class="icp-greeting-title">Tareas diarias</h1>'+
-        '<p class="sub" style="margin:6px 0 0;">Tu práctica diaria: abundancia, gratitud, creencias, emociones, perdón, visualización y más.</p></div>'+
+        '<p class="sub" style="margin:6px 0 0;">Una práctica corta cada día. Elige una y empieza.</p></div>'+
       '<span class="icp-streak-pill">'+iconSVG('flame',14)+'<span>'+tvDaysLabel(diarioStreakDays())+' de racha</span></span>'+
     '</div>'+
   '</div>';

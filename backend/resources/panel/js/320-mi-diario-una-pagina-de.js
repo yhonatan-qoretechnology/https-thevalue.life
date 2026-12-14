@@ -471,7 +471,7 @@ function tvPageHeadHTML(){
     return '<div class="tv-hello"><h1>Tu actividad</h1><p>Todo lo que has ido sumando en tu camino de '+TOTAL_DAYS+' días.</p></div>'+
       '<button type="button" class="tv-btn-light tv-hello-back" data-home-subtab="inicio">'+iconSVG('chevronLeft',15)+'<span>Volver al panel</span></button>';
   }
-  return '<div class="tv-hello"><h1>'+tvGreetingWord()+', '+esc(profileDisplayName())+'</h1><p>Esto es lo que te espera hoy en tu camino de '+TOTAL_DAYS+' días.</p></div>';
+  return '<div class="tv-hello"><h1>'+tvGreetingWord()+', '+esc(profileDisplayName())+'</h1><p>Esto es lo que te toca hoy.</p></div>';
 }
 function tvRenderPageHead(){
   var el = document.getElementById('tv-page-head'); if(!el) return;

@@ -16,7 +16,7 @@ renderCuerpoInicio = function(){
     {id:"alimentacion", icon:"utensils", title:"Nutrición", desc:"Tu plan de alimentación según tu programa: comidas, recetas, calorías y macros."},
     {id:"sueno", icon:"moon", title:"Sueño", desc:"Registra cuántas horas dormiste y la calidad de tu descanso cada noche."}
   ];
-  $("#main").innerHTML = sectionTitleHTML("Cuerpo","Tu movimiento, tu alimentación y tu descanso, conectados con tu perfil. Tus medidas y tu programa se cambian en Mi perfil › Tu físico.") +
+  $("#main").innerHTML = sectionTitleHTML("Cuerpo","Movimiento, comida y descanso. Tus datos se cambian en Mi perfil › Tu físico.") +
     moduleLandingGridHTML(cards).replace('class="landing-grid"', 'class="landing-grid is-3"');
   wireModuleLanding("cuerpoSubtab");
 };

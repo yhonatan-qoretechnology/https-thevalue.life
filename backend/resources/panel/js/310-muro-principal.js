@@ -1268,7 +1268,7 @@ function homePromoBannerHTML(){
 function homeGreetingHTML(){
   return '<div class="card icp-greeting-card">'+
     '<h1 class="icp-greeting-title">Hola, '+esc(profileDisplayName())+'</h1>'+
-    '<p class="sub" style="margin:6px 0 0;">Esto es lo que te espera hoy en tu camino de 300 días.</p>'+
+    '<p class="sub" style="margin:6px 0 0;">Esto es lo que te toca hoy.</p>'+
     '<div class="text-tabs" style="padding:0;margin-top:18px;">'+HOME_SUBTABS.map(function(t){
       return '<button type="button" class="text-tab'+(state.homeSubtab===t.id?' active':'')+'" data-home-subtab="'+t.id+'">'+esc(t.label)+'</button>';
     }).join('')+'</div>'+

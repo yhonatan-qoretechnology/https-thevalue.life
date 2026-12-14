@@ -1,0 +1,26 @@
+
+/* ==== 14 dic · Interfaz sobria en todo el panel ====
+   Menos degradados, brillos y sombras en la interfaz (botones, iconos, avisos, tarjetas de datos).
+   Las imágenes y portadas de contenido conservan su color. Un solo color de acción: tinta oscura. */
+:root{--tvs-ink:#17121F;--tvs-violet:#5B2E91;--tvs-line:#E7E4EC;--tvs-soft:#F4F1F8}
+
+/* Iconos y botones de la interfaz: tinta plana en lugar de degradado */
+.diario-cat-ic,.date-card-icon,.tv-cb-app,.tv-tile2-ic{background:var(--tvs-ink)!important;box-shadow:none!important}
+.tv-rail-btn{box-shadow:none!important}
+.tv-rail-btn[data-tab="comunidad"]{background:var(--tvs-ink)!important;box-shadow:none!important}
+#tv-coach-launcher{background:var(--tvs-ink)!important;box-shadow:0 10px 24px -12px rgba(23,18,31,.55)!important}
+#tv-coach-launcher.ping::after,#tv-coach-launcher.ping::before{animation:none!important;opacity:0!important}
+
+/* Aviso de prueba gratis: blanco, con filo fino y barra de un solo color */
+.tv-trial-banner{background:#FFFFFF!important;border:1px solid var(--tvs-line)!important;box-shadow:none!important}
+.tv-trial-ic{background:var(--tvs-soft)!important;color:var(--tvs-violet)!important}
+.tv-trial-bar > *,.tv-trial-bar i{background:var(--tvs-violet)!important}
+
+/* Tarjetas de datos: planas */
+.tv-tile2.brand{background:var(--tvs-ink)!important}
+.card.tv-a-ia,.tv-limit{background:#FFFFFF!important;border:1px solid var(--tvs-line)!important}
+.tvmx-home-orb{display:none!important}
+.tvmx-hero.is-evo{background:var(--tvs-ink)!important}
+
+/* Sombras: más contenidas en todo el panel */
+#main .card{box-shadow:0 1px 0 rgba(23,18,31,.03)}

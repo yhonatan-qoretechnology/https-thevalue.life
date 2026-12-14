@@ -10863,3 +10863,140 @@ button.p22-locked{opacity:.55;cursor:not-allowed}
 [id$="-view"] .msg, [id$="-pnl"] .msg{color:#5f5f63}
 #main .t-camino{color:#7a5d17}
 #main .is-locked > span{color:#5f5f63}
+
+/* ==== 14 dic · Inicio: «Tu camino» ====
+   Jerarquía clara: un dato grande (el día), una acción (el siguiente paso), un proceso de cuatro pasos
+   y una lista corta. Superficies planas, una sola línea de color de marca, nada de brillos. */
+.tvp{--tvp-ink:#17121F;--tvp-mute:#6B6475;--tvp-line:#E7E4EC;--tvp-violet:#5B2E91;--tvp-orange:#D9661A;
+  display:grid;gap:16px;margin-bottom:16px;color:var(--tvp-ink)}
+
+/* Día + siguiente paso */
+.tvp-hero{display:grid;grid-template-columns:minmax(220px,300px) 1fr;background:#17121F;color:#FFFFFF;border-radius:22px;overflow:hidden}
+.tvp-day{display:grid;align-content:center;gap:4px;padding:30px 32px;border-right:1px solid rgba(255,255,255,.1)}
+.tvp-day-n{font-family:var(--font-display,inherit);font-size:clamp(64px,7vw,92px);font-weight:700;line-height:.9;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.tvp-day-of{font-size:15px;font-weight:600;color:rgba(255,255,255,.72)}
+.tvp-day-bar{display:block;height:6px;margin-top:16px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden}
+.tvp-day-bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#F07A27,#C8566F)}
+.tvp-day-left{font-size:13px;color:rgba(255,255,255,.6);margin-top:6px}
+.tvp-next{display:grid;align-content:center;justify-items:start;gap:8px;padding:30px 36px}
+.tvp-k{font-size:13px;font-weight:700;color:#F3A36A}
+.tvp-next h2{margin:0;font-size:clamp(24px,2.6vw,34px);line-height:1.1;letter-spacing:-.025em;font-weight:700;color:#FFFFFF;text-wrap:balance}
+.tvp-next p{margin:0;max-width:52ch;font-size:15.5px;line-height:1.5;color:rgba(255,255,255,.74)}
+.tvp-cta{margin-top:10px;display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border:0;border-radius:999px;background:#FFFFFF;color:#17121F;font:inherit;font-size:15.5px;font-weight:700;cursor:pointer;transition:transform .16s cubic-bezier(.23,1,.32,1),background-color .16s ease}
+.tvp-cta svg{transition:transform .2s cubic-bezier(.23,1,.32,1)}
+.tvp-cta:active{transform:scale(.98)}
+.tvp-cta:focus-visible{outline:3px solid #F3A36A;outline-offset:3px}
+@media (hover:hover) and (pointer:fine){.tvp-cta:hover{background:#F6EEFF}.tvp-cta:hover svg{transform:translateX(3px)}}
+
+/* Proceso en cuatro pasos */
+.tvp-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:0;background:#FFFFFF;border:1px solid var(--tvp-line);border-radius:18px;overflow:hidden}
+.tvp-step + .tvp-step{border-left:1px solid var(--tvp-line)}
+.tvp-step button{position:relative;width:100%;height:100%;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;gap:4px 12px;align-items:center;padding:18px 18px 20px;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;transition:background-color .16s ease}
+.tvp-step button:focus-visible{outline:2px solid var(--tvp-violet);outline-offset:-2px}
+@media (hover:hover) and (pointer:fine){.tvp-step button:hover{background:#FAF8FC}}
+.tvp-step-n{grid-row:1 / span 2;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:700;color:var(--tvp-mute);border:1.5px solid var(--tvp-line)}
+.tvp-step-t{display:grid;gap:1px;min-width:0}
+.tvp-step-t b{font-size:15px;font-weight:700;color:var(--tvp-ink)}
+.tvp-step-t small{font-size:13px;color:var(--tvp-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tvp-step-bar{grid-column:2;height:3px;border-radius:3px;background:#EFEDF3;overflow:hidden}
+.tvp-step-bar i{display:block;height:100%;background:var(--tvp-mute);border-radius:3px}
+.tvp-step.is-ok .tvp-step-n{background:#E7F4EE;border-color:#E7F4EE;color:#1F7A55}
+.tvp-step.is-ok .tvp-step-bar i{background:#2F9E6E}
+.tvp-step.is-cur .tvp-step-n{background:var(--tvp-violet);border-color:var(--tvp-violet);color:#FFFFFF}
+.tvp-step.is-cur .tvp-step-bar i{background:var(--tvp-violet)}
+.tvp-now{position:absolute;top:12px;right:12px;font-size:11.5px;font-weight:700;color:var(--tvp-violet);background:#F1EAFA;padding:2px 8px;border-radius:999px}
+
+/* Hoy + cifras */
+.tvp-grid{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;align-items:start}
+.tvp-today,.tvp-stats{background:#FFFFFF;border:1px solid var(--tvp-line);border-radius:18px}
+.tvp-today{padding:18px 8px 8px}
+.tvp-sec-head{display:flex;align-items:baseline;justify-content:space-between;padding:0 12px 10px}
+.tvp-sec-head h3{margin:0;font-size:18px;font-weight:700;letter-spacing:-.01em}
+.tvp-sec-head span{font-size:14px;font-weight:600;color:var(--tvp-mute);font-variant-numeric:tabular-nums}
+.tvp-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;column-gap:8px}
+.tvp-list button{width:100%;display:grid;grid-template-columns:22px 1fr auto;align-items:center;gap:12px;min-height:46px;padding:0 12px;border:0;border-radius:12px;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;transition:background-color .14s ease}
+@media (hover:hover) and (pointer:fine){.tvp-list button:hover{background:#F6F4F9}}
+.tvp-list button:focus-visible{outline:2px solid var(--tvp-violet);outline-offset:-2px}
+.tvp-li-ic{width:22px;height:22px;border-radius:50%;border:1.5px solid #CFCAD8;display:grid;place-items:center;color:#FFFFFF}
+.tvp-li-t{font-size:15px;font-weight:600}
+.tvp-li-a{font-size:13px;font-weight:600;color:var(--tvp-violet)}
+.tvp-list .is-ok .tvp-li-ic{background:#2F9E6E;border-color:#2F9E6E}
+.tvp-list .is-ok .tvp-li-t{color:var(--tvp-mute)}
+.tvp-list .is-ok .tvp-li-a{color:#1F7A55}
+.tvp-list .is-lock .tvp-li-ic{border-color:#E9DDF6;background:#F1EAFA;color:var(--tvp-violet)}
+.tvp-stats{display:grid}
+.tvp-stats button{display:flex;align-items:baseline;gap:10px;padding:16px 20px;border:0;border-bottom:1px solid var(--tvp-line);background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.tvp-stats button b{font-family:var(--font-display,inherit);font-size:30px;font-weight:700;letter-spacing:-.03em;min-width:1.6ch;font-variant-numeric:tabular-nums}
+.tvp-stats button span{font-size:14px;color:var(--tvp-mute)}
+.tvp-stats .tvp-stats-more{border-bottom:0;align-items:center;justify-content:space-between;font-size:14.5px;font-weight:700;color:var(--tvp-violet)}
+.tvp-stats button:focus-visible{outline:2px solid var(--tvp-violet);outline-offset:-2px}
+@media (hover:hover) and (pointer:fine){.tvp-stats button:hover{background:#FAF8FC}}
+
+/* «Ver más de tu progreso» */
+.tvp-more{margin:8px 0 16px}
+.tvp-more > summary{list-style:none;display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 12px;padding:16px 20px;border:1px solid var(--border,#E6E6EB);border-radius:16px;background:#FFFFFF;cursor:pointer}
+.tvp-more > summary::-webkit-details-marker{display:none}
+.tvp-more > summary span{font-weight:700;font-size:15.5px}
+.tvp-more > summary small{grid-column:1;font-size:13px;color:#6B6475}
+.tvp-more > summary svg{grid-row:1 / span 2;grid-column:2;transition:transform .2s cubic-bezier(.23,1,.32,1)}
+.tvp-more[open] > summary svg{transform:rotate(180deg)}
+.tvp-more > summary:focus-visible{outline:2px solid #5B2E91;outline-offset:2px}
+.tvp-more-in{padding-top:16px}
+
+/* Móvil y tableta */
+@media (max-width:980px){
+  .tvp-steps{grid-template-columns:1fr 1fr}
+  .tvp-step:nth-child(3){border-left:0}
+  .tvp-step:nth-child(n+3){border-top:1px solid var(--tvp-line)}
+  .tvp-grid{grid-template-columns:1fr}
+  .tvp-stats{grid-template-columns:repeat(3,1fr)}
+  .tvp-stats button{flex-direction:column;align-items:flex-start;gap:0;border-bottom:0;border-right:1px solid var(--tvp-line)}
+  .tvp-stats button:nth-child(3){border-right:0}
+  .tvp-stats .tvp-stats-more{grid-column:1 / -1;flex-direction:row;border-top:1px solid var(--tvp-line);border-right:0}
+}
+@media (max-width:640px){
+  .tvp-hero{grid-template-columns:1fr}
+  .tvp-day{grid-template-columns:auto 1fr;align-items:end;column-gap:12px;padding:22px 22px 18px;border-right:0;border-bottom:1px solid rgba(255,255,255,.1)}
+  .tvp-day-n{font-size:56px;grid-row:1 / span 2}
+  .tvp-day-of{align-self:end}
+  .tvp-day-bar{grid-column:1 / -1;margin-top:12px}
+  .tvp-day-left{grid-column:1 / -1}
+  .tvp-next{padding:22px}
+  .tvp-cta{width:100%;justify-content:center}
+  .tvp-steps{grid-template-columns:1fr}
+  .tvp-step + .tvp-step{border-left:0;border-top:1px solid var(--tvp-line)}
+  .tvp-step button{padding:14px 16px}
+  .tvp-list{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion: reduce){.tvp-cta,.tvp-cta svg,.tvp-more > summary svg{transition:none}}
+
+/* Inicio en una sola columna: cada bloque a todo el ancho */
+#main:has(> .tvp){display:block}
+#main:has(> .tvp) > * + *{margin-top:16px}
+.tvp-step.is-cur button{padding-right:64px}
+
+/* ==== 14 dic · Interfaz sobria en todo el panel ====
+   Menos degradados, brillos y sombras en la interfaz (botones, iconos, avisos, tarjetas de datos).
+   Las imágenes y portadas de contenido conservan su color. Un solo color de acción: tinta oscura. */
+:root{--tvs-ink:#17121F;--tvs-violet:#5B2E91;--tvs-line:#E7E4EC;--tvs-soft:#F4F1F8}
+
+/* Iconos y botones de la interfaz: tinta plana en lugar de degradado */
+.diario-cat-ic,.date-card-icon,.tv-cb-app,.tv-tile2-ic{background:var(--tvs-ink)!important;box-shadow:none!important}
+.tv-rail-btn{box-shadow:none!important}
+.tv-rail-btn[data-tab="comunidad"]{background:var(--tvs-ink)!important;box-shadow:none!important}
+#tv-coach-launcher{background:var(--tvs-ink)!important;box-shadow:0 10px 24px -12px rgba(23,18,31,.55)!important}
+#tv-coach-launcher.ping::after,#tv-coach-launcher.ping::before{animation:none!important;opacity:0!important}
+
+/* Aviso de prueba gratis: blanco, con filo fino y barra de un solo color */
+.tv-trial-banner{background:#FFFFFF!important;border:1px solid var(--tvs-line)!important;box-shadow:none!important}
+.tv-trial-ic{background:var(--tvs-soft)!important;color:var(--tvs-violet)!important}
+.tv-trial-bar > *,.tv-trial-bar i{background:var(--tvs-violet)!important}
+
+/* Tarjetas de datos: planas */
+.tv-tile2.brand{background:var(--tvs-ink)!important}
+.card.tv-a-ia,.tv-limit{background:#FFFFFF!important;border:1px solid var(--tvs-line)!important}
+.tvmx-home-orb{display:none!important}
+.tvmx-hero.is-evo{background:var(--tvs-ink)!important}
+
+/* Sombras: más contenidas en todo el panel */
+#main .card{box-shadow:0 1px 0 rgba(23,18,31,.03)}
