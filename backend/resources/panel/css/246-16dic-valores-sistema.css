@@ -1,0 +1,127 @@
+/* ==== 16 dic · Tareas diarias › Valores: test, tareas, prácticas y evolución ==== */
+.vs-page{--vs-ac:var(--accent,#5B2E91);--vs-line:var(--border,#E6E3EC);--vs-soft:var(--surface-2,#F7F5FA);--vs-mute:var(--muted,#6e6878)}
+
+/* Pasos del proceso */
+.vs-steps{list-style:none;margin:0 0 14px;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.vs-steps button{width:100%;display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--vs-line);border-radius:12px;background:var(--surface,#fff);font:inherit;font-size:14px;font-weight:600;color:inherit;cursor:pointer;text-align:left}
+.vs-steps button span{display:grid;place-items:center;width:24px;height:24px;border-radius:8px;background:var(--vs-soft);font-size:12.5px;font-variant-numeric:tabular-nums;flex:none}
+.vs-steps .is-cur button{border-color:var(--vs-ac);color:var(--vs-ac)}
+.vs-steps .is-cur button span{background:var(--vs-ac);color:#fff}
+@media (hover:hover) and (pointer:fine){.vs-steps button:hover{border-color:#cfc6dc}}
+
+.vs-hero p{max-width:68ch}
+.vs-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.vs-actions .btn{width:auto}
+.vs-savebar{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:14px}
+.vs-savebar .btn{width:auto}
+.vs-err{flex:1;margin:0;font-size:13.5px;color:#B23A3A}
+.vs-err:empty{display:none}
+.vs-note{margin:10px 0 0;font-size:13.5px;color:var(--vs-mute)}
+.vs-tag{display:inline-block;padding:3px 8px;border-radius:6px;background:var(--vs-soft);font-size:12px;font-weight:600;color:var(--vs-mute)}
+.vs-link{display:inline-flex;align-items:center;gap:5px;padding:4px 0;border:0;background:none;font:inherit;font-size:13px;font-weight:600;color:var(--vs-ac);cursor:pointer}
+.vs-link.is-strong{padding:6px 10px;border-radius:8px;background:#F1EAFA}
+.vs-link.is-danger{margin-top:12px;color:#B23A3A;font-weight:500}
+.vs-bar{display:block;height:8px;border-radius:8px;background:var(--vs-soft);overflow:hidden}
+.vs-bar i{display:block;height:100%;border-radius:8px;background:var(--vs-ac);transition:width .3s cubic-bezier(.23,1,.32,1)}
+
+/* Test */
+.vs-prog{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4px 12px;margin-top:12px;font-size:14px;font-weight:600}
+.vs-prog .vs-bar{grid-column:1 / -1}
+.vs-ti{padding:12px 0;border-top:1px solid var(--vs-line)}
+.vs-ti:first-of-type{border-top:0}
+.vs-ti-h{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.vs-ti-h b{font-size:15px}
+.vs-ti .sub{margin:2px 0 0}
+.vs-prev{margin:0;font-size:12.5px;color:var(--vs-mute)}
+.vs-page.is-test .vs-savebar{position:sticky;bottom:12px;z-index:3;padding:12px;border-radius:14px;background:var(--surface,#fff);box-shadow:0 4px 18px rgba(23,18,31,.12)}
+
+/* Resultados */
+.vs-res{list-style:none;margin:0;padding:0}
+.vs-res li{display:grid;grid-template-columns:30px 1fr;gap:10px;padding:12px 0;border-top:1px solid var(--vs-line)}
+.vs-res li:first-child{border-top:0}
+.vs-res-n{font-size:13px;font-weight:700;color:var(--vs-mute);padding-top:2px;font-variant-numeric:tabular-nums}
+.vs-res-h{display:flex;justify-content:space-between;gap:10px;margin-bottom:6px}
+.vs-res-p{font-weight:700;font-variant-numeric:tabular-nums}
+.vs-res-p em{font-style:normal;font-size:12.5px;margin-left:4px}
+.vs-res-p .is-up{color:#1F7A55}.vs-res-p .is-down{color:#B23A3A}
+.vs-res-a{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:6px}
+.vs-hist{list-style:none;margin:10px 0 0;padding:0}
+.vs-hist li{display:flex;gap:12px;align-items:baseline;padding:8px 0;border-top:1px solid var(--vs-line);font-size:14px}
+
+/* Elegir valores */
+.vs-pick-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.vs-pick-i{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--vs-line);border-radius:12px;background:var(--surface,#fff);font:inherit;font-size:14px;color:inherit;text-align:left;cursor:pointer}
+.vs-pick-i b{flex:1;font-weight:600}
+.vs-pick-p{font-size:13px;color:var(--vs-mute);font-variant-numeric:tabular-nums}
+.vs-pick-c{display:grid;place-items:center;width:20px;height:20px;border-radius:6px;border:1.5px solid #cfc6dc;color:#fff;flex:none}
+.vs-pick-i.is-on{border-color:var(--vs-ac);background:#F7F2FD}
+.vs-pick-i.is-on .vs-pick-c{background:var(--vs-ac);border-color:var(--vs-ac)}
+
+/* Tarjeta de un valor y sus preguntas */
+.vs-val-h{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.vs-val-h h3{margin:2px 0 0}
+.vs-dots{display:flex;align-items:center;gap:6px;margin:12px 0 4px}
+.vs-dots i{width:28px;height:6px;border-radius:6px;background:var(--vs-soft)}
+.vs-dots i.is-ok{background:#1F7A55}
+.vs-dots span{margin-left:6px;font-size:13px;color:var(--vs-mute)}
+.vs-q{padding:14px 0;border-top:1px solid var(--vs-line)}
+.vs-q-k{display:block;font-size:12.5px;font-weight:700;color:var(--vs-ac);margin-bottom:4px}
+.vs-q.is-ok .vs-q-k{color:#1F7A55}
+.vs-q > b{display:block;font-size:15px;line-height:1.35}
+.vs-q .sub{margin:4px 0 8px}
+.vs-q textarea{width:100%}
+.vs-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.vs-chip{padding:6px 11px;border:1px solid var(--vs-line);border-radius:999px;background:var(--surface,#fff);font:inherit;font-size:13px;font-weight:600;color:inherit;cursor:pointer}
+.vs-chip.is-on{border-color:var(--vs-ac);background:var(--vs-ac);color:#fff}
+.vs-chip:active{transform:scale(.97)}
+
+/* Prácticas */
+.vs-seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.vs-seg-b{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border:1px solid var(--vs-line);border-radius:999px;background:var(--surface,#fff);font:inherit;font-size:14px;font-weight:600;color:inherit;cursor:pointer}
+.vs-seg-b.is-on{background:#17121F;border-color:#17121F;color:#fff}
+.vs-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:14px 0 4px}
+.vs-kpis div{padding:12px;border-radius:12px;background:var(--vs-soft)}
+.vs-kpis b{display:block;font-size:20px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.vs-kpis span{font-size:12.5px;color:var(--vs-mute)}
+.vs-goal-ok{display:flex;gap:8px;align-items:flex-start;margin:12px 0 0;padding:10px 12px;border-radius:12px;background:#E7F4EE;color:#155C40;font-size:14px}
+.vs-retest{margin-top:12px;padding:12px;border-radius:12px;background:var(--vs-soft)}
+.vs-avg{display:grid;justify-items:end;flex:none}
+.vs-avg b{font-size:26px;font-weight:700;letter-spacing:-.03em;color:var(--vs-ac);font-variant-numeric:tabular-nums}
+.vs-avg span{font-size:12px;color:var(--vs-mute)}
+.vs-remind{display:flex;align-items:center;gap:12px;border-left:4px solid var(--vs-ac)}
+.vs-remind > div{flex:1;display:grid;gap:2px}
+.vs-remind b{font-size:14.5px}
+.vs-remind .btn{width:auto;flex:none}
+.vs-empty{text-align:center}
+.vs-empty .btn{width:auto}
+
+/* Evolución */
+.vs-h4{margin:16px 0 6px;font-size:14px}
+.vs-chart{margin:0}
+.vs-chart svg{width:100%;height:150px;display:block;overflow:visible}
+.vs-grid{stroke:var(--vs-line);stroke-width:1}
+.vs-goal{stroke:#1F7A55;stroke-width:1;stroke-dasharray:4 4}
+.vs-goal-t{font-size:10px;fill:#1F7A55}
+.vs-area{fill:rgba(91,46,145,.10)}
+.vs-line{fill:none;stroke:var(--vs-ac);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.vs-dot{fill:#fff;stroke:var(--vs-ac);stroke-width:2}
+.vs-dot.is-last{fill:var(--vs-ac)}
+.vs-chart figcaption{display:flex;justify-content:space-between;font-size:12px;color:var(--vs-mute)}
+.vs-det{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--vs-soft)}
+.vs-det summary{cursor:pointer;font-weight:600;font-size:14px}
+.vs-det p{margin:8px 0 0;font-size:14px;line-height:1.45}
+.vs-hday{padding:10px 0;border-top:1px solid var(--vs-line)}
+.vs-hday:first-of-type{border-top:0}
+.vs-hday-h{display:flex;justify-content:space-between;font-size:14px}
+.vs-flow{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.vs-flow span{padding:6px 12px;border-radius:8px;background:var(--vs-soft);font-size:13px;font-weight:700}
+.vs-flow span + span::before{content:"→";margin-right:8px;color:var(--vs-mute);font-weight:500}
+
+@media (max-width:640px){
+  .vs-steps{grid-template-columns:1fr 1fr}
+  .vs-remind{flex-direction:column;align-items:stretch}
+  .vs-remind .btn{width:100%}
+  .vs-val-h{flex-direction:column;gap:4px}
+  .vs-savebar .btn{flex:1}
+}
+@media (prefers-reduced-motion: reduce){.vs-bar i{transition:none}}

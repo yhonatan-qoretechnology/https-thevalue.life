@@ -1,0 +1,228 @@
+/* ==== 16 dic · Interfaz lavanda (según la maqueta) ====
+   Solo en modo claro (body.lv-on, lo pone 3981). El modo oscuro queda como estaba.
+   1. Marco de la app: fondo lavanda con luces suaves, barra superior y riel de cristal, píldora activa morada.
+   2. Cabecera: saludo grande con mano, «Estás en…» con subrayado, fecha y racha.
+   3. Tareas diarias (Creencias, Valores, Emociones): pestañas con iconos, pasos con flecha,
+      tarjeta principal clara con insignia e imagen animada, acordeones con icono, filas en tarjeta,
+      barras con relleno rayado, barra de guardar flotante.
+   4. Botones y tarjetas: sombras de color, relieve al pasar el ratón y presión al tocar. */
+
+body.lv-on{
+  --lv-ink:#1C1433; --lv-mute:#6B6485; --lv-line:rgba(109,40,217,.10);
+  --lv-a:#6D28D9; --lv-a2:#A855F7; --lv-deep:#3B1A86;
+  --lv-g:linear-gradient(135deg,#3B1A86 0%,#5B21B6 45%,#7C3AED 100%);
+  --lv-soft:#F3EEFF; --lv-glass:rgba(255,255,255,.78);
+  --lv-sh:0 1px 0 rgba(255,255,255,.9) inset,0 14px 34px -22px rgba(76,29,149,.38);
+  --lv-sh-hi:0 1px 0 rgba(255,255,255,.9) inset,0 20px 40px -22px rgba(76,29,149,.5);
+  --lv-glow:0 12px 26px -10px rgba(91,33,182,.6);
+  --lv-ease:cubic-bezier(.23,1,.32,1);
+  background:#E8E2F7;
+}
+
+/* Colores de cada módulo dentro de la misma familia */
+body.lv-on #main .td-creencias{--td-a:#6D28D9;--td-a2:#A855F7;--td-g:linear-gradient(135deg,#3B1A86,#6D28D9 50%,#A855F7);--td-soft:#F3EEFF;--vs-ac:#6D28D9;--vs-soft:#F1ECFC}
+body.lv-on #main .td-valores{--td-a:#A21CAF;--td-a2:#E879F9;--td-g:linear-gradient(135deg,#6B1180,#A21CAF 50%,#E879F9);--td-soft:#FCEEFE;--vs-ac:#A21CAF;--vs-soft:#F9EDFB}
+body.lv-on #main .td-emociones{--td-a:#4F46E5;--td-a2:#8B5CF6;--td-g:linear-gradient(135deg,#312E81,#4F46E5 50%,#8B5CF6);--td-soft:#EEF0FF;--vs-ac:#4F46E5;--vs-soft:#EEF0FD}
+
+/* ── 1. Marco ── */
+body.lv-on .app-shell{background:
+  radial-gradient(900px 520px at 92% -6%,rgba(196,181,253,.55),transparent 62%),
+  radial-gradient(760px 520px at -8% 38%,rgba(233,213,255,.7),transparent 60%),
+  radial-gradient(700px 420px at 60% 110%,rgba(221,214,254,.6),transparent 60%),
+  linear-gradient(180deg,#F6F3FE 0%,#F1ECFC 100%)}
+body.lv-on .topnav{background:color-mix(in srgb,#F4F0FD 78%,transparent);-webkit-backdrop-filter:saturate(160%) blur(16px);backdrop-filter:saturate(160%) blur(16px)}
+body.lv-on #tabs{background:var(--lv-glass);border:1px solid rgba(255,255,255,.9);box-shadow:var(--lv-sh);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+body.lv-on .tv-pill-ind{background:var(--lv-g);box-shadow:var(--lv-glow),inset 0 1px 0 rgba(255,255,255,.25)}
+.topnav .tab-btn.active .tab-badge{display:flex}
+body.lv-on .topnav .tab-btn{transition:color .2s ease}
+@media (hover:hover) and (pointer:fine){body.lv-on .topnav .tab-btn:not(.active):hover{color:var(--lv-a)}}
+body.lv-on .tv-user-pill,body.lv-on .topnav-icon-btn{background:var(--lv-glass);border-color:rgba(255,255,255,.9);box-shadow:var(--lv-sh);transition:transform .18s var(--lv-ease),box-shadow .2s ease}
+@media (hover:hover) and (pointer:fine){body.lv-on .tv-user-pill:hover,body.lv-on .topnav-icon-btn:hover{transform:translateY(-1px);box-shadow:var(--lv-sh-hi)}}
+body.lv-on .tv-rail-group{background:var(--lv-glass);border:1px solid rgba(255,255,255,.9);box-shadow:var(--lv-sh);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+body.lv-on .tv-rail-btn{color:#3F3760}
+body.lv-on .tv-rail-btn:hover{background:var(--lv-soft);color:var(--lv-a)}
+body.lv-on .tv-rail-btn.active,body.lv-on .tv-rail-btn.on{background:var(--lv-g);color:#fff;box-shadow:var(--lv-glow)}
+body.lv-on .tv-rail-btn.tv-rail-logout:hover{background:var(--danger-soft);color:var(--danger)}
+body.lv-on .tv-coach-banner{background:rgba(255,255,255,.88);border:1px solid rgba(255,255,255,.95);box-shadow:0 18px 40px -20px rgba(76,29,149,.45);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+body.lv-on .tv-bottom-tabs{background:color-mix(in srgb,#FBF9FF 88%,transparent)}
+
+/* ── 2. Cabecera ── */
+body.lv-on .date-card,body.lv-on .date-nav{background:var(--lv-glass);border-color:rgba(255,255,255,.9);box-shadow:var(--lv-sh);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+body.lv-on .date-card-icon{background:var(--lv-g);color:#fff;box-shadow:var(--lv-glow)}
+body.lv-on .date-card .big{color:var(--lv-ink)}
+body.lv-on .icp-greeting-card{background:transparent;box-shadow:none}
+body.lv-on .icp-greeting-title{color:var(--lv-ink);font-size:clamp(30px,3.4vw,46px);letter-spacing:-.035em}
+body.lv-on .icp-greeting-title.lv-hi::after{content:"👋";display:inline-block;margin-left:.28em;font-size:.82em;transform-origin:70% 80%;animation:lvWave 2.4s var(--lv-ease) .4s 1 both}
+@keyframes lvWave{0%,60%,100%{transform:rotate(0)}10%,30%{transform:rotate(16deg)}20%,40%{transform:rotate(-8deg)}}
+body.lv-on .fz-where{font-size:16px;color:var(--lv-mute)}
+body.lv-on .fz-where b{color:var(--lv-a);font-weight:700}
+body.lv-on .fz-where::after{content:"";display:block;width:80px;height:3px;margin-top:10px;border-radius:3px;background:linear-gradient(90deg,var(--lv-a),var(--lv-a2))}
+body.lv-on .icp-streak-pill{background:linear-gradient(135deg,#FFF1E6,#FFE4D2);box-shadow:0 8px 18px -12px rgba(234,88,12,.55)}
+body.lv-on .icp-comunidad-btn{background:#fff;box-shadow:var(--lv-sh)}
+
+/* ── 3. Tareas diarias ── */
+/* Pestañas del módulo, con icono */
+body.lv-on[data-td] .tv-sticky-tabs .text-tabs{background:var(--lv-glass);border:1px solid rgba(255,255,255,.9);box-shadow:var(--lv-sh);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);padding:5px !important}
+body.lv-on[data-td] .tv-sticky-tabs .text-tab{display:inline-flex;align-items:center;gap:7px;transition:background .2s ease,color .2s ease,transform .15s var(--lv-ease)}
+body.lv-on[data-td] .tv-sticky-tabs .text-tab .lv-ti{display:inline-flex;opacity:.8}
+body.lv-on[data-td] .tv-sticky-tabs .text-tab .lv-ti svg{width:17px;height:17px}
+body.lv-on[data-td] .tv-sticky-tabs .text-tab.active{background:var(--lv-g);color:#fff;box-shadow:var(--lv-glow)}
+body.lv-on[data-td] .tv-sticky-tabs .text-tab.active .lv-ti{opacity:1}
+body.lv-on[data-td] .tv-sticky-tabs .text-tab:active{transform:scale(.96)}
+@media (hover:hover) and (pointer:fine){body.lv-on[data-td] .tv-sticky-tabs .text-tab:not(.active):hover{background:var(--lv-soft);color:var(--lv-a)}}
+
+/* Tarjetas base */
+body.lv-on #main .td-page > .card,body.lv-on #main .td-page > details.card,body.lv-on #main .td-page .er-two > .card{background:rgba(255,255,255,.86);border:1px solid rgba(255,255,255,.95);box-shadow:var(--lv-sh);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:22px}
+@media (hover:hover) and (pointer:fine){body.lv-on #main .td-page > .card:not(.vs-hero):not(.cv-hero):hover,body.lv-on #main .td-page > details.card:hover{box-shadow:var(--lv-sh-hi)}}
+
+/* Pasos con flecha */
+body.lv-on #main .td-page .vs-steps{gap:12px}
+body.lv-on #main .td-page .vs-steps button{position:relative;min-height:54px;padding:10px 40px 10px 12px;border:1.5px solid rgba(255,255,255,.95);border-radius:18px;background:rgba(255,255,255,.82);color:var(--lv-ink);font-size:15px;box-shadow:var(--lv-sh);transition:transform .2s var(--lv-ease),box-shadow .2s ease,border-color .2s ease}
+body.lv-on #main .td-page .vs-steps button::after{content:"";position:absolute;right:16px;top:50%;width:16px;height:16px;margin-top:-8px;background:currentColor;opacity:.75;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E") center/contain no-repeat;transition:transform .2s var(--lv-ease)}
+body.lv-on #main .td-page .vs-steps button span{width:30px;height:30px;border-radius:50%;background:#F1EEF8;color:var(--lv-ink);font-weight:700;font-size:14px}
+body.lv-on #main .td-page .vs-steps .is-cur button{border-color:var(--td-a);background:linear-gradient(135deg,#fff,var(--td-soft));color:var(--td-a);box-shadow:0 0 0 4px color-mix(in srgb,var(--td-a) 10%,transparent),0 14px 28px -18px var(--td-a)}
+body.lv-on #main .td-page .vs-steps .is-cur button span{background:var(--td-g);color:#fff;box-shadow:0 6px 14px -6px var(--td-a)}
+@media (hover:hover) and (pointer:fine){
+  body.lv-on #main .td-page .vs-steps li:not(.is-cur) button:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--td-a) 35%,#fff);box-shadow:var(--lv-sh-hi)}
+  body.lv-on #main .td-page .vs-steps button:hover::after{transform:translateX(3px)}
+}
+body.lv-on #main .td-page .vs-steps button:active{transform:scale(.98)}
+
+/* Tarjeta principal: clara, con insignia, imagen y órbitas */
+body.lv-on #main .td-page .lv-hero{position:relative;isolation:isolate;overflow:hidden;color:var(--lv-ink);background:linear-gradient(115deg,#FFFFFF 0%,#FBF9FF 40%,var(--td-soft) 100%);border:1px solid rgba(255,255,255,.95);box-shadow:0 1px 0 #fff inset,0 24px 48px -30px color-mix(in srgb,var(--td-a) 70%,transparent);padding:26px 28px 26px 150px;min-height:220px}
+body.lv-on #main .td-page .lv-hero > :not(.lv-art):not(.lv-badge){position:relative;z-index:1}
+body.lv-on #main .td-page .lv-hero.has-art > .fz-stepk,body.lv-on #main .td-page .lv-hero.has-art > .val-hero-t,body.lv-on #main .td-page .lv-hero.has-art > h2,body.lv-on #main .td-page .lv-hero.has-art > p,body.lv-on #main .td-page .lv-hero.has-art > .cv-legend{max-width:min(58%,620px)}
+body.lv-on #main .td-page .lv-hero .fz-stepk{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:color-mix(in srgb,var(--td-a) 10%,#fff);color:var(--td-a);font-size:12.5px;letter-spacing:.02em}
+body.lv-on #main .td-page .lv-hero .val-hero-t,body.lv-on #main .td-page .lv-hero h2{color:var(--lv-ink);font-size:clamp(24px,2.6vw,34px);line-height:1.1;letter-spacing:-.03em;margin:14px 0 8px}
+body.lv-on #main .td-page .lv-hero p,body.lv-on #main .td-page .lv-hero .sub{color:var(--lv-mute)}
+body.lv-on #main .td-page .lv-badge{position:absolute;left:30px;top:66px;width:88px;height:88px;border-radius:50%;display:grid;place-items:center;color:#fff;background:var(--td-g);box-shadow:0 18px 34px -14px var(--td-a),inset 0 2px 0 rgba(255,255,255,.25);z-index:1}
+body.lv-on #main .td-page .lv-badge svg{width:40px;height:40px;stroke-width:1.7}
+body.lv-on #main .td-page .lv-badge::after{content:"";position:absolute;right:-18px;top:-6px;bottom:-30px;width:1px;background:linear-gradient(180deg,transparent,var(--lv-line) 20%,var(--lv-line) 80%,transparent)}
+body.lv-on #main .td-page .lv-badge::before{content:"";position:absolute;inset:-7px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--td-a) 22%,transparent);animation:lvPulse 3.2s ease-out infinite}
+@keyframes lvPulse{0%{transform:scale(.92);opacity:1}100%{transform:scale(1.25);opacity:0}}
+body.lv-on #main .td-page .lv-art{position:absolute;right:0;top:0;width:44%;height:min(100%,340px);z-index:0;pointer-events:none}
+body.lv-on #main .td-page .lv-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 35%;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 38%),linear-gradient(180deg,#000 70%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 0,#000 38%),linear-gradient(180deg,#000 70%,transparent);mask-composite:intersect;animation:lvBreathe 18s ease-in-out infinite alternate}
+@keyframes lvBreathe{from{transform:scale(1)}to{transform:scale(1.06) translateX(-1%)}}
+body.lv-on #main .td-page .lv-art .lv-orbit{position:absolute;left:8%;right:-6%;top:44%;height:44%;overflow:visible}
+body.lv-on #main .td-page .lv-art .lv-orbit ellipse{fill:none;stroke:rgba(255,255,255,.85);stroke-width:1.6;stroke-dasharray:4 10;animation:lvDash 14s linear infinite;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--td-a2) 80%,transparent))}
+@keyframes lvDash{to{stroke-dashoffset:-280}}
+body.lv-on #main .td-page .lv-orb{position:absolute;border-radius:50%;background:radial-gradient(circle at 32% 30%,#fff 0,var(--td-a2) 30%,var(--td-a) 70%,#1E0B4B 100%);box-shadow:0 10px 22px -8px var(--td-a);animation:lvFloat 6s ease-in-out infinite}
+body.lv-on #main .td-page .lv-orb.o1{width:22px;height:22px;left:10%;top:24%}
+body.lv-on #main .td-page .lv-orb.o2{width:34px;height:34px;left:4%;top:66%;animation-delay:-2s;animation-duration:7.5s}
+body.lv-on #main .td-page .lv-orb.o3{width:14px;height:14px;right:9%;top:14%;animation-delay:-4s;animation-duration:5.5s}
+@keyframes lvFloat{0%,100%{transform:translate(0,0)}50%{transform:translate(4px,-12px)}}
+/* Leyenda en píldoras con punto de color */
+body.lv-on #main .td-page .lv-hero .cv-legend{gap:10px;margin-top:16px}
+body.lv-on #main .td-page .lv-hero .cv-legend span{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:#fff;box-shadow:var(--lv-sh);font-size:12.5px;color:var(--lv-mute)}
+body.lv-on #main .td-page .lv-hero .cv-legend span::before{content:"";width:10px;height:10px;border-radius:50%;background:#8A86A0}
+body.lv-on #main .td-page .lv-hero .cv-legend span + span::before{background:var(--td-g)}
+body.lv-on #main .td-page .lv-hero .cv-legend b{font-size:16px;color:var(--lv-ink)}
+/* Cifras dentro de la tarjeta principal */
+body.lv-on #main .td-page .lv-hero .val-hero-stats > div,body.lv-on #main .td-page .lv-hero .vs-kpis div{background:rgba(255,255,255,.9);border:1px solid rgba(255,255,255,.95);box-shadow:var(--lv-sh);transition:transform .2s var(--lv-ease),box-shadow .2s ease}
+body.lv-on #main .td-page .lv-hero .val-hero-stats b,body.lv-on #main .td-page .lv-hero .vs-kpis b{color:var(--td-a)}
+@media (hover:hover) and (pointer:fine){body.lv-on #main .td-page .lv-hero .val-hero-stats > div:hover,body.lv-on #main .td-page .lv-hero .vs-kpis div:hover{transform:translateY(-2px);box-shadow:var(--lv-sh-hi)}}
+body.lv-on #main .td-page .lv-hero .er-sum,body.lv-on #main .td-page .lv-hero .er-base{background:rgba(255,255,255,.88);box-shadow:var(--lv-sh)}
+body.lv-on #main .td-page .lv-hero .er-dl dt{color:var(--lv-mute)}
+body.lv-on #main .td-page .lv-hero .cv-ring-t{stroke:color-mix(in srgb,var(--td-a) 12%,#fff)}
+body.lv-on #main .td-page .lv-hero .cv-ring-a{stroke:url(#tdGc)}
+body.lv-on #main .td-valores .lv-hero .cv-ring-a{stroke:url(#tdGv)}
+body.lv-on #main .td-emociones .lv-hero .cv-ring-a{stroke:url(#tdGe)}
+
+/* Acordeones con icono y flecha en círculo */
+body.lv-on #main .td-page .cv-amb > summary{padding:16px 20px;gap:14px}
+body.lv-on #main .td-page .lv-amb-ic{width:46px;height:46px;flex:none;border-radius:50%;display:grid;place-items:center;color:var(--td-a);background:linear-gradient(135deg,var(--td-soft),#fff);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--td-a) 14%,transparent)}
+body.lv-on #main .td-page .lv-amb-ic svg{width:22px;height:22px}
+body.lv-on #main .td-page .cv-amb-t b{font-size:17px;color:var(--lv-ink)}
+body.lv-on #main .td-page .cv-amb > summary > svg{width:34px;height:34px;padding:9px;border-radius:50%;background:#fff;box-shadow:var(--lv-sh);color:var(--lv-ink)}
+@media (hover:hover) and (pointer:fine){body.lv-on #main .td-page .cv-amb > summary:hover .lv-amb-ic{transform:scale(1.06)}}
+body.lv-on #main .td-page .lv-amb-ic{transition:transform .2s var(--lv-ease)}
+body.lv-on #main .td-page .cv-amb-b{border-top:0;padding:0 14px 14px;display:grid;gap:10px}
+/* Cada afirmación en su propia tarjeta */
+body.lv-on #main .td-page .cv-ti{margin:0;padding:14px 18px 10px;border-radius:18px;background:linear-gradient(135deg,#fff,#FBFAFF);border:1px solid var(--lv-line);transition:border-color .2s ease,box-shadow .2s ease,background .2s ease}
+@media (hover:hover) and (pointer:fine){body.lv-on #main .td-page .cv-ti:hover{border-color:color-mix(in srgb,var(--td-a) 30%,transparent);box-shadow:0 12px 26px -20px var(--td-a)}}
+body.lv-on #main .td-page .cv-ti.is-done{background:linear-gradient(135deg,#fff,var(--td-soft))}
+body.lv-on #main .td-page .cv-ti-h > b{display:inline-flex;align-items:center;gap:12px;font-size:16px;color:var(--lv-ink)}
+body.lv-on #main .td-page .cv-ti-h > b::before{content:"";flex:none;width:36px;height:36px;border-radius:50%;background:#FFF4E0 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M13 2 3 14h9l-1 8 10-12h-9l1-8z' fill='%23F59E0B'/%3E%3C/svg%3E") center/18px no-repeat;box-shadow:0 6px 14px -8px rgba(245,158,11,.7)}
+body.lv-on #main .td-page .cv-ti.is-done .cv-ti-h > b::before{background-color:#FFEBC7}
+body.lv-on #main .td-page .cv-info > summary{color:var(--td-a);font-weight:600}
+
+/* Barras de 0 a 100 %: relleno rayado con degradado */
+body.lv-on #main .td-page .cv-rng input[type=range]::-webkit-slider-runnable-track,
+body.lv-on #main .td-page .tv-pct input[type=range]::-webkit-slider-runnable-track{height:12px;border-radius:999px;background:
+  repeating-linear-gradient(-45deg,rgba(255,255,255,.22) 0 6px,transparent 6px 12px) 0 0/var(--p,50%) 100% no-repeat,
+  linear-gradient(90deg,#C4B5FD,#DDD6FE) 0 0/var(--p,50%) 100% no-repeat,
+  #ECE8F6}
+body.lv-on #main .td-page .cv-ti.is-done .cv-rng input[type=range]::-webkit-slider-runnable-track,
+body.lv-on #main .td-page .tv-pct.is-set input[type=range]::-webkit-slider-runnable-track{background:
+  repeating-linear-gradient(-45deg,rgba(255,255,255,.2) 0 6px,transparent 6px 12px) 0 0/var(--p,50%) 100% no-repeat,
+  linear-gradient(90deg,var(--td-a),var(--td-a2)) 0 0/var(--p,50%) 100% no-repeat,
+  #ECE8F6}
+body.lv-on #main .td-page .cv-rng input[type=range]::-webkit-slider-thumb,
+body.lv-on #main .td-page .tv-pct input[type=range]::-webkit-slider-thumb{width:34px;height:34px;margin-top:-11px;background:#fff;border:3px dashed #A78BFA;box-shadow:0 6px 16px -6px rgba(76,29,149,.45)}
+body.lv-on #main .td-page .cv-ti.is-done .cv-rng input[type=range]::-webkit-slider-thumb,
+body.lv-on #main .td-page .tv-pct.is-set input[type=range]::-webkit-slider-thumb{border:3px solid var(--td-a);box-shadow:0 0 0 6px color-mix(in srgb,var(--td-a) 14%,transparent),0 8px 18px -6px var(--td-a)}
+body.lv-on #main .td-page .cv-rng input[type=range]::-moz-range-track,body.lv-on #main .td-page .tv-pct input[type=range]::-moz-range-track{height:12px;border-radius:999px;background:#ECE8F6}
+body.lv-on #main .td-page .cv-rng input[type=range]::-moz-range-progress,body.lv-on #main .td-page .tv-pct input[type=range]::-moz-range-progress{height:12px;border-radius:999px;background:linear-gradient(90deg,var(--td-a),var(--td-a2))}
+@media (hover:hover) and (pointer:fine){body.lv-on #main .td-page .cv-rng input[type=range]:hover::-webkit-slider-thumb,body.lv-on #main .td-page .tv-pct input[type=range]:hover::-webkit-slider-thumb{transform:scale(1.08)}}
+
+/* Barra de guardar flotante */
+body.lv-on #main .td-page .vs-savebar{background:rgba(255,255,255,.9);border:1px solid rgba(255,255,255,.95);border-radius:20px;box-shadow:0 -1px 0 #fff inset,0 18px 40px -22px rgba(76,29,149,.5);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+body.lv-on #main .td-page .vs-savebar b{color:var(--lv-ink);font-size:16px}
+
+/* ── 4. Botones y piezas ── */
+body.lv-on .btn{transition:transform .18s var(--lv-ease),box-shadow .2s ease,background .2s ease,border-color .2s ease,filter .2s ease}
+body.lv-on .btn:active:not(:disabled){transform:scale(.97)}
+body.lv-on .btn.primary,body.lv-on #main .td-page .btn.primary{background:var(--td-g,var(--lv-g));border-color:transparent;color:#fff;box-shadow:0 12px 24px -12px var(--td-a,#5B21B6),inset 0 1px 0 rgba(255,255,255,.22)}
+body.lv-on .btn.primary:disabled{filter:grayscale(.5);opacity:.55;box-shadow:none}
+@media (hover:hover) and (pointer:fine){
+  body.lv-on .btn:not(:disabled):hover{transform:translateY(-1px)}
+  body.lv-on .btn.primary:not(:disabled):hover{filter:brightness(1.08);box-shadow:0 16px 30px -12px var(--td-a,#5B21B6),inset 0 1px 0 rgba(255,255,255,.22)}
+  body.lv-on .btn:not(.primary):not(:disabled):hover{border-color:color-mix(in srgb,var(--td-a,#6D28D9) 35%,transparent);box-shadow:0 10px 22px -16px rgba(76,29,149,.5)}
+}
+body.lv-on .btn:focus-visible,body.lv-on .text-tab:focus-visible,body.lv-on .vs-steps button:focus-visible{outline:3px solid color-mix(in srgb,var(--td-a,#6D28D9) 45%,transparent);outline-offset:2px}
+body.lv-on #main .td-page .vs-chip,body.lv-on #main .td-page .vs-pick-i,body.lv-on #main .td-page .er-prow,body.lv-on #main .td-page .cv-sc{transition:transform .18s var(--lv-ease),box-shadow .2s ease,background .2s ease,border-color .2s ease}
+@media (hover:hover) and (pointer:fine){
+  body.lv-on #main .td-page .vs-chip:not(.is-on):hover{background:var(--td-soft);border-color:color-mix(in srgb,var(--td-a) 30%,transparent);color:var(--td-a)}
+  body.lv-on #main .td-page .vs-pick-i:hover{transform:translateY(-2px);box-shadow:0 12px 24px -18px var(--td-a);border-color:color-mix(in srgb,var(--td-a) 30%,transparent)}
+}
+body.lv-on #main .td-page .vs-chip.is-on{box-shadow:0 8px 16px -10px var(--td-a)}
+
+/* Móvil */
+@media (max-width:760px){
+  body.lv-on #main .td-page .lv-hero{padding:0 18px 20px;min-height:0}
+  body.lv-on #main .td-page .lv-hero.has-art{display:block}
+  body.lv-on #main .td-page .lv-art{position:relative;display:block;width:calc(100% + 36px);max-width:none;height:150px;margin:0 -18px}
+  body.lv-on #main .td-page .vs-steps,body.lv-on #main .td-page .cv-steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+  body.lv-on #main .td-page .cv-steps li:last-child:nth-child(odd){grid-column:1 / -1}
+  body.lv-on #main .td-page .vs-steps button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body.lv-on #main .td-page .lv-art img{-webkit-mask-image:linear-gradient(180deg,#000 55%,transparent);mask-image:linear-gradient(180deg,#000 55%,transparent)}
+  body.lv-on #main .td-page .lv-hero:not(.has-art){padding-top:20px}
+  body.lv-on #main .td-page .lv-badge{position:relative;left:auto;top:auto;width:60px;height:60px;margin:-34px 0 6px}
+  body.lv-on #main .td-page .lv-hero:not(.has-art) .lv-badge{margin-top:0}
+  body.lv-on #main .td-page .lv-badge svg{width:28px;height:28px}
+  body.lv-on #main .td-page .lv-badge::after{display:none}
+  body.lv-on #main .td-page .lv-hero.has-art > *{max-width:none !important}
+  body.lv-on #main .td-page .lv-orb.o2{display:none}
+  body.lv-on .icp-greeting-title{font-size:28px}
+  body.lv-on #main .td-page .vs-steps{gap:8px}
+  body.lv-on #main .td-page .vs-steps button{min-height:48px;padding:8px 30px 8px 10px;font-size:14px}
+  body.lv-on #main .td-page .vs-steps button::after{right:10px}
+  body.lv-on #main .td-page .cv-ti{padding:12px 14px 8px}
+}
+
+/* Sin movimiento para quien lo pide */
+@media (prefers-reduced-motion: reduce){
+  body.lv-on .lv-art img,body.lv-on .lv-orb,body.lv-on .lv-orbit ellipse,body.lv-on .lv-badge::before,body.lv-on .icp-greeting-title.lv-hi::after{animation:none !important}
+  body.lv-on .btn,body.lv-on .vs-steps button,body.lv-on .cv-ti{transition:none !important}
+}
+
+/* ── Ajustes sobre la «interfaz sobria» del 14 dic (usa !important) ── */
+body.lv-on .date-card-icon,body.lv-on .tv-rail-btn[data-tab="comunidad"]{background:var(--lv-g)!important;color:#fff!important;box-shadow:var(--lv-glow)!important}
+body.lv-on #tv-coach-launcher{background:var(--lv-g)!important;box-shadow:0 14px 28px -12px rgba(91,33,182,.7)!important}
+/* Franja de pestañas: transparente; con fondo de cristal solo cuando queda fija arriba */
+body.lv-on .diario-cat-menu{background:transparent;transition:background .2s ease,box-shadow .2s ease}
+body.lv-on .diario-cat-menu.lv-stuck{background:color-mix(in srgb,#F3EFFC 86%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 12px 20px -20px rgba(76,29,149,.5)}
+body.lv-on .tv-sticky-tabs:not(.is-on-card){background:transparent;transition:background .2s ease,box-shadow .2s ease}
+body.lv-on .tv-sticky-tabs.lv-stuck:not(.is-on-card){background:color-mix(in srgb,#F3EFFC 86%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 12px 20px -20px rgba(76,29,149,.5)}
+/* En modo oscuro todo queda como estaba: sin imagen, insignia ni iconos nuevos */
+body:not(.lv-on) .lv-art,body:not(.lv-on) .lv-badge,body:not(.lv-on) .lv-amb-ic{display:none}

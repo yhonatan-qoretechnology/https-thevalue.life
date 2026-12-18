@@ -1,0 +1,47 @@
+/* ==== 17 dic · Iconografía de la app móvil ====
+   Objetos ilustrados (arcilla 3D) de la app y sus soportes: círculos suaves, sin degradado fuerte,
+   para que el objeto sea lo que se vea. */
+
+.ic-obj{object-fit:contain;display:block;flex:none;user-select:none;-webkit-user-drag:none;filter:drop-shadow(0 3px 4px rgba(60,40,90,.16))}
+:root{--obj-soft:#F4F0FA;--obj-ring:rgba(91,46,145,.10)}
+:root[data-theme="dark"]{--obj-soft:rgba(255,255,255,.07);--obj-ring:rgba(255,255,255,.10)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--obj-soft:rgba(255,255,255,.07);--obj-ring:rgba(255,255,255,.10)}}
+
+/* Tarjetas de Tareas diarias e ICP: miniatura con el objeto del módulo */
+.dcc-thumb.is-obj{width:56px;height:56px;border-radius:16px;background:color-mix(in srgb,var(--dcc-bg,#5B2E91) 12%,var(--obj-soft));box-shadow:inset 0 0 0 1px var(--obj-ring)}
+.dcc-thumb.is-obj .ic-obj{width:44px;height:44px;transition:transform .25s cubic-bezier(.23,1,.32,1)}
+@media (hover:hover) and (pointer:fine){.dcc-head:hover .dcc-thumb.is-obj .ic-obj{transform:scale(1.08) rotate(-3deg)}}
+
+/* Inicio › Hoy (las tarjetas de Inicio son claras en los dos modos) */
+.tvp-li-img.is-obj{border-radius:14px;background:#F4F0FA;box-shadow:inset 0 0 0 1px rgba(91,46,145,.10)}
+.tvp-li-img.is-obj img{border-radius:0;object-fit:contain;padding:4px;box-sizing:border-box}
+.tvp-list .is-ok .tvp-li-img.is-obj img{filter:saturate(.5);opacity:.8}
+.tvp-list .is-lock .tvp-li-img.is-obj img{filter:grayscale(.2);opacity:.9}
+
+/* Inicio › pasos y cifras */
+.tvp-step-n.has-obj{background:#F4F0FA;box-shadow:inset 0 0 0 1px rgba(91,46,145,.10)}
+.tvp-step-n.has-obj .ic-obj{width:30px;height:30px}
+.tvp-step.is-cur .tvp-step-n.has-obj{background:#EDE3FA;box-shadow:inset 0 0 0 1.5px var(--tvp-violet,#5B2E91)}
+.tvp-ch-ic.has-obj{width:36px;height:36px;border-radius:12px}
+.tvp-ch-ic.has-obj .ic-obj{width:30px;height:30px}
+
+/* Insignia de cada módulo (cabecera lavanda) */
+body.lv-on #main .td-page .lv-badge.has-obj{background:#FFFFFF;box-shadow:0 18px 34px -16px color-mix(in srgb,var(--td-a) 60%,transparent),inset 0 0 0 1px color-mix(in srgb,var(--td-a) 14%,transparent)}
+body.lv-on #main .td-page .lv-badge.has-obj .ic-obj{width:64px;height:64px}
+@media (max-width:720px){body.lv-on #main .td-page .lv-badge.has-obj .ic-obj{width:44px;height:44px}}
+
+/* Ámbitos de Creencias */
+body.lv-on #main .td-page .lv-amb-ic.has-obj{width:50px;height:50px;background:#FFFFFF}
+body.lv-on #main .td-page .lv-amb-ic.has-obj .ic-obj{width:38px;height:38px}
+
+/* Dimensiones de Abundancia */
+.ab2-page .ab2-dic.has-obj{width:38px;height:38px;background:var(--td-soft,#FFF4E2)}
+.ab2-page .ab2-dic.has-obj .ic-obj{width:30px;height:30px}
+.ab2-page .ab2-dl .ab2-dic.has-obj{width:32px;height:32px}
+.ab2-page .ab2-dl .ab2-dic.has-obj .ic-obj{width:26px;height:26px}
+
+/* «Primero el test» y resultados vacíos */
+.p12-lock-ic.has-obj{width:76px;height:76px;border-radius:24px;background:var(--obj-soft);box-shadow:inset 0 0 0 1px var(--obj-ring)}
+.p12-lock-ic.has-obj .ic-obj{width:56px;height:56px}
+
+@media (prefers-reduced-motion:reduce){.dcc-thumb.is-obj .ic-obj{transition:none}}

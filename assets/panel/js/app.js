@@ -54385,6 +54385,2991 @@ renderHome = function(){
       if(lw>=220) lineBox.innerHTML = lineChartSVG(analisisMentalidadSeries().slice(-30), {unit:'', min:0, max:10, w:lw, h:clamp(lh,180,340)}); }
   });
 };
+/* ==== 16 dic · ICP Valores y Emociones: ejercicios guiados ====
+   Antes cada lección terminaba en un único cuadro «Tu ejercicio» para escribir libremente.
+   Ahora cada ejercicio tiene sus propias casillas, de acuerdo con lo que pide:
+   - listas desplegables con los 40 valores (agrupados por categoría) o las 30 emociones (por familia),
+   - opciones cerradas donde tiene sentido (de dónde viene un valor, dónde notas una emoción, qué trampa del pensamiento…),
+   - tres casillas por cada pregunta para guiarte,
+   - Valores, lección 1: glosario con los 40 valores; lección 2: los cuatro polos explicados y 10 casos de tensión.
+   Lo que se responde se guarda en la lección (progOf(id).ejForm) y, como texto legible, en el ejercicio de siempre
+   (ejTxt), así que «Guardar y marcar como hecho», la evaluación y el resto del curso siguen funcionando igual.
+   También: las barras de porcentaje ya no hacen saltar la página al soltarlas. */
+
+var EJG_ON = {ivl:true, iem:true};
+var EJG_DRAFT = {};            /* borrador por curso y lección: sobrevive a los repintados */
+var EJG_SAVE_T = {};
+var EJG_FOCUS = null;          /* {key, row, a, b, at}: para devolver el cursor tras un repintado */
+
+/* ---------- Catálogos ---------- */
+function ejgValores(){ return IVL_CATALOG.valores; }
+function ejgValById(id){ var L = ejgValores().lista; for(var i=0; i<L.length; i++) if(L[i].id===id) return L[i]; return null; }
+function ejgEmos(){ return IEM_CATALOG.emociones; }
+var EJG_POLOS = [
+  {id:"cambio",  n:"Apertura al cambio", par:"conserv", d:"Te mueven a explorar, pensar por ti, crear y vivir cosas nuevas.", ids:[4,18,19,20,21,22,37,38]},
+  {id:"conserv", n:"Conservación", par:"cambio", d:"Buscan estabilidad, orden, protección y continuidad con lo de siempre.", ids:[5,28,29,30,31,32,33,34,35,36]},
+  {id:"yo",      n:"Yo: logro y promoción personal", par:"otros", d:"Ponen el foco en tus logros, tu éxito, tu imagen y tu influencia.", ids:[23,24,25,26,27]},
+  {id:"otros",   n:"Los demás: cuidado y bien común", par:"yo", d:"Miran por el bienestar de otras personas, de la sociedad y del mundo.", ids:[1,2,3,6,7,8,9,10,11,12,13,14,15,16,17,39,40]}
+];
+var EJG_ORIGEN = ["Mi madre","Mi padre","Mi abuela","Mi abuelo","Mis hermanos","Otro familiar","Mi infancia en casa","El colegio","Mis amigos","Mi pareja","Mi religión o espiritualidad","Mi cultura o mi país","Mi trabajo","Una experiencia difícil","Una experiencia buena","Un libro, una película o un referente","Lo elegí yo"];
+var EJG_PERSONAS = ["Mi pareja","Mi madre","Mi padre","Un hijo o una hija","Un hermano o una hermana","Un amigo o una amiga","Un compañero de trabajo","Mi jefe o mi jefa","Otra persona"];
+var EJG_CUERPO = ["Pecho","Estómago","Garganta","Mandíbula","Hombros y cuello","Cabeza","Cara (calor)","Manos","Espalda","Piernas","Todo el cuerpo"];
+var EJG_SENS = ["Tensión","Calor","Frío","Nudo","Presión","Temblor","Vacío","Cosquilleo","Peso","Aceleración"];
+var EJG_NECES = ["Respeto","Reconocimiento","Cariño","Seguridad","Libertad","Ser escuchado","Justicia","Calma","Descanso","Conexión","Apoyo","Autonomía","Sentido","Orden"];
+var EJG_TRAMPAS = ["Generalizar (siempre, nunca)","Leer la mente","Adelantar lo peor","Ponerme etiquetas","Exigencias (debería)","Tomármelo como algo personal","Todo o nada","Ninguna"];
+var EJG_GENERICAS = ["Estrés","Estoy mal","Agobio","Raro","Nervios","Bajón","Cansancio","Otra"];
+var EJG_DIAS = ["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"];
+var EJG_N10 = ["1","2","3","4","5","6","7","8","9","10"];
+
+/* ---------- Ejercicio de cada lección ----------
+   Bloques: glos (glosario), polos (los cuatro polos), polepick (tus valores en cada polo),
+   rows (tabla de casillas), pick (varios desplegables), text (una casilla), casos (10 casos de tensión),
+   repaso (las 30 emociones), q3 (tres casillas por pregunta).
+   Columnas: t = text | area | val | emo | sel (o = opciones) | n10 (1 a 10). */
+var EJG_SCHEMA = {
+  ivl: {
+    1: [{t:"glos", open:true},
+        {t:"rows", k:"lista", title:"Escribe lo que te importa", sub:"Hasta diez cosas, sin filtrar. Después marca qué es cada una y elige el valor que hay detrás.", n:10, show:5,
+          cols:[{k:"que", lab:"Lo que me importa", t:"text", ph:"Ej.: tener una casa grande"},
+                {k:"tipo", lab:"¿Qué es?", t:"sel", o:["Una meta","Una emoción","Un resultado","Ya es un valor"]},
+                {k:"val", lab:"Valor que hay detrás", t:"val"}]},
+        {t:"pick", k:"top", title:"Quédate con cinco", sub:"Los cinco valores que más te representan hoy.", n:5, kind:"val"},
+        {t:"q3"}],
+    2: [{t:"polos"},
+        {t:"polepick", k:"polo", title:"Marca tus valores en cada polo", sub:"Elige hasta tres por polo. Cada lista solo muestra los valores de ese polo."},
+        {t:"casos", k:"casos", n:10, show:3},
+        {t:"q3"}],
+    3: [{t:"glos"},
+        {t:"rows", k:"arbol", title:"El árbol de tus valores", sub:"Raíces: tu familia y tu infancia. Tronco: tu cultura y tus grupos. Ramas: tus propias experiencias.", n:8, show:4,
+          cols:[{k:"val", lab:"Valor", t:"val"},
+                {k:"de", lab:"¿De quién o de dónde lo aprendiste?", t:"sel", o:EJG_ORIGEN},
+                {k:"parte", lab:"Parte del árbol", t:"sel", o:["Raíces (familia e infancia)","Tronco (cultura y grupos)","Ramas (mis experiencias)"]},
+                {k:"como", lab:"¿Cómo llegó a ti?", t:"sel", o:["Lo adopté tal cual","Lo elegí en oposición","Cambió tras una experiencia"]},
+                {k:"dec", lab:"¿Qué harás con él?", t:"sel", o:["Lo conservo","Lo reviso"]}]},
+        {t:"q3"}],
+    4: [{t:"glos"},
+        {t:"rows", k:"senal", title:"Tus tres señales", fixed:["Un momento de orgullo","Una persona que admiro","Algo que me indigna"],
+          cols:[{k:"txt", lab:"Escríbelo", t:"text", ph:"Qué pasó o quién es, y por qué"}, {k:"val", lab:"Valor que hay detrás", t:"val"}]},
+        {t:"q3"}],
+    5: [{t:"glos"},
+        {t:"rows", k:"jer", title:"Tu jerarquía", sub:"Puntúa de 1 a 10 cuánto quieres que guíe tu vida. Que no haya más de 7 con 9 o 10.", n:12, show:6,
+          cols:[{k:"val", lab:"Valor", t:"val"}, {k:"imp", lab:"Importancia (1 a 10)", t:"n10"}]},
+        {t:"pick", k:"foco", title:"Tus valores de foco", sub:"De 8 a 12 valores para evaluar en profundidad.", n:8, kind:"val"},
+        {t:"q3"}],
+    6: [{t:"rows", k:"por", title:"¿Por qué lo valoras?", sub:"Puntúa de 1 a 10 cada razón. El resultado es (convicción + me llena) − (me lo exigen + culpa). Si sale negativo, revísalo.", n:5, show:3, calc:"motivo",
+          cols:[{k:"val", lab:"Valor", t:"val"}, {k:"exi", lab:"Me lo exigen", t:"n10"}, {k:"cul", lab:"Me sentiría culpable", t:"n10"}, {k:"con", lab:"Creo que es importante", t:"n10"}, {k:"lle", lab:"Me llena", t:"n10"}]},
+        {t:"q3"}],
+    7: [{t:"rows", k:"aud", title:"Tu auditoría de 30 días", n:6, show:3,
+          cols:[{k:"val", lab:"Valor de foco", t:"val"}, {k:"ej", lab:"Un ejemplo real de estos 30 días", t:"text", ph:"Qué hiciste y cuándo"},
+                {k:"coh", lab:"Coherencia", t:"sel", o:EJG_N10.concat(["Sin datos"])}, {k:"cons", lab:"Consistencia", t:"sel", o:EJG_N10.concat(["Sin datos"])}, {k:"pres", lab:"Bajo presión", t:"sel", o:EJG_N10.concat(["Sin datos"])}]},
+        {t:"q3"}],
+    8: [{t:"pick", k:"quien", title:"Tu persona de confianza", n:1, kind:"sel", o:EJG_PERSONAS},
+        {t:"rows", k:"esp", title:"Tres valores observables", n:3,
+          cols:[{k:"val", lab:"Valor", t:"val"}, {k:"yo", lab:"Lo que veo yo", t:"text"}, {k:"otro", lab:"Lo que ve esa persona", t:"text"},
+                {k:"cmp", lab:"Resultado", t:"sel", o:["Coincidimos","Me ve mejor que yo","Me ve peor que yo"]}]},
+        {t:"q3"}],
+    9: [{t:"rows", k:"plan", title:"Tus planes si… entonces…", sub:"Específico, observable, de menos de 15 minutos y ligado al valor.", n:3,
+          cols:[{k:"val", lab:"Valor", t:"val"}, {k:"si", lab:"Si… (situación que se repite)", t:"text", ph:"Ej.: son las 19:00 del lunes"},
+                {k:"ent", lab:"Entonces… (conducta)", t:"text", ph:"Ej.: llamo a mi madre 10 minutos"},
+                {k:"ok", lab:"¿Cumple las cuatro condiciones?", t:"sel", o:["Sí, las cuatro","Casi","Todavía no"]}]},
+        {t:"q3"}],
+    10:[{t:"pick", k:"valor", title:"El valor que más te cuesta bajo presión", n:1, kind:"val"},
+        {t:"rows", k:"esc", title:"Tu escalera", sub:"Cinco situaciones donde mantenerlo cuesta, de menos a más.", fixed:["Peldaño 1","Peldaño 2","Peldaño 3","Peldaño 4","Peldaño 5"],
+          cols:[{k:"sit", lab:"Situación", t:"text"}, {k:"cos", lab:"Coste", t:"sel", o:["Bajo","Medio","Alto"]}]},
+        {t:"text", k:"paso", title:"Qué pasó al practicar el primer peldaño y cómo te sentiste", rows:3},
+        {t:"q3"}],
+    11:[{t:"text", k:"dil", title:"Tu dilema en dos frases", rows:2},
+        {t:"pick", k:"juego", title:"Los valores en juego", n:2, kind:"val"},
+        {t:"pick", k:"central", title:"¿Cuál es más central en este caso?", n:1, kind:"val"},
+        {t:"text", k:"tercera", title:"Una opción que respete los dos", rows:2},
+        {t:"text", k:"admiro", title:"¿Qué haría la persona que admiras?", rows:2},
+        {t:"text", k:"cinco", title:"¿Cómo te verás dentro de cinco años?", rows:2},
+        {t:"text", k:"dec", title:"Tu decisión", rows:2},
+        {t:"text", k:"ren", title:"Las renuncias que asumes", rows:2},
+        {t:"q3"}],
+    12:[{t:"rows", k:"bru", title:"Tu brújula", sub:"De tres a cinco valores centrales.", n:5, show:3,
+          cols:[{k:"val", lab:"Valor", t:"val"}, {k:"frase", lab:"Con tus palabras", t:"text"}, {k:"cond", lab:"Una conducta que lo muestra", t:"text"}, {k:"preg", lab:"Una pregunta para los momentos difíciles", t:"text"}]},
+        {t:"text", k:"final", title:"Una frase final que los resuma", rows:2},
+        {t:"pick", k:"donde", title:"Dónde la vas a guardar", n:1, kind:"sel", o:["Fondo de pantalla del móvil","La nevera","Mi agenda","El espejo","Mi escritorio","Otro sitio"]},
+        {t:"q3"}]
+  },
+  iem: {
+    1: [{t:"glos"},
+        {t:"rows", k:"mol", title:"Tres emociones que te molesta sentir", n:3,
+          cols:[{k:"emo", lab:"Emoción", t:"emo"}, {k:"sit", lab:"Una situación en que apareció", t:"text"}, {k:"avisa", lab:"¿De qué te avisaba o para qué te preparaba?", t:"text"}, {k:"ayudo", lab:"Una vez que te ayudó", t:"text"}]},
+        {t:"q3"}],
+    2: [{t:"repaso", k:"rep"},
+        {t:"pick", k:"cuestan", title:"Las tres que más te cuestan", n:3, kind:"emo"},
+        {t:"q3"}],
+    3: [{t:"rows", k:"cuerpo", title:"Tu mapa del cuerpo", sub:"Tus tres emociones más frecuentes.", n:3,
+          cols:[{k:"emo", lab:"Emoción", t:"emo"}, {k:"vez", lab:"La última vez", t:"text"}, {k:"donde", lab:"Dónde la notaste", t:"sel", o:EJG_CUERPO},
+                {k:"como", lab:"Cómo era", t:"sel", o:EJG_SENS}, {k:"primera", lab:"La primera señal (cuando está en 3 o 4)", t:"text"}]},
+        {t:"q3"}],
+    4: [{t:"rows", k:"nom", title:"Más allá de «estoy mal»", n:6, show:3,
+          cols:[{k:"gen", lab:"Palabra genérica", t:"sel", o:EJG_GENERICAS}, {k:"sit", lab:"Situación reciente", t:"text"}, {k:"emo", lab:"Emoción precisa", t:"emo"}, {k:"int", lab:"Intensidad (1 a 10)", t:"n10"}]},
+        {t:"q3"}],
+    5: [{t:"rows", k:"msg", title:"Mensaje y necesidad", n:3,
+          cols:[{k:"emo", lab:"Emoción de foco", t:"emo"}, {k:"dice", lab:"Qué te dice a ti", t:"text"}, {k:"nec", lab:"Necesidad que hay detrás", t:"sel", o:EJG_NECES}, {k:"aten", lab:"Cómo atenderla", t:"text"}]},
+        {t:"q3"}],
+    6: [{t:"rows", k:"pens", title:"El pensamiento que la enciende", n:3,
+          cols:[{k:"sit", lab:"Situación", t:"text"}, {k:"pen", lab:"Pensamiento", t:"text"}, {k:"emo", lab:"Emoción", t:"emo"}, {k:"int", lab:"Intensidad (1 a 10)", t:"n10"},
+                {k:"tra", lab:"¿Cae en alguna trampa?", t:"sel", o:EJG_TRAMPAS}, {k:"ref", lab:"Reformúlalo", t:"text", ph:"Estoy teniendo el pensamiento de que…"}]},
+        {t:"q3"}],
+    7: [{t:"rows", k:"sitio", title:"Hacer sitio", n:2,
+          cols:[{k:"emo", lab:"Emoción difícil", t:"emo"}, {k:"donde", lab:"Dónde la notas", t:"sel", o:EJG_CUERPO}, {k:"amable", lab:"Tu frase amable", t:"text", ph:"Puedo sentir esto"}]},
+        {t:"q3"}],
+    8: [{t:"rows", k:"est", title:"Tus estrategias, con honestidad", n:4, show:3,
+          cols:[{k:"emo", lab:"Emoción de foco", t:"emo"}, {k:"estr", lab:"Estrategia que usas", t:"estr"}, {k:"fue", lab:"¿Cómo te fue?", t:"sel", o:["Me ayudó","A medias","Me salió cara"]}, {k:"ej", lab:"Un ejemplo real", t:"text"}]},
+        {t:"q3"}],
+    9: [{t:"rows", k:"herr", title:"Tu caja de herramientas", fixed:["Respiración 4-6 (1 minuto)","Movimiento (5 minutos)","Frase para pedir una pausa"],
+          cols:[{k:"efe", lab:"¿Te calmó?", t:"sel", o:["Mucho","Algo","Nada","No la he probado"]}, {k:"nota", lab:"Nota", t:"text"}]},
+        {t:"pick", k:"mejor", title:"La que mejor te funciona", n:1, kind:"sel", o:["Respiración 4-6","Movimiento","Pedir una pausa"]},
+        {t:"text", k:"plan", title:"Tu plan: «Si noto…, entonces…»", rows:2, ph:"Si noto calor en la cara, entonces respiro 4-6 durante un minuto"},
+        {t:"q3"}],
+    10:[{t:"text", k:"sit", title:"La situación que te sigue molestando", rows:2},
+        {t:"pick", k:"antes", title:"Intensidad ahora (1 a 10)", n:1, kind:"n10"},
+        {t:"rows", k:"int", title:"Tres interpretaciones posibles", fixed:["Interpretación 1","Interpretación 2","Interpretación 3"], cols:[{k:"t", lab:"Escríbela", t:"text"}]},
+        {t:"text", k:"anio", title:"Cómo lo verás dentro de un año (háblate por tu nombre)", rows:2},
+        {t:"text", k:"dep", title:"Lo que depende de ti", rows:2},
+        {t:"text", k:"paso", title:"Tu primer paso", rows:2},
+        {t:"pick", k:"despues", title:"Intensidad al terminar (1 a 10)", n:1, kind:"n10"},
+        {t:"q3"}],
+    11:[{t:"pick", k:"quien", title:"¿A quién se lo quieres decir?", n:1, kind:"sel", o:EJG_PERSONAS},
+        {t:"text", k:"cuando", title:"Cuando…", rows:2, ph:"Cuando llegas tarde sin avisar"},
+        {t:"pick", k:"siento", title:"…me siento…", n:1, kind:"emo"},
+        {t:"pick", k:"necesito", title:"…porque necesito…", n:1, kind:"sel", o:EJG_NECES},
+        {t:"text", k:"podrias", title:"…¿podrías…?", rows:2, ph:"¿Podrías escribirme si vas a tardar?"},
+        {t:"text", k:"momento", title:"El momento en que se lo dirás", rows:1},
+        {t:"rows", k:"red", title:"Personas a las que puedes acudir", n:3, cols:[{k:"p", lab:"Persona", t:"sel", o:EJG_PERSONAS}, {k:"c", lab:"Cómo contactarla", t:"text"}]},
+        {t:"text", k:"senales", title:"Tus señales para pedir ayuda profesional", rows:2},
+        {t:"q3"}],
+    12:[{t:"rows", k:"plan", title:"Tu plan emocional", n:4, show:3,
+          cols:[{k:"emo", lab:"Emoción de foco", t:"emo"}, {k:"sen", lab:"Su señal", t:"text"}, {k:"msg", lab:"Su mensaje", t:"text"}, {k:"estr", lab:"Tu estrategia principal", t:"estr"}]},
+        {t:"text", k:"red", title:"Tu red de apoyo", rows:2},
+        {t:"text", k:"alarma", title:"Tus señales de alarma", rows:2},
+        {t:"text", k:"frase", title:"Una frase para recordar cómo quieres relacionarte con tus emociones", rows:2},
+        {t:"pick", k:"dia", title:"Tu día de revisión", n:1, kind:"sel", o:EJG_DIAS},
+        {t:"q3"}]
+  }
+};
+
+/* ---------- Desplegables ---------- */
+function ejgOpt(v, lab, sel){ return '<option value="'+esc(v)+'"'+(String(sel)===String(v) && sel!=='' ? ' selected' : '')+'>'+esc(lab)+'</option>'; }
+function ejgSelVal(sel, only){
+  var V = ejgValores(), h = '<option value="">Elige un valor</option>';
+  V.categorias.forEach(function(c){
+    var L = V.lista.filter(function(x){ return x.cat===c.id && (!only || only.indexOf(x.id)>=0); });
+    if(L.length) h += '<optgroup label="'+esc(c.n)+'">'+L.map(function(x){ return ejgOpt(x.n, x.n, sel); }).join('')+'</optgroup>';
+  });
+  return h;
+}
+function ejgSelEmo(sel){
+  var E = ejgEmos(), h = '<option value="">Elige una emoción</option>';
+  E.familias.forEach(function(f){
+    var L = E.lista.filter(function(x){ return x.fam===f.id; });
+    if(L.length) h += '<optgroup label="'+esc(f.n)+'">'+L.map(function(x){ return ejgOpt(x.n, x.n, sel); }).join('')+'</optgroup>';
+  });
+  return h;
+}
+function ejgSelEstr(sel){ return '<option value="">Elige una estrategia</option>'+ejgEmos().estrategias.map(function(x){ return ejgOpt(x.n, x.n, sel); }).join(''); }
+function ejgSelList(o, sel, ph){ return '<option value="">'+esc(ph || 'Elige una opción')+'</option>'+o.map(function(x){ return ejgOpt(x, x, sel); }).join(''); }
+
+function ejgField(col, key, val){
+  var a = ' data-ejg="'+esc(key)+'" aria-label="'+esc(col.lab || '')+'"';
+  if(col.t==="val") return '<select class="ejg-in"'+a+'>'+ejgSelVal(val, col.only)+'</select>';
+  if(col.t==="emo") return '<select class="ejg-in"'+a+'>'+ejgSelEmo(val)+'</select>';
+  if(col.t==="estr") return '<select class="ejg-in"'+a+'>'+ejgSelEstr(val)+'</select>';
+  if(col.t==="sel") return '<select class="ejg-in"'+a+'>'+ejgSelList(col.o, val)+'</select>';
+  if(col.t==="n10") return '<select class="ejg-in ejg-n"'+a+'>'+ejgSelList(EJG_N10, val, '—')+'</select>';
+  if(col.t==="area") return '<textarea class="ejg-in" rows="'+(col.rows||2)+'"'+a+(col.ph ? ' placeholder="'+esc(col.ph)+'"' : '')+'>'+esc(val||'')+'</textarea>';
+  return '<input type="text" class="ejg-in"'+a+(col.ph ? ' placeholder="'+esc(col.ph)+'"' : '')+' value="'+esc(val||'')+'">';
+}
+
+/* ---------- Bloques ---------- */
+function ejgHead(b){ return (b.title ? '<h4 class="ejg-t">'+esc(b.title)+'</h4>' : '')+(b.sub ? '<p class="ejg-sub">'+esc(b.sub)+'</p>' : ''); }
+function ejgRowsShown(b, D){ if(b.fixed) return b.fixed.length; var n = +D['_n.'+b.k] || b.show || b.n; return Math.max(1, Math.min(b.n, n)); }
+function ejgRowsHTML(b, D){
+  var n = ejgRowsShown(b, D), h = '<div class="ejg-blk">'+ejgHead(b)+'<ol class="ejg-rows'+(b.cols.length>2 ? ' is-wide' : '')+'">';
+  for(var i=0; i<n; i++){
+    h += '<li class="ejg-row"><span class="ejg-row-n">'+(b.fixed ? esc(b.fixed[i]) : (i+1))+'</span><div class="ejg-cols">'+
+      b.cols.map(function(c){ var key = b.k+'.'+i+'.'+c.k; return '<label class="ejg-c ejg-c-'+c.t+'"><span>'+esc(c.lab)+'</span>'+ejgField(c, key, D[key])+'</label>'; }).join('')+
+      (b.calc==="motivo" ? '<output class="ejg-calc" data-ejg-calc="'+b.k+'.'+i+'">'+ejgMotivo(D, b.k, i)+'</output>' : '')+
+    '</div></li>';
+  }
+  h += '</ol>';
+  if(!b.fixed && n < b.n) h += '<button type="button" class="ejg-more" data-ejg-more="'+b.k+'">'+iconSVG('plus',14)+'<span>Añadir otra fila</span></button>';
+  return h+'</div>';
+}
+function ejgMotivo(D, k, i){
+  var g = function(x){ var v = D[k+'.'+i+'.'+x]; return v ? +v : null; };
+  var a = g('con'), b = g('lle'), c = g('exi'), d = g('cul');
+  if([a, b, c, d].some(function(x){ return x===null; })) return 'Resultado: —';
+  var r = (a+b)-(c+d);
+  return 'Resultado: <b class="'+(r<0 ? 'is-neg' : 'is-pos')+'">'+(r>0 ? '+' : '')+r+'</b>'+(r<0 ? ' · revísalo' : '');
+}
+function ejgPickHTML(b, D){
+  var h = '<div class="ejg-blk">'+ejgHead(b)+'<div class="ejg-pick">';
+  for(var i=0; i<b.n; i++){
+    var key = b.k+'.'+i, col = {t:b.kind, o:b.o, lab:b.title+(b.n>1 ? ' '+(i+1) : '')};
+    h += ejgField(col, key, D[key]);
+  }
+  return h+'</div></div>';
+}
+function ejgTextHTML(b, D){ return '<div class="ejg-blk">'+ejgHead(b)+ejgField({t:"area", rows:b.rows||2, ph:b.ph, lab:b.title}, b.k, D[b.k])+'</div>'; }
+function ejgQ3HTML(X, D){
+  if(!X.preg || !X.preg.length) return '';
+  return '<div class="ejg-blk"><h4 class="ejg-t">Preguntas para guiarte</h4><p class="ejg-sub">Hasta tres respuestas cortas por pregunta. Puedes dejar en blanco las que no te sirvan.</p>'+
+    X.preg.map(function(q, i){
+      return '<div class="ejg-q"><b>'+esc(q)+'</b><div class="ejg-q3">'+[0,1,2].map(function(j){ var key = 'q.'+i+'.'+j;
+        return '<input type="text" class="ejg-in" data-ejg="'+key+'" aria-label="'+esc(q)+' · respuesta '+(j+1)+'" placeholder="'+(j+1)+'." value="'+esc(D[key]||'')+'">'; }).join('')+'</div></div>';
+    }).join('')+'</div>';
+}
+function ejgGlosHTML(pre, b){
+  if(pre==="iem"){
+    var E = ejgEmos();
+    return '<details class="ejg-glos"'+(b.open ? ' open' : '')+'><summary>'+iconSVG('book',15)+'<span><b>Glosario de emociones</b><small>Las '+E.lista.length+' emociones del curso, con lo que significa cada una</small></span>'+iconSVG('chevronDown',15)+'</summary><div class="ejg-glos-b">'+
+      E.familias.map(function(f){ var L = E.lista.filter(function(x){ return x.fam===f.id; }); if(!L.length) return '';
+        return '<details class="ejg-glos-cat"><summary><i style="background:'+f.col+'"></i>'+esc(f.n)+' <small>'+L.length+'</small></summary><dl>'+
+          L.map(function(x){ return '<dt>'+esc(x.n)+'</dt><dd>'+esc(x.def)+(x.dice ? ' <span>'+esc(x.dice)+'</span>' : '')+'</dd>'; }).join('')+'</dl></details>'; }).join('')+'</div></details>';
+  }
+  var V = ejgValores();
+  return '<details class="ejg-glos"'+(b.open ? ' open' : '')+'><summary>'+iconSVG('book',15)+'<span><b>Glosario de valores</b><small>Los '+V.lista.length+' valores del curso, con lo que significa cada uno</small></span>'+iconSVG('chevronDown',15)+'</summary><div class="ejg-glos-b">'+
+    V.categorias.map(function(c){ var L = V.lista.filter(function(x){ return x.cat===c.id; });
+      return '<details class="ejg-glos-cat"><summary><i style="background:'+c.col+'"></i>'+esc(c.n)+' <small>'+L.length+'</small></summary><dl>'+
+        L.map(function(x){ return '<dt>'+esc(x.n)+'</dt><dd>'+esc(x.def.charAt(0).toUpperCase()+x.def.slice(1))+'</dd>'; }).join('')+'</dl></details>'; }).join('')+'</div></details>';
+}
+function ejgPolosHTML(){
+  return '<div class="ejg-blk"><h4 class="ejg-t">Los cuatro polos</h4><p class="ejg-sub">Los valores se ordenan en un círculo. Los polos opuestos tiran en direcciones contrarias: por eso a veces dos valores que te importan chocan. Despliega cada polo para ver sus valores.</p>'+
+    '<div class="ejg-polos">'+EJG_POLOS.map(function(p){
+      var par = EJG_POLOS.filter(function(x){ return x.id===p.par; })[0];
+      return '<details class="ejg-polo ejg-polo-'+p.id+'"><summary><b>'+esc(p.n)+'</b><small>'+esc(p.d)+'</small><em>Choca con: '+esc(par.n)+'</em></summary><ul>'+
+        p.ids.map(function(id){ var v = ejgValById(id); return v ? '<li><b>'+esc(v.n)+'</b> '+esc(v.def.split('.')[0])+'.</li>' : ''; }).join('')+'</ul></details>';
+    }).join('')+'</div></div>';
+}
+function ejgPolePickHTML(b, D){
+  return '<div class="ejg-blk">'+ejgHead(b)+'<div class="ejg-polepick">'+EJG_POLOS.map(function(p){
+    return '<div class="ejg-pp ejg-polo-'+p.id+'"><b>'+esc(p.n)+'</b>'+[0,1,2].map(function(i){ var key = b.k+'.'+p.id+'.'+i;
+      return '<select class="ejg-in" data-ejg="'+key+'" aria-label="'+esc(p.n)+' · valor '+(i+1)+'">'+ejgSelVal(D[key], p.ids)+'</select>'; }).join('')+'</div>';
+  }).join('')+'</div></div>';
+}
+function ejgCasosHTML(b, D){
+  var n = +D['_n.'+b.k] || b.show, pares = (ejgValores().tensiones || []).map(function(t){ var a = ejgValById(t[0]), c = ejgValById(t[1]); return a && c ? [a.n, c.n] : null; }).filter(Boolean);
+  var h = '<div class="ejg-blk"><h4 class="ejg-t">Diez casos de tensión</h4><p class="ejg-sub">Elige dos valores que te importen y choquen, cuenta una situación reciente y marca cuál ganó. Para empezar más rápido, toca una pareja frecuente:</p>'+
+    '<div class="ejg-chips">'+pares.map(function(p){ return '<button type="button" class="ejg-chip" data-ejg-pair="'+esc(p[0])+'|'+esc(p[1])+'">'+esc(p[0])+' <i>vs</i> '+esc(p[1])+'</button>'; }).join('')+'</div><ol class="ejg-rows is-wide">';
+  for(var i=0; i<Math.min(b.n, n); i++){
+    var k = b.k+'.'+i, A = D[k+'.a'] || 'el primero', B = D[k+'.b'] || 'el segundo';
+    h += '<li class="ejg-row"><span class="ejg-row-n">Caso '+(i+1)+'</span><div class="ejg-cols">'+
+      '<label class="ejg-c ejg-c-val"><span>Valor 1</span><select class="ejg-in" data-ejg="'+k+'.a">'+ejgSelVal(D[k+'.a'])+'</select></label>'+
+      '<label class="ejg-c ejg-c-val"><span>Valor 2</span><select class="ejg-in" data-ejg="'+k+'.b">'+ejgSelVal(D[k+'.b'])+'</select></label>'+
+      '<label class="ejg-c ejg-c-text"><span>Situación en que chocaron</span><input type="text" class="ejg-in" data-ejg="'+k+'.sit" value="'+esc(D[k+'.sit']||'')+'" placeholder="Ej.: quería viajar pero me daba miedo perder el trabajo"></label>'+
+      '<label class="ejg-c ejg-c-sel"><span>¿Cuál ganó?</span><select class="ejg-in" data-ejg="'+k+'.gana">'+ejgSelList(["Ganó "+A, "Ganó "+B, "Encontré un equilibrio"], D[k+'.gana'])+'</select></label>'+
+    '</div></li>';
+  }
+  h += '</ol>';
+  if(n < b.n) h += '<button type="button" class="ejg-more" data-ejg-more="'+b.k+'">'+iconSVG('plus',14)+'<span>Añadir otro caso</span></button>';
+  return h+'</div>';
+}
+function ejgRepasoHTML(b, D){
+  var E = ejgEmos(), R = E.repaso.map(function(r){ return r.n; });
+  return '<div class="ejg-blk"><h4 class="ejg-t">Tu primer repaso</h4><p class="ejg-sub">Responde rápido para cada emoción. Si dudas, abre el glosario.</p>'+ejgGlosHTML('iem', {})+
+    E.familias.map(function(f){ var L = E.lista.filter(function(x){ return x.fam===f.id; }); if(!L.length) return '';
+      return '<div class="ejg-rep"><b class="ejg-rep-f"><i style="background:'+f.col+'"></i>'+esc(f.n)+'</b>'+L.map(function(x){ var key = b.k+'.'+x.id;
+        return '<label class="ejg-rep-i"><span>'+esc(x.n)+'</span><select class="ejg-in" data-ejg="'+key+'" aria-label="'+esc(x.n)+'">'+ejgSelList(R, D[key], 'Sin responder')+'</select></label>'; }).join('')+'</div>';
+    }).join('')+'</div>';
+}
+
+function ejgFormHTML(pre, lid, X, D){
+  var S = (EJG_SCHEMA[pre] || {})[lid];
+  if(!S) S = [{t:"q3"}];
+  return '<div class="ejg" data-ejg-pre="'+pre+'" data-ejg-lid="'+lid+'"><div class="ejg-top"><b>Completa el ejercicio</b><span>Se guarda solo mientras respondes</span></div>'+
+    S.map(function(b){
+      if(b.t==="glos") return ejgGlosHTML(pre, b);
+      if(b.t==="polos") return ejgPolosHTML();
+      if(b.t==="polepick") return ejgPolePickHTML(b, D);
+      if(b.t==="rows") return ejgRowsHTML(b, D);
+      if(b.t==="pick") return ejgPickHTML(b, D);
+      if(b.t==="text") return ejgTextHTML(b, D);
+      if(b.t==="casos") return ejgCasosHTML(b, D);
+      if(b.t==="repaso") return ejgRepasoHTML(b, D);
+      if(b.t==="q3") return ejgQ3HTML(X, D);
+      return '';
+    }).join('')+'</div>';
+}
+
+/* ---------- Texto legible para ejTxt ---------- */
+function ejgToText(pre, lid, X, D){
+  var S = (EJG_SCHEMA[pre] || {})[lid] || [{t:"q3"}], out = [];
+  S.forEach(function(b){
+    if(b.t==="rows"){
+      var lines = [];
+      for(var i=0; i<(b.fixed ? b.fixed.length : b.n); i++){
+        var parts = b.cols.map(function(c){ var v = D[b.k+'.'+i+'.'+c.k]; return v ? c.lab+': '+v : ''; }).filter(Boolean);
+        if(parts.length) lines.push('- '+(b.fixed ? b.fixed[i]+' · ' : '')+parts.join(' · '));
+      }
+      if(lines.length) out.push(b.title+'\n'+lines.join('\n'));
+    } else if(b.t==="pick"){
+      var vs = []; for(var j=0; j<b.n; j++) if(D[b.k+'.'+j]) vs.push(D[b.k+'.'+j]);
+      if(vs.length) out.push(b.title+': '+vs.join(', '));
+    } else if(b.t==="text"){
+      if(D[b.k]) out.push(b.title+'\n'+D[b.k]);
+    } else if(b.t==="polepick"){
+      var pl = EJG_POLOS.map(function(p){ var a = [0,1,2].map(function(i){ return D[b.k+'.'+p.id+'.'+i]; }).filter(Boolean); return a.length ? '- '+p.n+': '+a.join(', ') : ''; }).filter(Boolean);
+      if(pl.length) out.push(b.title+'\n'+pl.join('\n'));
+    } else if(b.t==="casos"){
+      var cs = [];
+      for(var k=0; k<b.n; k++){ var p = b.k+'.'+k; if(D[p+'.a'] || D[p+'.b'] || D[p+'.sit']) cs.push('- '+[D[p+'.a'], D[p+'.b']].filter(Boolean).join(' vs ')+(D[p+'.sit'] ? ': '+D[p+'.sit'] : '')+(D[p+'.gana'] ? ' · '+D[p+'.gana'] : '')); }
+      if(cs.length) out.push('Casos de tensión\n'+cs.join('\n'));
+    } else if(b.t==="repaso"){
+      var rp = ejgEmos().lista.map(function(x){ var v = D[b.k+'.'+x.id]; return v ? x.n+': '+v : ''; }).filter(Boolean);
+      if(rp.length) out.push('Mi primer repaso\n'+rp.join('\n'));
+    } else if(b.t==="q3"){
+      (X.preg || []).forEach(function(q, i){ var a = [0,1,2].map(function(j){ return D['q.'+i+'.'+j]; }).filter(Boolean); if(a.length) out.push(q+'\n'+a.map(function(x){ return '- '+x; }).join('\n')); });
+    }
+  });
+  return out.join('\n\n');
+}
+
+/* ---------- Guardar ---------- */
+function ejgCollect(box){
+  var pre = box.getAttribute('data-ejg-pre'), lid = +box.getAttribute('data-ejg-lid'), id = pre+'-'+lid;
+  var D = EJG_DRAFT[id] || (EJG_DRAFT[id] = {});
+  box.querySelectorAll('[data-ejg]').forEach(function(el){ var v = String(el.value || '').trim(); if(v) D[el.getAttribute('data-ejg')] = el.value; else delete D[el.getAttribute('data-ejg')]; });
+  return {pre:pre, lid:lid, id:id, D:D};
+}
+function ejgSync(box, noStore){
+  var c = ejgCollect(box), X = ejgEx(c.pre, c.lid), ta = document.getElementById('ejt-'+c.lid);
+  if(ta && X){ var txt = ejgToText(c.pre, c.lid, X, c.D); ta.value = txt; ta.dispatchEvent(new Event('input', {bubbles:true})); }
+  box.querySelectorAll('[data-ejg-calc]').forEach(function(o){ var p = o.getAttribute('data-ejg-calc').split('.'); o.innerHTML = ejgMotivo(c.D, p[0], +p[1]); });
+  if(noStore) return;
+  clearTimeout(EJG_SAVE_T[c.id]);
+  EJG_SAVE_T[c.id] = setTimeout(function(){ ejgStore(c.pre, c.lid, c.D); }, 500);
+}
+function ejgStore(pre, lid, D){
+  window.__ejgSave = JSON.parse(JSON.stringify(D));
+  try{ p21Run(pre, 'progOf('+lid+').ejForm = window.__ejgSave; save();'); }catch(e){ console.error('ejg guardar', e); }
+}
+function ejgLoad(pre, lid){
+  var id = pre+'-'+lid; if(EJG_DRAFT[id]) return EJG_DRAFT[id];
+  window.__ejgLoad = null;
+  try{ p21Run(pre, 'window.__ejgLoad = (mem.prog['+lid+'] || {}).ejForm || null;'); }catch(e){}
+  return (EJG_DRAFT[id] = Object.assign({}, window.__ejgLoad || {}));
+}
+function ejgEx(pre, lid){ var C = P21_CAT[pre]; var L = C && C.lecciones && C.lecciones[lid-1]; return L ? L.ejercicio : null; }
+
+/* ---------- Montaje dentro de la lección ---------- */
+function ejgMount(){
+  var pre = typeof p21Pre==="function" ? p21Pre() : null; if(!pre || !EJG_ON[pre]) return;
+  var view = document.getElementById(pre+'-view'); if(!view) return;
+  var ta = view.querySelector('textarea[id^="ejt-"]'); if(!ta || ta.getAttribute('data-ejg')) return;
+  var lid = +ta.id.slice(4), X = ejgEx(pre, lid); if(!X) return;
+  ta.setAttribute('data-ejg', '1'); ta.classList.add('p21-off'); ta.hidden = true;
+  var lab = ta.previousElementSibling; if(lab && lab.classList.contains('ask') && /tu ejercicio/i.test(lab.textContent)) lab.hidden = true;
+  var D = ejgLoad(pre, lid);
+  /* Si había un texto libre de antes y aún no hay casillas, se conserva para no perderlo */
+  var prevTxt = (ta.value || '').trim(), hasForm = Object.keys(D).some(function(k){ return k.charAt(0)!=='_'; });
+  var holder = document.createElement('div');
+  holder.innerHTML = ejgFormHTML(pre, lid, X, D)+(prevTxt && !hasForm ? '<details class="ejg-old"><summary>Lo que escribiste antes</summary><p>'+esc(prevTxt).replace(/\n/g, '<br>')+'</p></details>' : '');
+  while(holder.firstChild) ta.parentNode.insertBefore(holder.firstChild, ta);
+  if(hasForm){ var box = view.querySelector('.ejg'); if(box) ejgSync(box, true); }
+  /* Devolver el cursor si se repintó mientras escribías */
+  if(EJG_FOCUS && Date.now() - EJG_FOCUS.at < 4000){
+    var el = view.querySelector('[data-ejg="'+EJG_FOCUS.key.replace(/"/g, '')+'"]');
+    if(el){ el.focus({preventScroll:true}); try{ if(el.setSelectionRange && EJG_FOCUS.a!=null) el.setSelectionRange(EJG_FOCUS.a, EJG_FOCUS.b); }catch(e){} }
+  }
+}
+
+document.addEventListener('input', function(e){
+  var el = e.target; if(!el || !el.closest) return;
+  var box = el.closest('.ejg'); if(!box || !el.hasAttribute('data-ejg')) return;
+  EJG_FOCUS = {key:el.getAttribute('data-ejg'), a:el.selectionStart, b:el.selectionEnd, at:Date.now()};
+  ejgSync(box);
+});
+document.addEventListener('change', function(e){
+  var el = e.target; if(!el || !el.closest) return;
+  var box = el.closest('.ejg'); if(!box || !el.hasAttribute('data-ejg')) return;
+  ejgSync(box);
+  /* En los casos de tensión, la opción «Ganó…» lleva el nombre de los valores elegidos */
+  var m = /^(casos\.\d+)\.(a|b)$/.exec(el.getAttribute('data-ejg'));
+  if(m){ var s = box.querySelector('[data-ejg="'+m[1]+'.gana"]'); if(s){ var D = ejgCollect(box).D, A = D[m[1]+'.a'] || 'el primero', B = D[m[1]+'.b'] || 'el segundo', cur = s.selectedIndex;
+    s.innerHTML = ejgSelList(["Ganó "+A, "Ganó "+B, "Encontré un equilibrio"], ''); s.selectedIndex = cur; ejgSync(box); } }
+});
+document.addEventListener('focusin', function(e){
+  var el = e.target; if(el && el.hasAttribute && el.hasAttribute('data-ejg')) EJG_FOCUS = {key:el.getAttribute('data-ejg'), a:el.selectionStart, b:el.selectionEnd, at:Date.now()};
+});
+document.addEventListener('click', function(e){
+  var t = e.target && e.target.closest ? e.target : null; if(!t) return;
+  var more = t.closest('[data-ejg-more]'), pair = t.closest('[data-ejg-pair]');
+  if(!more && !pair) return;
+  var box = t.closest('.ejg'); if(!box) return;
+  var c = ejgCollect(box), k;
+  if(more){
+    k = more.getAttribute('data-ejg-more');
+    var b = ((EJG_SCHEMA[c.pre] || {})[c.lid] || []).filter(function(x){ return x.k===k; })[0]; if(!b) return;
+    c.D['_n.'+k] = Math.min(b.n, (+c.D['_n.'+k] || b.show || b.n) + 1);
+  } else {
+    var p = pair.getAttribute('data-ejg-pair').split('|'), bb = ((EJG_SCHEMA[c.pre] || {})[c.lid] || []).filter(function(x){ return x.t==="casos"; })[0]; if(!bb) return;
+    var shown = +c.D['_n.'+bb.k] || bb.show, i = 0;
+    while(i < bb.n && (c.D[bb.k+'.'+i+'.a'] || c.D[bb.k+'.'+i+'.b'])) i++;
+    if(i >= bb.n){ tvToast('Ya tienes los diez casos'); return; }
+    c.D[bb.k+'.'+i+'.a'] = p[0]; c.D[bb.k+'.'+i+'.b'] = p[1];
+    if(i >= shown) c.D['_n.'+bb.k] = i+1;
+  }
+  /* Repintar solo el formulario, sin tocar el resto de la lección */
+  var y = window.pageYOffset, X = ejgEx(c.pre, c.lid), h = document.createElement('div');
+  h.innerHTML = ejgFormHTML(c.pre, c.lid, X, c.D); box.replaceWith(h.firstChild);
+  tvScrollNow(y);
+  var nb = document.querySelector('.ejg[data-ejg-pre="'+c.pre+'"]'); if(nb) ejgSync(nb);
+  if(pair && nb){ var s = nb.querySelector('[data-ejg="'+bb.k+'.'+i+'.sit"]'); if(s) s.focus({preventScroll:true}); }
+});
+
+/* ---------- Barras de porcentaje: que no salten al soltarlas ----------
+   Al soltar, la lección se vuelve a pintar entera; guardamos dónde estaba la barra en la pantalla
+   y, tras el repintado, colocamos la página para que siga exactamente en el mismo sitio. */
+var EJG_ANCHOR = null;
+document.addEventListener('change', function(e){
+  var r = e.target; if(!r || r.type!=="range" || !r.closest) return;
+  var w = r.closest('.p21-pct'); if(!w) return;
+  var all = [].slice.call(document.querySelectorAll('#main .p21-pct'));
+  EJG_ANCHOR = {i:all.indexOf(w), top:w.getBoundingClientRect().top, at:Date.now()};
+}, true);
+function ejgRestoreAnchor(){
+  if(!EJG_ANCHOR || Date.now() - EJG_ANCHOR.at > 1500) return;
+  var all = document.querySelectorAll('#main .p21-pct'), w = all[EJG_ANCHOR.i]; if(!w) return;
+  var d = w.getBoundingClientRect().top - EJG_ANCHOR.top;
+  if(Math.abs(d) > 1) tvScrollNow(window.pageYOffset + d);
+  EJG_ANCHOR = null;
+}
+
+/* ---------- Recorrido ---------- */
+(function(){
+  if(!window.MutationObserver) return;
+  var raf = 0, busy = false;
+  function scan(){ if(busy) return; busy = true; try{ ejgMount(); ejgRestoreAnchor(); }catch(e){ console.error('ejg', e); } busy = false; }
+  function start(){
+    new MutationObserver(function(){ if(busy) return; cancelAnimationFrame(raf); raf = requestAnimationFrame(scan); }).observe(document.body, {childList:true, subtree:true});
+    scan();
+  }
+  if(document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+})();
+/* ==== 16 dic · Tareas diarias › Valores: sistema de trabajo y evolución ====
+   Según el documento «Sistema de trabajo y evolución de los valores»:
+   1. Test: los 40 valores de 0 a 100 % (cómo te identificas hoy, sin «cuánto quieres que guíe tu vida»).
+      Cada test se guarda aparte: nunca se sobrescribe. Resultados de menor a mayor. «Conocer más» abre la Biblioteca.
+   2. Tareas diarias: eliges de 1 a 3 valores y respondes cuatro preguntas (comprender, reconocer, dificultades
+      y obstáculos). Al responder las cuatro, el valor pasa solo a Prácticas.
+   3. Prácticas: cinco preguntas al día, cada una con su barra de 0 a 100 %. Si el promedio llega al 80 %,
+      se libera un hueco para un valor nuevo; el valor sigue en tu historial y puedes seguir practicándolo.
+   4. Evolución: por valor, fecha de inicio, días transcurridos y practicados, promedio, gráfica e historial.
+   Datos nuevos en config/valoresDiario (el mismo documento de siempre):
+     tests:[{at, v:{idValor:0–100}, solo?:idValor}], trab:[{id, start, f:{0..3:texto}, ch:{2:[…],3:[…]},
+     pracAt, goalAt, p:{fecha:{r:[5 textos], s:[5 %], avg, at}}}].
+   El registro anterior (importancia, foco, mapa, plan y seguimiento) sigue en Biblioteca, sin cambios. */
+
+var VS_FASES = [
+  {t:"Comprender el valor", q:"¿Qué significa para ti vivir realmente el valor de {v}?", o:"Piensa qué representa este valor para ti, cómo se nota en tu comportamiento y qué significaría incorporarlo plenamente a tu vida.", p:"Construir tu propia definición del valor, más allá de la teoría."},
+  {t:"Reconocerlo en tu vida", q:"¿Recuerdas una situación en la que hayas demostrado {v}? ¿Qué hiciste?", o:"Recuerda una experiencia concreta, una decisión o un comportamiento en el que actuaste de acuerdo con este valor.", p:"Reconocer que el valor ya está presente en algunas áreas de tu vida."},
+  {t:"Identificar las dificultades", q:"¿En qué situaciones te cuesta más actuar de acuerdo con {v}?", o:"Piensa en situaciones cotidianas, relaciones, decisiones o momentos de presión en los que te cuesta mantener este valor.", p:"Ver la distancia entre lo que valoras y cómo actúas.",
+    ch:["En el trabajo","Con mi pareja","Con mi familia","Con mis amigos","Bajo presión","Cuando estoy cansado","Cuando tengo prisa","En redes sociales","Con dinero de por medio","Cuando nadie me ve"]},
+  {t:"Descubrir los obstáculos", q:"¿Qué suele impedirte vivir de acuerdo con {v}?", o:"Fíjate en lo que aparece en esos momentos: miedo, comodidad, inseguridad, impulsividad, opiniones ajenas o falta de confianza.", p:"Reconocer lo que, dentro o fuera de ti, te lo pone difícil.",
+    ch:["Miedo","Comodidad","Inseguridad","Impulsividad","Opiniones ajenas","Falta de confianza","Cansancio","Falta de tiempo","Costumbre","Orgullo"]}
+];
+var VS_PRAC = [
+  {t:"Elegir una acción", q:"¿Qué acción concreta puedes realizar hoy para demostrar {v}?", o:"Elige algo pequeño, específico y posible de hacer hoy. Evita las intenciones generales."},
+  {t:"Ponerlo en práctica", q:"¿Cómo has puesto en práctica {v} hoy? ¿Qué ocurrió?", o:"Cuenta brevemente qué hiciste, cómo reaccionaron los demás y cómo te sentiste."},
+  {t:"Salir de la comodidad", q:"¿Qué has hecho hoy que normalmente evitarías para vivir {v}?", o:"Una pequeña incomodidad aceptada: decir algo que necesitabas expresar, reconocer un error, poner un límite o tomar una decisión difícil."},
+  {t:"Llevarlo a las relaciones", q:"¿Con quién has practicado {v} hoy y cómo lo has demostrado?", o:"Piensa en una persona con la que hayas estado y en lo que hiciste para expresar este valor.",
+    ch:["Mi pareja","Mi madre","Mi padre","Mis hijos","Un hermano o una hermana","Un amigo o una amiga","Un compañero de trabajo","Mi jefe o mi jefa","Un desconocido","Conmigo mismo"]},
+  {t:"Afrontar los obstáculos", q:"¿Qué dificultad encontraste hoy al intentar vivir {v} y cómo la afrontaste?", o:"Nombra el obstáculo y cómo respondiste. Si no lo superaste, piensa qué harías diferente."}
+];
+var VS_MAX = 3, VS_META = 80;
+var VS_RECORDATORIO = "No olvides completar tu práctica diaria de valores. Cada día es una oportunidad para vivir de acuerdo con quien quieres ser.";
+
+/* ---------- Pestañas ---------- */
+VD_TABS = [{id:"inicio", label:"Inicio"}, {id:"descripcion", label:"Descripción"}, {id:"actividades", label:"Meditaciones"},
+  {id:"test", label:"Test"}, {id:"hoy", label:"Tareas diarias"}, {id:"practicas", label:"Prácticas"}, {id:"evolucion", label:"Evolución"},
+  {id:"fichas", label:"Qué significa cada valor"}, {id:"actividad", label:"Registro anterior"}, {id:"resultados", label:"Resultados anteriores"},
+  {id:"mapa", label:"Mi mapa"}, {id:"plan", label:"Plan"}, {id:"seguimiento", label:"Seguimiento"}];
+VD_ANALISIS = ["fichas", "actividad", "resultados", "mapa", "plan", "seguimiento"];
+
+/* El test de Valores es ahora el de los 40 valores (antes, 5 preguntas generales) */
+if(typeof P12_MOD==="object") P12_MOD.valores = {n:"Valores", task:"hoy", test:"test", done:function(){ return vsTests().length>0; }};
+
+/* ---------- Datos ---------- */
+function vsM(){ var m = vdMem(); if(!Array.isArray(m.tests)) m.tests = []; if(!Array.isArray(m.trab)) m.trab = []; return m; }
+function vsIds(){ return Object.keys(VD_FICHAS); }
+function vsTests(){ return vsM().tests.filter(function(t){ return !t.solo; }); }
+function vsLast(){ var T = vsTests(); return T.length ? T[T.length-1] : null; }
+function vsPrev(){ var T = vsTests(); return T.length>1 ? T[T.length-2] : null; }
+function vsTestOf(id){ var T = vsM().tests; for(var i=T.length-1; i>=0; i--) if(T[i].v && T[i].v[id]!=null) return T[i]; return null; }
+function vsTrab(id){ return vsM().trab.filter(function(t){ return t.id===id; })[0] || null; }
+function vsActivos(){ return vsM().trab.filter(function(t){ return !t.goalAt; }); }
+function vsHuecos(){ return Math.max(0, VS_MAX - vsActivos().length); }
+function vsFaseOk(t, i){ return String((t.f || {})[i] || '').trim().length >= 3 || ((t.ch || {})[i] || []).length>0; }
+function vsFasesHechas(t){ var n = 0; for(var i=0; i<4; i++) if(vsFaseOk(t, i)) n++; return n; }
+function vsEnPractica(t){ return !!t.pracAt; }
+function vsDias(t){ return Object.keys(t.p || {}).sort(); }
+function vsUltima(t){ var d = vsDias(t); return d.length ? t.p[d[d.length-1]] : null; }
+function vsPrimera(t){ var d = vsDias(t); return d.length ? t.p[d[0]] : null; }
+function vsPromedio(t){ var d = vsDias(t); if(!d.length) return null; return Math.round(d.reduce(function(a, k){ return a + (t.p[k].avg || 0); }, 0) / d.length); }
+function vsNombre(id){ return vdName(id); }
+function vsQ(q, id){ return q.replace(/\{v\}/g, vsNombre(id).toLowerCase()); }
+function vsAvg(a){ var v = a.filter(function(x){ return x!=null && x!==''; }).map(Number); return v.length ? Math.round(v.reduce(function(x, y){ return x+y; }, 0)/v.length) : null; }
+function vsTestAvg(t){ var k = Object.keys(t.v || {}); return k.length ? Math.round(k.reduce(function(a, id){ return a + t.v[id]; }, 0)/k.length) : null; }
+function vsFecha(iso){ return fzFDate(String(iso || '').slice(0, 10)); }
+
+/* ---------- Piezas comunes ---------- */
+function vsBar(p, cls){ return '<span class="vs-bar '+(cls || '')+'" aria-hidden="true"><i style="width:'+Math.max(0, Math.min(100, p||0))+'%"></i></span>'; }
+function vsConocer(id){ return '<button type="button" class="vs-link" data-vs="ficha:'+id+'">'+iconSVG('book',13)+'<span>Conocer más</span></button>'; }
+function vsChips(name, opts, sel){
+  sel = sel || [];
+  return '<div class="vs-chips" role="group">'+opts.map(function(o){ var on = sel.indexOf(o)>=0;
+    return '<button type="button" class="vs-chip'+(on ? ' is-on' : '')+'" aria-pressed="'+on+'" data-vs-chip="'+esc(name)+'" data-vs-chip-v="'+esc(o)+'">'+esc(o)+'</button>'; }).join('')+'</div>';
+}
+function vsLineSVG(pts, meta){
+  if(!pts.length) return '<p class="sub">Aún no hay datos.</p>';
+  var W = 320, H = 120, pad = 10, n = pts.length;
+  var xy = pts.map(function(p, i){ return [n===1 ? W/2 : pad + i*(W-pad*2)/(n-1), H - pad - (p.y/100)*(H - pad*2)]; });
+  var d = xy.map(function(p, i){ return (i ? 'L' : 'M')+p[0].toFixed(1)+' '+p[1].toFixed(1); }).join(' ');
+  var gy = H - pad - (meta/100)*(H - pad*2);
+  return '<figure class="vs-chart"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Evolución: '+pts.map(function(p){ return p.l+' '+p.y+' %'; }).join(', ')+'">'+
+    [25,50,75].map(function(g){ var y = H - pad - (g/100)*(H - pad*2); return '<line x1="0" x2="'+W+'" y1="'+y+'" y2="'+y+'" class="vs-grid"/>'; }).join('')+
+    (meta ? '<line x1="0" x2="'+W+'" y1="'+gy+'" y2="'+gy+'" class="vs-goal"/><text x="'+(W-2)+'" y="'+(gy-4)+'" text-anchor="end" class="vs-goal-t">'+meta+' %</text>' : '')+
+    (n>1 ? '<path d="'+d+' L'+xy[n-1][0]+' '+(H-pad)+' L'+xy[0][0]+' '+(H-pad)+' Z" class="vs-area"/><path d="'+d+'" class="vs-line"/>' : '')+
+    xy.map(function(p, i){ return '<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="'+(i===n-1 ? 4.5 : 3)+'" class="vs-dot'+(i===n-1 ? ' is-last' : '')+'"><title>'+esc(pts[i].l)+': '+pts[i].y+' %</title></circle>'; }).join('')+
+    '</svg><figcaption><span>'+esc(pts[0].l)+'</span><span>'+esc(pts[n-1].l)+'</span></figcaption></figure>';
+}
+function vsRecordatorioHTML(){
+  var hoy = fzToday(), pend = vsM().trab.filter(function(t){ return vsEnPractica(t) && !(t.p || {})[hoy]; });
+  if(!pend.length) return '';
+  return '<section class="card vs-remind">'+iconSVG('bell',18)+'<div><b>'+esc(VS_RECORDATORIO)+'</b><span class="sub">Te falta hoy: '+pend.map(function(t){ return esc(vsNombre(t.id)); }).join(', ')+'.</span></div>'+
+    '<button type="button" class="btn primary" data-vs="pracsel:'+pend[0].id+'">Ir a Prácticas</button></section>';
+}
+function vsPasos(view){
+  var P = [["test","Test"],["hoy","Tareas diarias"],["practicas","Prácticas"],["evolucion","Evolución"]];
+  return '<ol class="vs-steps" aria-label="Cómo funciona">'+P.map(function(p, i){ return '<li class="'+(p[0]===view ? 'is-cur' : '')+'"><button type="button" data-diario-module-tab="'+p[0]+'"><span>'+(i+1)+'</span>'+p[1]+'</button></li>'; }).join('')+'</ol>';
+}
+
+/* ---------- 1 · Test ---------- */
+function vsTestFormHTML(){
+  var D = state.vsDraft = state.vsDraft || {}, n = Object.keys(D).length, ids = vsIds();
+  var h = '<section class="card vs-hero"><span class="fz-stepk">Test de valores · 40 valores</span><h2 class="val-hero-t">¿Cuánto vives hoy cada valor?</h2>'+
+    '<p>Mueve cada barra de 0 a 100 % según cuánto te identificas hoy con ese valor: cómo lo vives ahora, no cuánto te gustaría vivirlo. 0 % es «no me identifico»; 100 %, «me identifico plenamente».</p>'+
+    '<p class="sub">Si dudas de lo que significa un valor, toca «Conocer más». Te lleva unos 8 minutos.</p>'+
+    '<div class="vs-prog"><span id="vs-n">'+n+'</span> de '+ids.length+' respondidos'+vsBar(n*100/ids.length)+'</div></section>';
+  VD_CATS.forEach(function(c){
+    var L = ids.filter(function(id){ return VD_FICHAS[id].cat===c.id; }); if(!L.length) return;
+    h += '<section class="card vs-tcat"><div class="fz-dom">'+c.n+'. '+esc(c.l)+'</div><p class="sub" style="margin-top:0;">'+esc(c.d)+'</p>'+
+      L.map(function(id){ var prev = vsTestOf(id);
+        return '<div class="vs-ti" id="vs-ti-'+id+'"><div class="vs-ti-h"><b>'+esc(vsNombre(id))+'</b>'+vsConocer(id)+'</div><p class="sub">'+esc(VD_FICHAS[id].obj)+'</p>'+
+          tvPctHTML('data-vs-t="'+id+'"', D[id]!=null ? D[id] : null, 'No me identifico', 'Me identifico plenamente', vsNombre(id))+
+          (prev ? '<p class="vs-prev">La última vez: '+prev.v[id]+' %</p>' : '')+'</div>'; }).join('')+'</section>';
+  });
+  h += '<div class="vs-savebar"><p class="vs-err" id="vs-test-err" role="alert"></p>'+
+    (vsTests().length ? '<button type="button" class="btn" data-vs="testcancel">Cancelar</button>' : '')+
+    '<button type="button" class="btn primary" data-vs="testsave">'+iconSVG('check',15)+'<span>Guardar test</span></button></div>';
+  return h;
+}
+function vsResultadosHTML(){
+  var T = vsLast(), P = vsPrev(), ids = Object.keys(T.v).sort(function(a, b){ return T.v[a]-T.v[b]; }), avg = vsTestAvg(T), hue = vsHuecos();
+  var h = '<section class="card vs-hero"><span class="fz-stepk">Tus resultados · test del '+esc(vsFecha(T.at))+'</span><h2 class="val-hero-t">Tus valores, de menos a más presentes</h2>'+
+    '<p>Arriba están los valores que sientes menos presentes en tu vida: son un buen sitio para empezar a trabajar. Puedes elegir hasta '+VS_MAX+' a la vez.</p>'+
+    '<div class="val-hero-stats"><div><b>'+avg+' %</b><span>promedio</span></div><div><b>'+vsTests().length+'</b><span>'+(vsTests().length===1 ? 'test hecho' : 'tests hechos')+'</span></div><div><b>'+hue+'</b><span>'+(hue===1 ? 'hueco libre' : 'huecos libres')+' para trabajar</span></div></div>'+
+    '<div class="vs-actions"><button type="button" class="btn primary" data-diario-module-tab="hoy">'+iconSVG('play',14)+'<span>Ir a Tareas diarias</span></button><button type="button" class="btn" data-vs="testnew">'+iconSVG('refresh',14)+'<span>Repetir el test</span></button></div></section>'+
+    '<section class="card"><ol class="vs-res">'+ids.map(function(id, i){
+      var v = T.v[id], d = P && P.v[id]!=null ? v - P.v[id] : null, t = vsTrab(id);
+      return '<li><span class="vs-res-n">'+(i+1)+'</span><div class="vs-res-b"><div class="vs-res-h"><b>'+esc(vsNombre(id))+'</b><span class="vs-res-p">'+v+' %'+
+        (d ? ' <em class="'+(d>0 ? 'is-up' : 'is-down')+'">'+(d>0 ? '+' : '')+d+'</em>' : '')+'</span></div>'+vsBar(v)+
+        '<div class="vs-res-a">'+vsConocer(id)+(t ? '<span class="vs-tag">'+(t.goalAt ? 'Objetivo alcanzado' : vsEnPractica(t) ? 'En Prácticas' : 'En Tareas diarias')+'</span>' :
+          (hue ? '<button type="button" class="vs-link is-strong" data-vs="trabajar:'+id+'">'+iconSVG('plus',13)+'<span>Trabajar este valor</span></button>' : ''))+'</div></div></li>';
+    }).join('')+'</ol></section>';
+  var all = vsTests();
+  h += '<section class="card"><h3>Tus tests</h3><p class="sub">Cada test se guarda aparte; los anteriores nunca se borran.</p>'+
+    (all.length>1 ? vsLineSVG(all.map(function(t){ return {l:vsFecha(t.at), y:vsTestAvg(t)}; }), 0) : '')+
+    '<ul class="vs-hist">'+all.slice().reverse().map(function(t){ return '<li><span>'+esc(vsFecha(t.at))+'</span><b>'+vsTestAvg(t)+' %</b><span class="sub">promedio de '+Object.keys(t.v).length+' valores</span></li>'; }).join('')+'</ul></section>';
+  return h;
+}
+function vsTestHTML(){ return vsPasos('test') + (state.vsTestOpen || !vsTests().length ? vsTestFormHTML() : vsResultadosHTML()); }
+
+/* ---------- 2 · Tareas diarias (cuatro preguntas) ---------- */
+function vsElegirHTML(){
+  var T = vsLast(), hue = vsHuecos(); if(!T || !hue) return '';
+  var sel = state.vsSel = (state.vsSel || []).filter(function(id){ return !vsTrab(id); });
+  var ids = Object.keys(T.v).filter(function(id){ return !vsTrab(id); }).sort(function(a, b){ return T.v[a]-T.v[b]; });
+  return '<section class="card vs-pick"><h3>'+(vsM().trab.length ? 'Añade otro valor' : 'Elige de 1 a '+VS_MAX+' valores para trabajar')+'</h3>'+
+    '<p class="sub">Ordenados de menos a más presentes según tu último test. Tienes '+hue+(hue===1 ? ' hueco libre' : ' huecos libres')+'.</p>'+
+    '<div class="vs-pick-l">'+ids.filter(function(id, i){ return state.vsPickAll || i<10 || sel.indexOf(id)>=0; }).map(function(id){ var on = sel.indexOf(id)>=0;
+      return '<button type="button" class="vs-pick-i'+(on ? ' is-on' : '')+'" aria-pressed="'+on+'" data-vs="sel:'+id+'"><span class="vs-pick-c">'+(on ? iconSVG('check',13) : '')+'</span><b>'+esc(vsNombre(id))+'</b><span class="vs-pick-p">'+T.v[id]+' %</span></button>'; }).join('')+'</div>'+
+    (ids.length>10 && !state.vsPickAll ? '<button type="button" class="vs-link" data-vs="pickall">Ver los '+ids.length+' valores</button>' : '')+
+    '<div class="vs-savebar"><button type="button" class="btn primary" data-vs="empezar"'+(sel.length ? '' : ' disabled')+'>'+iconSVG('play',14)+'<span>'+(sel.length ? 'Empezar con '+sel.length+(sel.length===1 ? ' valor' : ' valores') : 'Elige al menos un valor')+'</span></button></div></section>';
+}
+function vsFasesHTML(t){
+  var n = vsFasesHechas(t), id = t.id;
+  return '<section class="card vs-val" id="vs-val-'+id+'"><div class="vs-val-h"><div><span class="fz-stepk">Desde el '+esc(vsFecha(t.start))+'</span><h3>'+esc(vsNombre(id))+'</h3></div>'+vsConocer(id)+'</div>'+
+    '<div class="vs-dots" aria-label="'+n+' de 4 preguntas respondidas">'+[0,1,2,3].map(function(i){ return '<i class="'+(vsFaseOk(t, i) ? 'is-ok' : '')+'"></i>'; }).join('')+'<span>'+n+' de 4</span></div>'+
+    VS_FASES.map(function(F, i){
+      var ok = vsFaseOk(t, i);
+      return '<div class="vs-q'+(ok ? ' is-ok' : '')+'"><span class="vs-q-k">Fase '+(i+1)+' · '+esc(F.t)+'</span><b>'+esc(vsQ(F.q, id))+'</b><p class="sub">'+esc(F.o)+'</p>'+
+        (F.ch ? vsChips(id+':'+i, F.ch, (t.ch || {})[i]) : '')+
+        '<textarea class="fz-input vd-ta" rows="3" data-vs-f="'+id+':'+i+'" maxlength="1500" placeholder="Escribe tu respuesta">'+esc((t.f || {})[i] || '')+'</textarea></div>';
+    }).join('')+
+    '<p class="vs-note">'+(n<4 ? 'Cuando respondas las cuatro, '+esc(vsNombre(id))+' pasará solo a Prácticas.' : '¡Listo! Ya puedes pasar a Prácticas.')+'</p>'+
+    (n===4 ? '<div class="vs-savebar"><button type="button" class="btn primary" data-vs="apractica:'+id+'">'+iconSVG('arrowRight',14)+'<span>Pasar a Prácticas</span></button></div>' : '')+
+    '<button type="button" class="vs-link is-danger" data-vs="quitar:'+id+'">Dejar de trabajar este valor</button></section>';
+}
+function vsHoyHTML(){
+  var m = vsM(), enFase = m.trab.filter(function(t){ return !vsEnPractica(t); }), enPrac = m.trab.filter(vsEnPractica);
+  var h = vsPasos('hoy') + vsRecordatorioHTML();
+  h += '<section class="card vs-hero"><span class="fz-stepk">Conciencia y comprensión</span><h2 class="val-hero-t">Entiende el valor antes de practicarlo</h2>'+
+    '<p>Para cada valor que elijas respondes cuatro preguntas: qué significa para ti, cuándo ya lo has vivido, cuándo te cuesta y qué te lo impide. No hace falta hacerlas el mismo día.</p>'+
+    '<div class="val-hero-stats"><div><b>'+vsActivos().length+' de '+VS_MAX+'</b><span>valores en trabajo</span></div><div><b>'+enPrac.length+'</b><span>en Prácticas</span></div></div></section>';
+  h += enFase.map(vsFasesHTML).join('');
+  if(enPrac.length) h += '<section class="card vs-mini"><h3>Ya en Prácticas</h3><div class="vs-pick-l">'+enPrac.map(function(t){ return '<button type="button" class="vs-pick-i" data-vs="pracsel:'+t.id+'"><b>'+esc(vsNombre(t.id))+'</b><span class="vs-pick-p">'+(vsUltima(t) ? vsUltima(t).avg+' %' : 'Sin práctica aún')+'</span>'+iconSVG('chevronRight',14)+'</button>'; }).join('')+'</div></section>';
+  h += vsElegirHTML();
+  if(!vsHuecos() && !enFase.length) h += '<section class="card"><p class="sub" style="margin:0">Tienes '+VS_MAX+' valores en trabajo. Cuando uno llegue al '+VS_META+' % en Prácticas, se libera un hueco para otro.</p></section>';
+  return h;
+}
+
+/* ---------- 3 · Prácticas ---------- */
+function vsPracHTML(){
+  var m = vsM(), L = m.trab.filter(vsEnPractica), h = vsPasos('practicas') + vsRecordatorioHTML();
+  if(!L.length) return h + '<section class="card vs-empty"><h3>Aún no hay valores en Prácticas</h3><p class="sub">Un valor llega aquí cuando respondes sus cuatro preguntas en Tareas diarias.</p><button type="button" class="btn primary" data-diario-module-tab="hoy">Ir a Tareas diarias</button></section>';
+  var sel = state.vsPracSel && L.some(function(t){ return t.id===state.vsPracSel; }) ? state.vsPracSel : L[0].id, t = vsTrab(sel), hoy = fzToday();
+  h += '<div class="vs-seg" role="tablist" aria-label="Valor">'+L.map(function(x){ var on = x.id===sel, ok = !!(x.p || {})[hoy];
+    return '<button type="button" role="tab" aria-selected="'+on+'" class="vs-seg-b'+(on ? ' is-on' : '')+'" data-vs="pracsel:'+x.id+'">'+(ok ? iconSVG('check',13) : '')+'<span>'+esc(vsNombre(x.id))+'</span></button>'; }).join('')+'</div>';
+  var U = vsUltima(t), P0 = vsPrimera(t), dias = vsDias(t), trans = fzDaysAgo(t.start)+1, test = vsTestOf(t.id);
+  h += '<section class="card vs-val"><div class="vs-val-h"><div><span class="fz-stepk">Desde el '+esc(vsFecha(t.start))+'</span><h3>'+esc(vsNombre(t.id))+'</h3></div>'+vsConocer(t.id)+'</div>'+
+    (t.goalAt ? '<p class="vs-goal-ok">'+iconSVG('trophy',15)+'<span>Objetivo alcanzado el '+esc(vsFecha(t.goalAt))+'. Se liberó un hueco para otro valor; puedes seguir practicando este.</span></p>' : '')+
+    '<div class="vs-kpis"><div><b>'+trans+'</b><span>'+(trans===1 ? 'día' : 'días')+' desde el inicio</span></div><div><b>'+dias.length+'</b><span>'+(dias.length===1 ? 'día practicado' : 'días practicados')+'</span></div>'+
+      '<div><b>'+(U ? U.avg+' %' : '—')+'</b><span>última autoevaluación'+(U && P0 && dias.length>1 ? ' ('+(U.avg-P0.avg>=0 ? '+' : '')+(U.avg-P0.avg)+')' : '')+'</span></div>'+
+      '<div><b>'+(test ? test.v[t.id]+' %' : '—')+'</b><span>en tu último test</span></div></div>'+
+    '<div class="vs-actions"><button type="button" class="btn" data-vs="hist:'+t.id+'">'+iconSVG('chart',14)+'<span>Ver historial</span></button>'+
+      '<button type="button" class="btn" data-vs="retest:'+t.id+'">'+iconSVG('refresh',14)+'<span>Repetir el test de este valor</span></button></div>'+
+    (state.vsRetest===t.id ? '<div class="vs-retest">'+tvPctHTML('data-vs-rt="'+t.id+'"', null, 'No me identifico', 'Me identifico plenamente', vsNombre(t.id))+
+      '<div class="vs-savebar"><button type="button" class="btn" data-vs="retestno">Cancelar</button><button type="button" class="btn primary" data-vs="retestok:'+t.id+'">Guardar</button></div></div>' : '')+
+  '</section>';
+  var D = state.vsPd && state.vsPd.id===t.id && state.vsPd.date===hoy ? state.vsPd : null, saved = (t.p || {})[hoy];
+  if(!D){ D = state.vsPd = {id:t.id, date:hoy, r:saved ? saved.r.slice() : ['','','','',''], s:saved ? saved.s.slice() : [null,null,null,null,null], ch:saved && saved.ch ? saved.ch.slice() : []}; }
+  var avg = vsAvg(D.s);
+  h += '<section class="card vs-prac"><div class="vs-val-h"><div><span class="fz-stepk">Práctica de hoy · '+esc(vsFecha(hoy))+'</span><h3>'+(saved ? 'Ya la guardaste hoy; puedes cambiarla' : 'Cinco preguntas, cada una con su barra')+'</h3></div>'+
+      '<div class="vs-avg" aria-live="polite"><b id="vs-avg">'+(avg!=null ? avg+' %' : '—')+'</b><span>promedio</span></div></div>'+
+    '<p class="sub">En cada barra, marca de 0 a 100 % en qué medida cumpliste hoy ese aspecto. Si el promedio llega al '+VS_META+' %, alcanzas el objetivo de este valor.</p>'+
+    VS_PRAC.map(function(Q, i){
+      return '<div class="vs-q"><span class="vs-q-k">'+(i+1)+' · '+esc(Q.t)+'</span><b>'+esc(vsQ(Q.q, t.id))+'</b><p class="sub">'+esc(Q.o)+'</p>'+
+        (Q.ch ? vsChips('pr:'+t.id, Q.ch, D.ch) : '')+
+        '<textarea class="fz-input vd-ta" rows="2" data-vs-pr="'+i+'" maxlength="1200" placeholder="Tu respuesta">'+esc(D.r[i] || '')+'</textarea>'+
+        tvPctHTML('data-vs-ps="'+i+'"', D.s[i], 'Nada', 'Totalmente', Q.t)+'</div>';
+    }).join('')+
+    '<div class="vs-savebar"><p class="vs-err" id="vs-prac-err" role="alert"></p><button type="button" class="btn primary" data-vs="pracsave:'+t.id+'">'+iconSVG('check',15)+'<span>'+(saved ? 'Guardar cambios' : 'Guardar la práctica de hoy')+'</span></button></div></section>';
+  return h;
+}
+
+/* ---------- 4 · Evolución ---------- */
+function vsEvoHTML(){
+  var m = vsM(), L = m.trab.slice(), h = vsPasos('evolucion');
+  var totalDias = {}; L.forEach(function(t){ vsDias(t).forEach(function(d){ totalDias[d] = 1; }); });
+  h += '<section class="card vs-hero"><span class="fz-stepk">Seguimiento</span><h2 class="val-hero-t">Cómo evolucionan tus valores</h2>'+
+    '<div class="val-hero-stats"><div><b>'+L.length+'</b><span>valores trabajados</span></div><div><b>'+L.filter(function(t){ return t.goalAt; }).length+'</b><span>objetivos alcanzados</span></div>'+
+    '<div><b>'+Object.keys(totalDias).length+'</b><span>días con práctica</span></div><div><b>'+vsTests().length+'</b><span>tests completos</span></div></div></section>';
+  if(!L.length) return h + '<section class="card vs-empty"><h3>Todavía no hay datos</h3><p class="sub">Haz el test, elige un valor en Tareas diarias y empieza sus prácticas. Aquí verás su gráfica y su historial.</p><button type="button" class="btn primary" data-diario-module-tab="test">Ir al test</button></section>';
+  var foc = state.vsEvoSel;
+  L.sort(function(a, b){ return (b.id===foc) - (a.id===foc); });
+  h += L.map(function(t){
+    var d = vsDias(t), prom = vsPromedio(t), U = vsUltima(t), trans = fzDaysAgo(t.start)+1;
+    var tests = vsM().tests.filter(function(x){ return x.v && x.v[t.id]!=null; });
+    return '<section class="card vs-evo" id="vs-evo-'+t.id+'"><div class="vs-val-h"><div><span class="fz-stepk">'+(t.goalAt ? 'Objetivo alcanzado el '+esc(vsFecha(t.goalAt)) : vsEnPractica(t) ? 'En Prácticas' : 'En Tareas diarias')+'</span><h3>'+esc(vsNombre(t.id))+'</h3></div>'+vsConocer(t.id)+'</div>'+
+      '<div class="vs-kpis"><div><b>'+esc(vsFecha(t.start))+'</b><span>inicio</span></div><div><b>'+trans+'</b><span>días transcurridos</span></div><div><b>'+d.length+'</b><span>días practicados</span></div>'+
+        '<div><b>'+(prom!=null ? prom+' %' : '—')+'</b><span>promedio</span></div><div><b>'+(U ? U.avg+' %' : '—')+'</b><span>último día</span></div></div>'+
+      '<h4 class="vs-h4">Autoevaluación de cada día</h4>'+vsLineSVG(d.map(function(k){ return {l:vsFecha(k), y:t.p[k].avg}; }), VS_META)+
+      (tests.length ? '<h4 class="vs-h4">En tus tests</h4><p class="sub">'+tests.map(function(x){ return esc(vsFecha(x.at))+': <b>'+x.v[t.id]+' %</b>'; }).join(' · ')+'</p>' : '')+
+      '<details class="vs-det"><summary>Tus cuatro reflexiones</summary>'+VS_FASES.map(function(F, i){ var r = (t.f || {})[i], c = (t.ch || {})[i] || [];
+        return (r || c.length) ? '<p><b>'+esc(F.t)+'.</b> '+(c.length ? '<span class="vs-tag">'+c.map(esc).join(', ')+'</span> ' : '')+esc(r || '')+'</p>' : ''; }).join('')+'</details>'+
+      (d.length ? '<details class="vs-det"'+(foc===t.id ? ' open' : '')+'><summary>Historial de prácticas ('+d.length+')</summary>'+d.slice().reverse().map(function(k){ var e = t.p[k];
+        return '<div class="vs-hday"><div class="vs-hday-h"><b>'+esc(vsFecha(k))+'</b><span>'+e.avg+' %</span></div>'+VS_PRAC.map(function(Q, i){ return (e.r[i] || e.s[i]!=null) ? '<p><b>'+esc(Q.t)+'</b> · '+(e.s[i]!=null ? e.s[i]+' %' : '—')+(e.r[i] ? '<br>'+esc(e.r[i]) : '')+'</p>' : ''; }).join('')+'</div>'; }).join('')+'</details>' : '')+
+    '</section>';
+  }).join('');
+  return h;
+}
+
+/* ---------- Inicio y descripción ---------- */
+vdInicioCardsHTML = function(){
+  var IMG = "dev/Assets/Valores.jpg", T = vsLast(), m = vsM(), enPrac = m.trab.filter(vsEnPractica), hoy = fzToday();
+  var hechas = enPrac.filter(function(t){ return (t.p || {})[hoy]; }).length;
+  return dccNavCardsHTML([
+    {id:"descripcion", title:"Descripción", cover:"Vive tus valores", img:IMG, pos:"30% 50%", bg:"#F2C7B8", meta:"Cómo funciona", pct:null, k:"Paso 1", t:"Entiende el sistema", s:"3 min de lectura", foot:"Empieza aquí si es tu primera vez"},
+    {id:"test", title:"Test", cover:"40 valores", img:IMG, pos:"50% 64%", bg:"#DB7891", meta:T ? ("Último: "+vsFecha(T.at)) : "Sin hacer", pct:T ? 100 : 0, k:"Paso 2", t:T ? "Tus resultados" : "Haz tu test", s:"Unos 8 minutos", foot:T ? (vsTestAvg(T)+" % de promedio") : "Lo primero de todo"},
+    {id:"hoy", title:"Tareas diarias", cover:"Comprender", img:IMG, pos:"40% 70%", bg:"#C95F7B", meta:m.trab.length ? (m.trab.length+(m.trab.length===1 ? " valor elegido" : " valores elegidos")) : "Elige de 1 a 3 valores", pct:null, k:"Paso 3", t:"Cuatro preguntas por valor", s:"5 min por pregunta", foot:"Después pasa a Prácticas"},
+    {id:"practicas", title:"Prácticas", cover:"Actuar", img:IMG, pos:"70% 45%", bg:"#B34F6B", meta:enPrac.length ? (hechas+" de "+enPrac.length+" hoy") : "Aún vacío", pct:enPrac.length ? Math.round(hechas*100/enPrac.length) : 0, k:"Paso 4", t:"Cinco preguntas al día", s:"Con su barra de 0 a 100 %", foot:"Al llegar al 80 % se abre otro hueco"},
+    {id:"evolucion", title:"Evolución", cover:"Medir", img:IMG, pos:"50% 85%", bg:"#86304A", meta:"Gráficas e historial", pct:null, k:"Paso 5", t:"Cómo vas avanzando", s:"Por valor", foot:"Se llena con tus prácticas"},
+    {id:"actividades", title:"Meditaciones", cover:"Meditación", img:IMG, pos:"60% 40%", bg:"#E9A895", meta:"4 meditaciones guiadas", pct:null, k:"Acompaña", t:VALORES_MEDITACIONES[0].title, s:VALORES_MEDITACIONES.reduce(function(a,g){ return a+g.minutes; },0)+" min en total", foot:"Para cualquier momento"}
+  ]);
+};
+vdInicioHTML = function(){
+  var T = vsLast(), m = vsM(), hoy = fzToday(), enFase = m.trab.filter(function(t){ return !vsEnPractica(t); }), pend = m.trab.filter(function(t){ return vsEnPractica(t) && !(t.p || {})[hoy]; });
+  var next = !T ? {t:"Empieza por el test", d:"Puntúa de 0 a 100 % cuánto vives hoy cada uno de los 40 valores.", go:"test", b:"Hacer el test"}
+    : !m.trab.length ? {t:"Elige los valores que vas a trabajar", d:"De 1 a 3, empezando por los que sientes menos presentes.", go:"hoy", b:"Elegir valores"}
+    : enFase.length ? {t:"Responde las preguntas de "+vsNombre(enFase[0].id), d:"Cuatro preguntas para entender el valor antes de practicarlo.", go:"hoy", b:"Seguir"}
+    : pend.length ? {t:"Tu práctica de hoy: "+vsNombre(pend[0].id), d:"Cinco preguntas, cada una con su barra de 0 a 100 %.", go:"practicas", b:"Practicar hoy"}
+    : {t:"Práctica de hoy completada", d:"Mira cómo evolucionan tus valores.", go:"evolucion", b:"Ver mi evolución"};
+  return diarioInicioCarouselHTML(vdInicioCardsHTML(), "valores")+
+    '<div class="val-page fz-page vd-page vs-page"><section class="card fz-next"><div class="fz-next-t"><h3>'+esc(next.t)+'</h3><p class="sub">'+esc(next.d)+'</p></div>'+
+    '<button type="button" class="btn primary" data-diario-module-tab="'+next.go+'">'+esc(next.b)+'</button></section>'+vsPasos('')+'</div>';
+};
+vdDescripcionHTML = function(){
+  function paso(n, t, d, go){ return '<li class="fz-step"><span class="val-step-n">'+n+'</span><div><b>'+esc(t)+'</b><p class="sub">'+esc(d)+'</p><button type="button" class="fz-link" data-diario-module-tab="'+go+'">Ir a '+esc(t)+' '+iconSVG('chevronRight',13)+'</button></div></li>'; }
+  return '<section class="card val-hero"><h2 class="val-hero-t">Del valor que piensas al valor que vives</h2>'+
+    '<p>Este módulo te ayuda a ver cómo vives tus valores, a darte cuenta de la distancia entre lo que piensas y lo que haces, y a convertirlos en comportamientos concretos con una práctica diaria.</p>'+
+    '<div class="vs-flow"><span>Evaluar</span><span>Comprender</span><span>Reconocer</span><span>Actuar</span><span>Medir</span></div>'+
+    '<button type="button" class="btn primary" data-diario-module-tab="'+(vsLast() ? 'hoy' : 'test')+'">'+iconSVG('play',14)+'<span>'+(vsLast() ? 'Seguir' : 'Empezar por el test')+'</span></button></section>'+
+    '<section class="card"><h3>Cómo funciona</h3><ol class="fz-steps">'+
+      paso(1, "Test", "Puntúas de 0 a 100 % cuánto te identificas hoy con cada uno de los 40 valores. Ves tus resultados de menor a mayor. Puedes repetirlo cuando quieras: cada test se guarda aparte.", "test")+
+      paso(2, "Tareas diarias", "Eliges de 1 a 3 valores y respondes cuatro preguntas sobre cada uno: qué significa para ti, cuándo ya lo has vivido, cuándo te cuesta y qué te lo impide.", "hoy")+
+      paso(3, "Prácticas", "Cada día, cinco preguntas para llevar el valor a la acción, con una barra de 0 a 100 % en cada una. Si el promedio llega al 80 %, se abre un hueco para otro valor.", "practicas")+
+      paso(4, "Evolución", "La gráfica de cada valor, los días practicados, tu promedio y el historial de tus respuestas.", "evolucion")+
+      paso(5, "Qué significa cada valor", "La explicación de los 40 valores, en Biblioteca. Desde cualquier valor, toca «Conocer más».", "fichas")+
+    '</ol></section>'+
+    '<section class="card"><h3>Buenas prácticas</h3><ul class="val-list"><li>El objetivo no es tener todo al 100 %: es acercar lo que haces a lo que valoras.</li><li>Una acción pequeña hecha hoy vale más que una intención grande.</li><li>Llegar al 80 % no borra el valor: sigue en tu historial y puedes seguir practicándolo.</li></ul></section>';
+};
+
+/* ---------- Pintar ---------- */
+(function(){
+  var prev = renderValoresDiario;
+  renderValoresDiario = function(){
+    var view = vdView();
+    if(["test","hoy","practicas","evolucion"].indexOf(view)<0 || !state.valoresDiarioLoaded){ return prev.apply(this, arguments); }
+    var body = view==="test" ? vsTestHTML() : view==="practicas" ? vsPracHTML() : view==="evolucion" ? vsEvoHTML() : vsHoyHTML();
+    $("#main").innerHTML = vdHeadHTML(view) + '<div class="val-page fz-page vd-page vs-page is-'+view+'">'+body+'</div>';
+    wireSubnavDropdowns(); wireDiarioModuleTabs(renderValoresDiario); wireFzDropdown();
+    try{ p12Apply("valores"); }catch(e){ console.error(e); }
+    if(state.vsScrollTo){ var s = state.vsScrollTo; state.vsScrollTo = null; setTimeout(function(){ var a = document.getElementById(s); if(a) a.scrollIntoView({block:'start'}); }, 60); }
+  };
+})();
+function vsHere(){ return state.activeTab==="diario" && state.diarioSubtab==="valores" && !!document.querySelector('#main .vs-page'); }
+function vsRe(){ vdRerender(); }
+
+/* ---------- Acciones ---------- */
+document.addEventListener('click', function(e){
+  var b = e.target && e.target.closest ? e.target.closest('[data-vs], [data-vs-chip]') : null; if(!b || !document.getElementById('main').contains(b)) return;
+  var m = vsM(), hoy = fzToday();
+  if(b.hasAttribute('data-vs-chip')){
+    var key = b.getAttribute('data-vs-chip'), v = b.getAttribute('data-vs-chip-v'), on = !b.classList.contains('is-on');
+    b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on);
+    if(key.indexOf('pr:')===0){ var D = state.vsPd; if(D){ D.ch = D.ch || []; var k = D.ch.indexOf(v); if(on && k<0) D.ch.push(v); if(!on && k>=0) D.ch.splice(k, 1); } return; }
+    var p = key.split(':'), t = vsTrab(p[0]); if(!t) return;
+    t.ch = t.ch || {}; var arr = t.ch[p[1]] = t.ch[p[1]] || [], j = arr.indexOf(v);
+    if(on && j<0) arr.push(v); if(!on && j>=0) arr.splice(j, 1);
+    vdPersistSoon(); vsDots(t); return;
+  }
+  var a = b.getAttribute('data-vs').split(':'), id = a[1];
+  switch(a[0]){
+    case "ficha": state.vdDefOpen = Object.assign({}, state.vdDefOpen || {}); state.vdDefOpen[id] = true; state.vdQ = ""; state.vdDefScroll = id; vdGo("fichas"); return;
+    case "testnew": state.vsTestOpen = true; state.vsDraft = {}; vdGo("test"); return;
+    case "testcancel": state.vsTestOpen = false; state.vsDraft = {}; vdGo("test"); return;
+    case "testsave":
+      var Dr = state.vsDraft || {}, falta = vsIds().filter(function(x){ return Dr[x]==null; });
+      if(falta.length){ var er = document.getElementById('vs-test-err'); if(er) er.textContent = 'Te '+(falta.length===1 ? 'falta 1 valor' : 'faltan '+falta.length+' valores')+'. Empieza por '+vsNombre(falta[0])+'.'; var q = document.getElementById('vs-ti-'+falta[0]); if(q) q.scrollIntoView({block:'center', behavior:'smooth'}); return; }
+      m.tests.push({at:nowISO(), v:JSON.parse(JSON.stringify(Dr))});
+      state.vsDraft = {}; state.vsTestOpen = false; vdPersist(); tvToast("Test guardado. Estos son tus resultados.", "ok"); vdGo("test"); return;
+    case "trabajar":
+      if(!vsHuecos()){ tvToast("Ya tienes "+VS_MAX+" valores en trabajo.", "warn"); return; }
+      if(!vsTrab(id)) m.trab.push({id:id, start:hoy, f:{}, ch:{}, p:{}});
+      vdPersist(); state.vsScrollTo = 'vs-val-'+id; tvToast(vsNombre(id)+" añadido a Tareas diarias", "ok"); vdGo("hoy"); return;
+    case "pickall": state.vsPickAll = true; vsRe(); return;
+    case "sel":
+      var S = state.vsSel = state.vsSel || [], i = S.indexOf(id);
+      if(i>=0) S.splice(i, 1); else if(S.length < vsHuecos()) S.push(id); else { tvToast("Puedes elegir "+vsHuecos()+(vsHuecos()===1 ? " valor" : " valores")+" como máximo ahora.", "warn"); return; }
+      vsRe(); return;
+    case "empezar":
+      (state.vsSel || []).forEach(function(x){ if(!vsTrab(x) && vsHuecos()) m.trab.push({id:x, start:hoy, f:{}, ch:{}, p:{}}); });
+      state.vsSel = []; vdPersist(); tvToast("¡Empezamos! Responde las cuatro preguntas de cada valor.", "ok"); vsRe(); return;
+    case "apractica": vsAPractica(vsTrab(id), true); return;
+    case "quitar":
+      armDangerButton(b, '¿Dejar '+vsNombre(id)+'?', function(){ m.trab = m.trab.filter(function(t){ return t.id!==id; }); vdPersist(); tvToast("Valor quitado", "ok"); vsRe(); }); return;
+    case "pracsel": state.vsPracSel = id; state.vsPd = null; vdGo("practicas"); return;
+    case "hist": state.vsEvoSel = id; state.vsScrollTo = 'vs-evo-'+id; vdGo("evolucion"); return;
+    case "retest": state.vsRetest = id; state.vsRetestV = null; vsRe(); return;
+    case "retestno": state.vsRetest = null; vsRe(); return;
+    case "retestok":
+      if(state.vsRetestV==null){ tvToast("Mueve la barra para indicar tu porcentaje.", "warn"); return; }
+      var o = {}; o[id] = state.vsRetestV; m.tests.push({at:nowISO(), solo:id, v:o});
+      state.vsRetest = null; vdPersist(); tvToast("Guardado: "+vsNombre(id)+" "+o[id]+" %", "ok"); vsRe(); return;
+    case "pracsave":
+      var P = state.vsPd, t = vsTrab(id); if(!P || !t) return;
+      var r = P.r.map(function(x){ return String(x || '').trim(); }), s = P.s.slice();
+      var miss = s.findIndex(function(x){ return x==null; });
+      if(miss>=0){ var pe = document.getElementById('vs-prac-err'); if(pe) pe.textContent = 'Marca la barra de la pregunta '+(miss+1)+'.'; var qq = document.querySelectorAll('.vs-prac .vs-q')[miss]; if(qq) qq.scrollIntoView({block:'center', behavior:'smooth'}); return; }
+      if(!r[0]){ var pe2 = document.getElementById('vs-prac-err'); if(pe2) pe2.textContent = 'Escribe al menos la acción concreta de hoy (pregunta 1).'; return; }
+      var avg = vsAvg(s); t.p = t.p || {}; t.p[hoy] = {r:r, s:s, ch:(P.ch || []).slice(), avg:avg, at:nowISO()};
+      var meta = !t.goalAt && avg >= VS_META;
+      if(meta) t.goalAt = hoy;
+      vdPersist(); state.vsPd = null;
+      tvToast(meta ? "¡Objetivo alcanzado en "+vsNombre(id)+"! Se libera un hueco para otro valor." : "Práctica guardada: "+avg+" %", "ok");
+      vsRe(); return;
+  }
+});
+function vsDots(t){
+  var box = document.getElementById('vs-val-'+t.id); if(!box) return;
+  var n = vsFasesHechas(t);
+  box.querySelectorAll('.vs-dots i').forEach(function(i, k){ i.classList.toggle('is-ok', vsFaseOk(t, k)); });
+  var s = box.querySelector('.vs-dots span'); if(s) s.textContent = n+' de 4';
+}
+function vsAPractica(t, manual){
+  if(!t || t.pracAt || vsFasesHechas(t)<4) return;
+  t.pracAt = fzToday(); vdPersist();
+  tvToast(vsNombre(t.id)+" pasa a Prácticas. Desde hoy, cinco preguntas al día.", "ok");
+  if(manual){ state.vsPracSel = t.id; state.vsPd = null; vdGo("practicas"); } else vsRe();
+}
+document.addEventListener('input', function(e){
+  var el = e.target; if(!el || !el.getAttribute || !vsHere()) return;
+  var f = el.getAttribute('data-vs-f'), t, i;
+  if(f){ var p = f.split(':'); t = vsTrab(p[0]); if(!t) return; t.f = t.f || {}; t.f[p[1]] = el.value; vdPersistSoon(); vsDots(t); return; }
+  var tt = el.getAttribute('data-vs-t');
+  if(tt){ var D = state.vsDraft = state.vsDraft || {}; D[tt] = +el.value; var n = document.getElementById('vs-n'); if(n){ var c = Object.keys(D).length; n.textContent = c; var bar = n.parentNode.querySelector('.vs-bar i'); if(bar) bar.style.width = (c*100/vsIds().length)+'%'; } var er = document.getElementById('vs-test-err'); if(er) er.textContent = ''; return; }
+  var pr = el.getAttribute('data-vs-pr'); if(pr!=null && state.vsPd){ state.vsPd.r[+pr] = el.value; return; }
+  var ps = el.getAttribute('data-vs-ps');
+  if(ps!=null && state.vsPd){ state.vsPd.s[+ps] = +el.value; var a = vsAvg(state.vsPd.s), o = document.getElementById('vs-avg'); if(o) o.textContent = a!=null ? a+' %' : '—'; var pe = document.getElementById('vs-prac-err'); if(pe) pe.textContent = ''; return; }
+  var rt = el.getAttribute('data-vs-rt'); if(rt){ state.vsRetestV = +el.value; }
+}, true);
+/* Con un toque (sin arrastrar) también cuenta como respuesta */
+document.addEventListener('click', function(e){ var r = e.target; if(r && r.type==="range" && r.closest && r.closest('.vs-page')) r.dispatchEvent(new Event('input', {bubbles:true})); }, true);
+/* Al salir de la cuarta respuesta, el valor pasa solo a Prácticas */
+document.addEventListener('change', function(e){
+  var el = e.target; if(!el || !el.getAttribute || !vsHere()) return;
+  var f = el.getAttribute('data-vs-f'); if(!f) return;
+  var t = vsTrab(f.split(':')[0]); if(t && vsFasesHechas(t)===4 && !t.pracAt) vsAPractica(t, false);
+});
+/* ==== 16 dic · Tareas diarias › Emociones: test, registro, Método RAÍZ y evolución ====
+   Según el documento «Sistema de comprensión y transformación emocional»:
+   1. Test: las 30 emociones de 0 a 100 %, cada una con «Conocer más» (su descripción).
+   2. Registro emocional: ámbito, persona o situación, una o varias emociones con su intensidad y, si quieres, qué pasó.
+   3. Tareas diarias = Método RAÍZ: seis fases en tres sesiones (Identificar y Comprender; Descubrir y Cuestionar;
+      Construir y Actuar). Una pregunta cada vez, «No lo sé todavía» en todas, preguntas de profundización solo
+      cuando las respuestas lo piden, resumen de la fase anterior y avisos de seguridad. Después, 15 días de práctica
+      y una evaluación final que compara con el inicio.
+   4. Evolución: emociones más frecuentes e intensas, personas y situaciones, ámbitos de bienestar y malestar,
+      intensidad en el tiempo y emociones trabajadas.
+   + Ejercicio PARA (Pausa, Aire, Revisar, Actuar) con un botón siempre visible.
+   Datos nuevos en config/emociones (el mismo documento): t2:[{at, v:{idEmoción:0–100}}],
+   reg:[{id, date, cat, per, quien, emos:[{id, i}], desc}], raiz:[{id, emo, cat, per, regId, start, a:{pregunta:respuesta},
+   qi, raizFin, prac:{start, d:{fecha:{apar, senal, mirada, resp, txt, int, dif}}}, eval:{…}}].
+   El test, el registro diario y los recuerdos anteriores siguen en Biblioteca, sin cambios. */
+var ER_DESC = {"alegria": "Sensación de bienestar y satisfacción que aparece cuando vivimos algo que valoramos, conseguimos algo importante o simplemente disfrutamos del momento. Nos conecta con aquello que nos hace sentir vivos y nos recuerda lo que merece la pena.", "entusiasmo": "Energía emocional que despierta en nosotros las ganas de comenzar, experimentar o avanzar hacia algo que nos ilusiona. Nos impulsa a actuar, explorar posibilidades y acercarnos a aquello que deseamos vivir.", "orgullo": "Satisfacción que sentimos al reconocer nuestro propio esfuerzo, nuestras capacidades o algo que hemos conseguido. Nos permite valorar nuestro crecimiento y reconocer que somos capaces de alcanzar aquello que nos proponemos. Puede ser saludable cuando nace del reconocimiento propio y no de sentirnos superiores a los demás.", "gratitud": "Sentimiento de reconocimiento y aprecio por las cosas buenas que forman parte de nuestra vida, especialmente aquellas que hemos recibido de otras personas, de nuestras experiencias o de las circunstancias. Nos ayuda a reconocer lo que tenemos en lugar de centrarnos únicamente en lo que nos falta.", "serenidad": "Estado de tranquilidad y equilibrio interior en el que podemos estar presentes sin sentirnos dominados por la urgencia, la preocupación o la tensión. Nos permite observar lo que sucede con claridad, aceptar el momento y responder sin reaccionar impulsivamente.", "ternura": "Sentimiento de afecto, conexión y cuidado hacia otra persona, hacia nosotros mismos o hacia la vida. Se expresa mediante el deseo de acompañar, proteger, comprender y procurar el bienestar de aquello que queremos. La ternura es su expresión más delicada y cercana.", "esperanza": "Confianza en que existe la posibilidad de que algo bueno suceda, incluso cuando las circunstancias actuales son difíciles. Nos permite imaginar un futuro diferente, encontrar motivos para continuar y mantener abierta la posibilidad de cambio.", "tristeza": "Dolor emocional que aparece cuando perdemos algo importante, vivimos una situación dolorosa o sentimos que algo que deseábamos no ha sucedido. Nos invita a reconocer lo que nos importa, procesar lo ocurrido y dar espacio a aquello que necesitamos aceptar.", "decepcion": "Malestar que sentimos cuando la realidad no coincide con lo que esperábamos de una persona, una situación o de nosotros mismos. Aparece cuando nuestras expectativas se rompen y nos obliga a revisar qué esperábamos, qué sucedió realmente y qué necesitamos aceptar.", "soledad": "Sensación de desconexión emocional que aparece cuando sentimos que nos falta compañía, comprensión o una relación significativa. Podemos experimentarla incluso estando rodeados de personas. Nos señala la importancia de sentirnos vinculados, comprendidos y acompañados.", "nostalgia": "Sentimiento agridulce que aparece cuando recordamos personas, momentos o etapas de nuestra vida que ya no están presentes. Combina el cariño por lo vivido con la tristeza de no poder volver a experimentarlo de la misma manera. Nos conecta con nuestra historia y con aquello que ha sido importante para nosotros.", "desanimo": "Estado de pérdida de motivación y confianza en el que sentimos que nos faltan las ganas o la energía para continuar. Puede aparecer después de varios intentos fallidos, dificultades prolongadas o expectativas frustradas. Nos invita a revisar nuestras fuerzas, nuestros objetivos y lo que necesitamos para recuperar el impulso.", "miedo": "Reacción emocional ante una amenaza real o percibida que puede poner en peligro nuestra seguridad, bienestar o aquello que valoramos. Nos prepara para protegernos, evitar un daño o afrontar un riesgo. También puede aparecer ante situaciones desconocidas que interpretamos como peligrosas.", "ansiedad": "Estado de inquietud que aparece cuando nuestra mente anticipa posibles dificultades, peligros o resultados negativos que todavía no han sucedido. Nos mantiene pendientes de lo que podría salir mal y puede dificultarnos disfrutar del presente. La preocupación es el pensamiento repetitivo sobre esas posibilidades; la ansiedad también puede manifestarse en el cuerpo.", "inseguridad": "Sensación de duda sobre nuestro propio valor, capacidades o decisiones, especialmente cuando tememos no estar a la altura de una situación o no ser aceptados. Nos hace cuestionar nuestras posibilidades y buscar confirmación externa. Puede revelar aspectos de nosotros mismos en los que necesitamos desarrollar confianza.", "agobio": "Estado de tensión física y mental que aparece cuando percibimos que las exigencias, responsabilidades o dificultades superan los recursos que tenemos disponibles para afrontarlas. Puede hacernos sentir saturados, perder claridad y reaccionar con urgencia. Nos señala la necesidad de recuperar equilibrio, reorganizar prioridades o pedir ayuda.", "enfado": "Reacción emocional que aparece cuando percibimos una injusticia, una falta de respeto, una amenaza a nuestros límites o un obstáculo importante para conseguir algo. Nos moviliza para defender lo que consideramos importante, expresar nuestro desacuerdo o intentar cambiar una situación.", "frustracion": "Malestar que sentimos cuando encontramos obstáculos que nos impiden conseguir algo que deseamos o alcanzar un resultado esperado. Aparece cuando nuestros esfuerzos no producen el resultado que buscamos. Nos invita a revisar nuestras estrategias, expectativas y maneras de afrontar las dificultades.", "irritacion": "Estado de enfado leve o moderado que aparece ante molestias, interrupciones o situaciones que nos resultan desagradables. Puede acumularse cuando pequeñas frustraciones se repiten y hacer que reaccionemos con más intensidad de la que merece el acontecimiento. Nos invita a identificar qué está afectando nuestra tranquilidad.", "resentimiento": "Enfado o dolor emocional que permanece cuando sentimos que alguien nos ha hecho daño, nos ha tratado injustamente o no ha reparado una situación que nos afectó. Se mantiene vivo al recordar repetidamente lo sucedido y puede impedirnos avanzar. Nos invita a reconocer la herida, establecer límites y decidir cómo queremos relacionarnos con ese recuerdo.", "celos": "Emoción que aparece cuando sentimos amenazada una relación o un vínculo que consideramos importante por la posible presencia de otra persona. Puede despertar miedo a perder el afecto, la atención o el lugar que ocupamos en la vida de alguien. Nos invita a explorar nuestros temores, la confianza y nuestras necesidades afectivas.", "asco": "Reacción de aversión hacia algo que percibimos como desagradable, contaminante, dañino o profundamente contrario a nuestros límites. Puede surgir ante estímulos físicos, comportamientos o situaciones que consideramos inaceptables. Nos impulsa a tomar distancia o evitar aquello que nos produce rechazo.", "desprecio": "Actitud emocional de rechazo hacia una persona cuando la percibimos como inferior, indigna o carente de valor. Puede manifestarse mediante superioridad, descalificación o falta de respeto. Nos invita a revisar los juicios que hacemos sobre los demás y nuestra capacidad de reconocer su dignidad.", "verguenza": "Sensación dolorosa que aparece cuando creemos que hay algo en nosotros que no es aceptable y tememos que los demás lo descubran, nos juzguen o nos rechacen. Puede hacernos sentir expuestos, insuficientes o indignos de aceptación. Nos invita a revisar la imagen que tenemos de nosotros mismos y aprender a aceptarnos sin depender constantemente de la aprobación externa.", "culpa": "Malestar emocional que sentimos cuando reconocemos que hemos hecho algo que ha dañado a otra persona o que contradice nuestros valores. Nos permite tomar conciencia de nuestra responsabilidad, reconocer nuestros errores, reparar el daño cuando sea posible y actuar de manera diferente.", "envidia": "Emoción que aparece cuando vemos que otra persona tiene algo que deseamos para nosotros, como una cualidad, una oportunidad, un logro o una relación. Puede despertar comparación, frustración o sensación de carencia. También puede revelar deseos, aspiraciones o aspectos de nuestra vida que queremos desarrollar.", "sorpresa": "Reacción emocional breve que aparece cuando sucede algo inesperado y rompe nuestras previsiones. Nos lleva a prestar atención, detener momentáneamente lo que estábamos haciendo y adaptarnos a la nueva información. Puede convertirse en alegría, miedo, tristeza o enfado según cómo interpretemos lo ocurrido.", "confusion": "Estado de desconcierto que aparece cuando no conseguimos comprender una situación, interpretar lo que sucede o identificar con claridad lo que sentimos. Puede surgir cuando recibimos información contradictoria o nos encontramos ante algo que no sabemos cómo afrontar. Nos invita a detenernos, observar y buscar claridad antes de tomar decisiones.", "aburrimiento": "Sensación de falta de interés o estimulación que aparece cuando lo que estamos haciendo no consigue captar nuestra atención o no encontramos significado en ello. Puede surgir cuando necesitamos novedad, desafío, aprendizaje o una actividad más conectada con nuestros intereses.", "apatia": "Estado de desconexión en el que sentimos poca motivación, interés o implicación emocional con lo que sucede a nuestro alrededor. Podemos experimentar una sensación de indiferencia, falta de propósito o ausencia de satisfacción. Nos invita a explorar qué está afectando nuestra conexión con nosotros mismos, con los demás y con aquello que da significado a nuestra vida."};
+
+
+/* ---------- Pestañas ---------- */
+EM_TABS = [{id:"inicio", label:"Inicio"}, {id:"descripcion", label:"Descripción"}, {id:"actividades", label:"Meditaciones"}, {id:"test", label:"Test"},
+  {id:"registro", label:"Registro"}, {id:"hoy", label:"Tareas diarias"}, {id:"evolucion", label:"Evolución"},
+  {id:"emociones", label:"Mis emociones"}, {id:"resultados", label:"Resultados anteriores"}, {id:"historia", label:"Recuerdos anteriores"}, {id:"hoyant", label:"Registro diario anterior"}];
+EM_ANALISIS = ["emociones", "resultados", "historia", "hoyant"];
+if(typeof P12_MOD==="object") P12_MOD.emociones = {n:"Emociones", task:"hoy", test:"test", done:function(){ return erTests().length>0 || emTests().length>0; }};
+
+/* ---------- Catálogos ---------- */
+var ER_CATS = [
+  {id:"familia", n:"Familia", p:["Padre","Madre","Abuelo","Abuela","Hermano","Hermana","Hijo","Hija","Otros familiares"]},
+  {id:"pareja", n:"Pareja", p:["Mi pareja","Mi expareja","Alguien que me gusta"]},
+  {id:"hijos", n:"Hijos", p:["Hijo","Hija","Mis hijos","La crianza"]},
+  {id:"amigos", n:"Amigos", p:["Un amigo","Una amiga","Mi grupo de amigos"]},
+  {id:"trabajo", n:"Trabajo", p:["Mi jefe o jefa","Un compañero","Un cliente","Mi equipo","La carga de trabajo"]},
+  {id:"profesional", n:"Desarrollo profesional", p:["Mis estudios","Mi carrera","Un proyecto","Buscar trabajo"]},
+  {id:"social", n:"Relaciones sociales", p:["Vecinos","Conocidos","Redes sociales","Personas desconocidas"]},
+  {id:"salud", n:"Salud y cuerpo", p:["Mi salud","Mi cuerpo","Mi descanso","Mi alimentación"]},
+  {id:"economia", n:"Economía", p:["Mis gastos","Mis ingresos","El ahorro","Un pago pendiente"]},
+  {id:"hobbies", n:"Hobbies y tiempo libre", p:["Deporte","Ocio","Viajes","Mis aficiones"]},
+  {id:"personal", n:"Desarrollo personal", p:["Mis metas","Mis hábitos","Conmigo mismo"]},
+  {id:"otros", n:"Otros", p:[]}
+];
+var ER_CAT = {}; ER_CATS.forEach(function(c){ ER_CAT[c.id] = c; });
+var ER_CUERPO = ["Pecho","Estómago","Garganta","Mandíbula","Hombros y cuello","Cabeza","Cara (calor)","Manos","Espalda","Tensión general","Nudo","Temblor"];
+var ER_GANAS = ["Contestar mal o gritar","Irme","Callarme","Llorar","Esconderme","Defenderme","Pedir ayuda","Comer o picar algo","Mirar el móvil","Darle vueltas"];
+var ER_FREC = ["Casi nunca","Alguna vez al mes","Cada semana","Varias veces por semana","A diario"];
+var ER_NECES = ["Respeto","Reconocimiento","Cariño","Seguridad","Libertad","Ser escuchado","Justicia","Calma","Confianza","Apoyo","Autonomía","Descanso"];
+var ER_PROTEGE = ["Mi imagen","Mi tiempo","Mi tranquilidad","Una relación","Mi autonomía","Mi autoestima"];
+var ER_VALORES = ["Respeto","Libertad","Justicia","Honestidad","Familia","Autonomía","Reconocimiento","Seguridad","Lealtad","Cercanía afectiva","Responsabilidad","Excelencia","Autenticidad","Bondad"];
+var ER_ACCION = ["Trabajar mi interpretación","Cuidar cómo me hablo","Hablar con la persona","Poner un límite","Tomar distancia","Pedir ayuda"];
+var ER_NS = "__ns";
+var ER_RISK = /suicid|quitarme la vida|matarme|no quiero (seguir )?vivir|no vale la pena vivir|hacerme da[nñ]o|autolesi|cortarme|acabar con todo|desaparecer para siempre|hacerle da[nñ]o|matarl[oae]s?\b|me pega|me maltrata|me amenaza/i;
+var ER_FASES = [
+  {n:1, t:"Identificar", p:"¿Qué estoy sintiendo?", obj:"Pasar de «me siento mal» a una emoción concreta, con su intensidad, lo que notas en el cuerpo y lo que te empuja a hacer."},
+  {n:2, t:"Comprender", p:"¿Qué pasó dentro de mí?", obj:"Reconstruir la situación separando lo que ocurrió de lo que esperabas, pensaste e interpretaste."},
+  {n:3, t:"Descubrir", p:"¿Qué hay detrás?", obj:"Explorar necesidades, valores, miedos y expectativas. Solo lo que de verdad reconozcas en tu experiencia."},
+  {n:4, t:"Cuestionar", p:"¿Es verdad lo que estoy pensando?", obj:"Revisar tus interpretaciones sin invalidar lo que sientes: separar hechos de suposiciones y abrir otras miradas."},
+  {n:5, t:"Construir", p:"¿Cómo quiero verlo?", obj:"Construir una mirada nueva, realista y coherente con tus valores, sin positivismo forzado."},
+  {n:6, t:"Actuar", p:"¿Qué haré diferente?", obj:"Convertir lo aprendido en una respuesta concreta que puedas practicar en tu vida real."}
+];
+var ER_SES = {1:1, 2:1, 3:2, 4:2, 5:3, 6:3};
+
+/* ---------- Banco de preguntas del Método RAÍZ ----------
+   k: text | chips (varias) | one (una) | emos | ints | pct | two | three | msg. c(A,P) decide si aparece (profundización). */
+function erA(P, id){ var v = (P.a || {})[id]; return v===ER_NS ? null : v; }
+function erHasFam(P, fam){ return (erA(P, 'p1_emos') || [P.emo]).some(function(id){ return EM_EMO[id] && EM_EMO[id].f===fam; }); }
+function erTxt(P){ return Object.keys(P.a || {}).map(function(k){ var v = P.a[k]; return typeof v==="string" ? v : Array.isArray(v) ? v.join(' ') : v && typeof v==="object" ? JSON.stringify(v) : ''; }).join(' '); }
+function erEmoN(P){ var e = EM_EMO[P.emo]; return e ? emLow(e.n) : 'esta emoción'; }
+var ER_NOPER = ["La carga de trabajo","La crianza","Mis estudios","Mi carrera","Un proyecto","Buscar trabajo","Redes sociales","Mi salud","Mi cuerpo","Mi descanso","Mi alimentación","Mis gastos","Mis ingresos","El ahorro","Un pago pendiente","Deporte","Ocio","Viajes","Mis aficiones","Mis metas","Mis hábitos","Conmigo mismo"];
+function erEsPersona(P){ return !!P.per && ER_NOPER.indexOf(P.per)<0; }
+function erQuien(P){
+  if(!erEsPersona(P)) return 'la otra persona';
+  var t = String(P.per);
+  if(/^Mis /.test(t)) return 'tus '+t.slice(4).toLowerCase();
+  if(/^Mi /.test(t)) return 'tu '+t.slice(3).toLowerCase();
+  if(/^Un /.test(t)) return 'ese '+t.slice(3).toLowerCase();
+  if(/^Una /.test(t)) return 'esa '+t.slice(4).toLowerCase();
+  if(/^(Padre|Madre|Abuelo|Abuela|Hermano|Hermana|Hijo|Hija)$/.test(t)) return 'tu '+t.toLowerCase();
+  return 'esa persona';
+}
+var ER_Q = [
+  /* Fase 1 · Identificar */
+  {id:"p1_sit", f:1, k:"text", q:function(P){ return '¿En qué situación concreta aparece '+erEmoN(P)+'? Describe la última vez que sucedió.'; }, s:"Piensa solo en la última vez: dónde estabas, con quién y qué estaba pasando.", ej:"En las comidas de los domingos, cuando hablamos de mi trabajo o de cómo educo a mis hijos."},
+  {id:"p1_emos", f:1, k:"emos", q:"¿Qué emoción o emociones sentiste?", h:"Puedes marcar varias: a veces se sienten dos a la vez."},
+  {id:"p1_int", f:1, k:"ints", q:"¿Con qué intensidad las sentiste?", h:"De 0 a 100 %, cada una."},
+  {id:"p1x_enf", f:1, k:"one", o:["Molestia","Frustración","Indignación","Rabia"], q:"Ese enfado, ¿es más bien molestia, frustración, indignación o rabia?", c:function(A, P){ return erHasFam(P, "enf"); }, prof:true},
+  {id:"p1x_tri", f:1, k:"one", o:["Decepción","Soledad","Pena","Desánimo"], q:"Esa tristeza, ¿es más bien decepción, soledad, pena o desánimo?", c:function(A, P){ return erHasFam(P, "tri"); }, prof:true},
+  {id:"p1x_mie", f:1, k:"one", o:["Preocupación","Inseguridad","Ansiedad","Miedo a perder algo"], q:"Ese miedo, ¿es preocupación, inseguridad, ansiedad o miedo a perder algo?", c:function(A, P){ return erHasFam(P, "mie"); }, prof:true},
+  {id:"p1x_aut", f:1, k:"one", o:["Hice algo mal (culpa)","Hay algo malo en mí (vergüenza)","No lo sé"], q:"Cuando te sientes mal contigo, ¿sientes que hiciste algo mal o que hay algo malo en ti?", c:function(A, P){ return erHasFam(P, "aut"); }, prof:true},
+  {id:"p1_cuerpo", f:1, k:"chips", o:ER_CUERPO, q:"¿Dónde la notaste en tu cuerpo?", h:"Pecho, estómago, mandíbula, garganta, calor, tensión u otras sensaciones."},
+  {id:"p1_ganas", f:1, k:"chips", o:ER_GANAS, q:"¿Qué ganas tuviste de hacer en ese momento?"},
+  {id:"p1_hice", f:1, k:"text", q:"¿Y qué terminaste haciendo?", ej:"Tengo ganas de contestar mal, pero termino callándome y me voy antes."},
+  {id:"p1_frec", f:1, k:"one", o:ER_FREC, q:"¿Con qué frecuencia te sucede?"},
+  {id:"p1_donde", f:1, k:"text", q:"¿Con qué personas o en qué lugares aparece?", opt:true},
+  {id:"p1x_otra", f:1, k:"emos", q:"¿Crees que hay otra emoción detrás de la que has identificado?", h:"A veces el enfado protege una tristeza o un miedo. Si no lo ves, sigue.", c:function(A, P){ return erHasFam(P, "enf") || erHasFam(P, "rec"); }, prof:true, opt:true},
+  /* Fase 2 · Comprender */
+  {id:"p2_hecho", f:2, k:"text", q:"¿Qué ocurrió exactamente? Descríbelo como lo grabaría una cámara: palabras, gestos y acciones, sin interpretaciones.", s:"Escribe solo lo que se vería en un vídeo: quién dijo qué y qué hizo.", ej:"Dijo: «¿Otra vez cambiando de proyecto? A tu edad ya deberías tener algo estable»."},
+  {id:"p2_esperaba", f:2, k:"text", q:"¿Qué esperabas que sucediera?", ej:"Que me preguntara cómo me va o que se alegrara por mí."},
+  {id:"p2x_comunic", f:2, k:"one", o:["Se lo dije claramente","Se lo insinué","Esperaba que lo entendiera solo","No lo había pensado"], q:function(P){ return '¿Le habías comunicado a '+erQuien(P)+' lo que esperabas, o esperabas que lo entendiera por sí misma?'; }, c:function(A, P){ return erEsPersona(P) && !!erA(P, 'p2_esperaba'); }, prof:true},
+  {id:"p2_pense", f:2, k:"text", q:"¿Qué pensaste en ese momento? Escribe la frase tal como apareció en tu mente.", ej:"No confía en mí. Nunca le parece suficiente lo que hago."},
+  {id:"p2x_desde", f:2, k:"one", o:["Desde que era niño o niña","Desde la adolescencia","Desde hace unos años","Desde hace poco","No lo sé"], q:"Ese pensamiento habla de ti. ¿Desde cuándo recuerdas tenerlo?", c:function(A, P){ return /no valgo|no importo|no soy suficiente|no sirvo|no soy capaz|nadie me|no me quieren|no merezco/i.test(String(erA(P, 'p2_pense') || '')); }, prof:true},
+  {id:"p2_signif", f:2, k:"text", pre:"Cuando hace o dice eso, significa que…", q:"¿Qué significado tuvo para ti lo que ocurrió?", ej:"Cuando dice eso, significa que no confía en mí."},
+  {id:"p2_perdia", f:2, k:"chips", o:["Respeto","Reconocimiento","Cariño","Confianza","Tiempo","Libertad","Tranquilidad","Apoyo","Seguridad"], q:"¿Qué sentiste que estabas perdiendo o que no estabas recibiendo?"},
+  {id:"p2_protege", f:2, k:"chips", o:ER_PROTEGE, q:"¿Qué estabas intentando proteger?"},
+  /* Fase 3 · Descubrir */
+  {id:"p3_nec", f:3, k:"chips", o:ER_NECES, q:"¿Qué necesitabas en ese momento?"},
+  {id:"p3_valor", f:3, k:"chips", o:ER_VALORES, q:"¿Qué valor personal sentiste que se estaba vulnerando?", h:"Puedes relacionarlo con tu test de Valores."},
+  {id:"p3_miedo", f:3, k:"text", q:"¿Qué temías que pudiera suceder si la situación continuaba?"},
+  {id:"p3_debe", f:3, k:"two", l:["Yo debería…","Los demás deberían…"], q:"Completa estas frases. ¿Qué regla personal sentiste que no se cumplía?"},
+  {id:"p3_repite", f:3, k:"one", o:["Sí, a menudo","A veces","No, solo aquí","No lo sé"], q:"¿Te sucede algo parecido con otras personas o en otros ámbitos de tu vida?"},
+  {id:"p3x_quien", f:3, k:"text", q:"¿Con quién más te sucede? ¿Qué tienen en común esas situaciones?", c:function(A, P){ return /^(Sí|A veces)/.test(erA(P, 'p3_repite') || ''); }, prof:true},
+  {id:"p3x_desde", f:3, k:"one", o:["Desde la infancia","Desde la adolescencia","Desde hace unos años","Desde hace poco","No lo sé"], q:"¿Desde cuándo recuerdas reaccionar así?", c:function(A, P){ return /^(Sí|A veces)/.test(erA(P, 'p3_repite') || ''); }, prof:true},
+  {id:"p3x_fam", f:3, k:"text", q:"¿Cómo se gestionaban estas situaciones en tu familia? ¿Qué aprendiste de ello?", c:function(A, P){ return /^(Sí|A veces)/.test(erA(P, 'p3_repite') || ''); }, prof:true, opt:true},
+  {id:"p3x_creo", f:3, k:"two", l:["Sobre mí creo que…","Sobre los demás creo que…"], q:"¿Qué crees sobre ti cuando sucede esto? ¿Y sobre los demás?", c:function(A, P){ return /^(Sí|A veces)/.test(erA(P, 'p3_repite') || ''); }, prof:true},
+  {id:"p3x_proy", f:3, k:"one", o:["Sí","Puede que sí","No"], q:"¿Lo que te molesta de esa persona es algo que también rechazas en ti?", c:function(A, P){ return /^(Sí|A veces)/.test(erA(P, 'p3_repite') || '') && (erHasFam(P, "enf") || erHasFam(P, "rec")); }, prof:true, opt:true},
+  /* Fase 4 · Cuestionar */
+  {id:"p4_cred0", f:4, k:"pct", lo:"No lo creo", hi:"Lo creo totalmente", q:function(P){ var t = erA(P, 'p2_pense'); return t ? 'Ahora mismo, ¿cuánto crees este pensamiento: «'+String(t).slice(0, 160)+'»?' : '¿Cuánto crees ahora mismo lo que pensaste en ese momento?'; }},
+  {id:"p4_hecho", f:4, k:"two", l:["Lo que es un hecho","Lo que es interpretación o suposición"], q:"De lo que has escrito, ¿qué parte es un hecho y qué parte es una interpretación?", ej:"Hecho: dijo esas palabras. Suposición: «no confía en mí»."},
+  {id:"p4_real", f:4, k:"one", o:["No: es sobre todo mi interpretación","En parte","Sí: hay desprecio, humillación o maltrato"], q:"¿Lo que piensas se apoya en hechos reales de desprecio, humillación o maltrato?"},
+  {id:"p4_datos", f:4, k:"two", l:["Datos que apoyan mi interpretación","Datos que no encajan con ella"], q:"¿Qué datos apoyan tu interpretación? ¿Cuáles no encajan?", ej:"Apoyan: me critica a menudo. No encajan: me ayudó a montar mi primer negocio."},
+  {id:"p4_alt", f:4, k:"two", l:["Otra explicación posible","Y otra más"], q:"¿Qué otras dos explicaciones podría haber para lo que sucedió?", c:function(A, P){ return !/^Sí/.test(erA(P, 'p4_real') || ''); }},
+  {id:"p4_mente", f:4, k:"one", o:["Sí","Puede ser","No, me lo dijo"], q:function(P){ return '¿Estás interpretando las intenciones de '+erQuien(P)+' sin habérselas preguntado?'; }, c:function(A, P){ return erEsPersona(P) && !/^Sí/.test(erA(P, 'p4_real') || ''); }},
+  {id:"p4x_comprobar", f:4, k:"text", q:"¿Cómo podrías comprobar si lo que piensas sobre sus intenciones es cierto?", c:function(A, P){ return /^(Sí|Puede)/.test(erA(P, 'p4_mente') || ''); }, prof:true},
+  {id:"p4x_gen", f:4, k:"text", q:"Usas palabras como «siempre» o «nunca». ¿De verdad pasa todas las veces? ¿Recuerdas alguna vez en que no fue así?", c:function(A, P){ return /\b(siempre|nunca|todo el mundo|nadie|jamás)\b/i.test(erTxt(P)); }, prof:true},
+  {id:"p4x_exig", f:4, k:"one", o:["Una necesidad absoluta","Una preferencia muy importante para mí"], q:"Cuando piensas que alguien debería comportarse de cierta manera, ¿es una necesidad absoluta o una preferencia muy importante?", c:function(A, P){ return /deber[ií]a|tiene que|tienen que/i.test(erTxt(P)); }, prof:true},
+  {id:"p4x_pasado", f:4, k:"one", o:["Solo a lo de hoy","También a algo que ya viví","No lo sé"], q:"¿Estás reaccionando solo a lo que pasa hoy o también a algo que ya viviste?", c:function(A, P){ return !!erA(P, 'p2x_desde') || /^(Sí|A veces)/.test(erA(P, 'p3_repite') || ''); }, prof:true},
+  {id:"p4x_expect", f:4, k:"text", q:function(P){ return '¿Qué esperas que '+erQuien(P)+' te dé? ¿Es algo que realmente puede ofrecerte?'; }, c:function(A, P){ return erEsPersona(P) && !!erA(P, 'p2_esperaba'); }, prof:true, opt:true},
+  {id:"p4_dep", f:4, k:"two", l:["Depende de mí","No depende de mí"], q:"¿Qué parte de esta situación depende de ti y qué parte no?"},
+  {id:"p4_amigo", f:4, k:"text", q:"Si un buen amigo te contara exactamente lo mismo, ¿qué le dirías?"},
+  {id:"p4_cred1", f:4, k:"pct", lo:"No lo creo", hi:"Lo creo totalmente", q:"Después de revisarlo, ¿cuánto crees ahora aquel pensamiento?", c:function(A, P){ return erA(P, 'p4_cred0')!=null; }},
+  /* Fase 5 · Construir */
+  {id:"p5_frase", f:5, k:"text", q:"Después de todo lo que has descubierto, ¿cómo describirías ahora la situación en una frase justa y realista?", ej:"Mi madre se preocupa a su manera y esa manera me duele. Puedo entender su miedo sin aceptar que me hable con desprecio."},
+  {id:"p5_accion", f:5, k:"chips", o:ER_ACCION, q:"¿Qué parte vas a trabajar en ti y qué parte requiere una acción hacia fuera?"},
+  {id:"p5_acepto", f:5, k:"two", l:["Lo que acepto","Lo que no estoy dispuesto a aceptar"], q:"¿Qué necesitas aceptar? ¿Y qué no estás dispuesto a aceptar?", ej:"Acepto que se preocupa por mí. No acepto las críticas delante de mis hijos."},
+  {id:"p5x_resig", f:5, k:"one", o:["Me permite estar en paz","Implica tolerar algo que me hace daño"], q:"Aceptar esta situación, ¿te permite estar en paz o implica tolerar algo que te hace daño?", c:function(A, P){ var v = erA(P, 'p5_acepto'); return !!(v && v[0]); }, prof:true},
+  {id:"p5_darme", f:5, k:"text", q:function(P){ var n = erA(P, 'p3_nec'); return '¿Cómo puedes darte '+(n && n.length ? emLow(n[0]) : 'lo que necesitabas')+' sin depender solo de otra persona?'; }},
+  {id:"p5x_valor", f:5, k:"text", q:"¿El comportamiento de la otra persona define tu valor o habla de su manera de actuar?", c:function(A, P){ return erEsPersona(P); }, prof:true, opt:true},
+  {id:"p5x_aprob", f:5, k:"text", q:"¿Cómo actuarías si no necesitaras la aprobación de esa persona?", c:function(A, P){ return (erA(P, 'p3_nec') || []).concat(erA(P, 'p2_perdia') || []).indexOf("Reconocimiento")>=0; }, prof:true, opt:true},
+  {id:"p5_amable", f:5, k:"text", q:"Escribe una frase amable y constructiva que quieras recordar cuando vuelvas a sentir esta emoción.", ej:"Su crítica habla de su miedo, no de mi valor."},
+  {id:"p5_quien", f:5, k:"one", o:ER_VALORES, q:"¿Quién quieres ser en esta situación? Elige el valor que quieres que guíe tu respuesta."},
+  /* Fase 6 · Actuar */
+  {id:"p6_dejar", f:6, k:"text", q:"¿Qué haces ahora en esta situación que quieres dejar de hacer?"},
+  {id:"p6_hare", f:6, k:"text", q:"¿Qué harás en su lugar? Una acción concreta que puedas llevar a cabo.", ej:"Haré tres respiraciones lentas y responderé con la frase que he preparado."},
+  {id:"p6_plan", f:6, k:"three", l:["Cuando suceda…","…y note (señal en mi cuerpo)…","…voy a…"], q:"Completa tu plan."},
+  {id:"p6_msg", f:6, k:"msg", q:"¿Necesitas comunicarle algo a alguien? Prepara tu mensaje."},
+  {id:"p6x_lim", f:6, k:"three", l:["El límite que voy a poner","Cómo lo comunicaré","Qué haré si no se respeta"], q:"Necesitas poner un límite. Prepáralo.", c:function(A, P){ return (erA(P, 'p5_accion') || []).indexOf("Poner un límite")>=0 || /daño/.test(erA(P, 'p5x_resig') || '') || /^Sí/.test(erA(P, 'p4_real') || ''); }, prof:true},
+  {id:"p6_dific", f:6, k:"text", q:"¿Qué podría dificultar que actúes así? ¿Qué harás si sucede?"},
+  {id:"p6x_recaida", f:6, k:"text", q:"Si vuelves a reaccionar como antes, ¿qué puedes aprender de ello y qué harás diferente la próxima vez?", prof:true, opt:true},
+  {id:"p6_avance", f:6, k:"text", q:"¿Cómo sabrás que estás avanzando?"}
+];
+var ER_QI = {}; ER_Q.forEach(function(q, i){ q.i = i; ER_QI[q.id] = q; });
+
+/* ---------- Datos ---------- */
+function erM(){ var m = emMem(); if(!Array.isArray(m.t2)) m.t2 = []; if(!Array.isArray(m.reg)) m.reg = []; if(!Array.isArray(m.raiz)) m.raiz = []; return m; }
+function erTests(){ return erM().t2; }
+function erUid(p){ return (p || 'r')+Date.now().toString(36)+Math.random().toString(36).slice(2, 6); }
+function erP(id){ return erM().raiz.filter(function(x){ return x.id===id; })[0] || null; }
+function erVis(P){ return ER_Q.filter(function(q){ return !q.c || q.c(P.a || {}, P); }); }
+function erHas(P, q){ var v = (P.a || {})[q.id]; if(v===ER_NS) return true; if(q.k==="msg") return !!(v && v.si); if(v==null || v==='') return false; if(Array.isArray(v)) return v.length>0 && v.some(function(x){ return String(x||'').trim(); }); if(typeof v==="object") return Object.keys(v).length>0; return String(v).trim().length>0; }
+function erQText(q, P){ return typeof q.q==="function" ? q.q(P) : q.q; }
+function erFaseDone(P, f){ return erVis(P).filter(function(q){ return q.f===f && !q.opt; }).every(function(q){ return erHas(P, q); }); }
+function erSesDone(P, s){ return [1,2,3,4,5,6].filter(function(f){ return ER_SES[f]===s; }).every(function(f){ return erFaseDone(P, f); }); }
+function erRisk(P){ return ER_RISK.test(erTxt(P)); }
+function erPrincipalInt(P){ var I = erA(P, 'p1_int') || {}; return I[P.emo]!=null ? I[P.emo] : (Object.keys(I).length ? I[Object.keys(I)[0]] : null); }
+function erPracDays(P){ return Object.keys((P.prac || {}).d || {}).sort(); }
+function erPracDay(P){ return P.prac ? Math.min(15, fzDaysAgo(P.prac.start)+1) : 0; }
+function erState(P){ return P.eval ? "fin" : P.prac ? "prac" : P.raizFin ? "plan" : "raiz"; }
+function erFmt(v, q){
+  if(v===ER_NS) return 'No lo sé todavía';
+  if(v==null) return '';
+  if(q && q.k==="ints") return Object.keys(v).map(function(id){ return (EM_EMO[id] ? EM_EMO[id].n : id)+' '+v[id]+' %'; }).join(', ');
+  if(q && q.k==="emos") return v.map(function(id){ return EM_EMO[id] ? EM_EMO[id].n : id; }).join(', ');
+  if(q && q.k==="pct") return v+' %';
+  if(q && (q.k==="two" || q.k==="three")) return v.map(function(x, i){ return x ? q.l[i]+' '+x : ''; }).filter(Boolean).join(' · ');
+  if(q && q.k==="msg") return v.si==="Sí" ? erMsgText(v) : 'No por ahora';
+  if(Array.isArray(v)) return v.join(', ');
+  return String(v);
+}
+function erMsgText(v){ var f = v.f || []; return '«Cuando pasó '+(f[0]||'…')+', me sentí '+(f[1]||'…')+' porque necesito '+(f[2]||'…')+'. Te pido '+(f[3]||'…')+'».'; }
+
+/* ---------- Piezas ---------- */
+function erChips(key, opts, sel, one){
+  sel = one ? (sel ? [sel] : []) : (sel || []);
+  return '<div class="vs-chips" role="group">'+opts.map(function(o){ var on = sel.indexOf(o)>=0;
+    return '<button type="button" class="vs-chip'+(on ? ' is-on' : '')+'" aria-pressed="'+on+'" data-er-chip="'+esc(key)+'" data-er-v="'+esc(o)+'"'+(one ? ' data-er-one="1"' : '')+'>'+esc(o)+'</button>'; }).join('')+'</div>';
+}
+function erEmoPick(key, sel){
+  sel = sel || [];
+  return '<div class="er-emos">'+EM_FAM_ORDER.map(function(k){ var f = EM_FAMS[k];
+    return '<div class="er-emo-f"><span class="er-emo-fn"><i style="background:'+f.col+'"></i>'+esc(f.n)+'</span><div class="vs-chips">'+EM_EMOS.filter(function(e){ return e.f===k; }).map(function(e){ var on = sel.indexOf(e.id)>=0;
+      return '<button type="button" class="vs-chip'+(on ? ' is-on' : '')+'" aria-pressed="'+on+'" data-er-emo="'+esc(key)+'" data-er-v="'+e.id+'">'+esc(e.n)+'</button>'; }).join('')+'</div></div>';
+  }).join('')+'</div>';
+}
+function erSafeHTML(kind){
+  return '<section class="card em-support er-safe">'+(kind==="risk"
+    ? '<h3>Antes de seguir, lo más importante eres tú</h3><p>Algo de lo que has escrito suena a mucho dolor o a peligro. Deja el ejercicio por ahora. Si piensas en hacerte daño o alguien corre peligro, llama ya al <b>024</b> (línea de atención a la conducta suicida, gratuita, 24 horas) o al <b>112</b> si es una emergencia. Si sufres maltrato o violencia de género, el <b>016</b> te atiende y no deja rastro en la factura.</p><p class="sub">Hablar con alguien de confianza o con un profesional puede ayudarte mucho. Tus respuestas están guardadas.</p>'
+    : '<h3>Paramos aquí</h3><p>Tu avance está guardado y puedes seguir cuando quieras. Si te sirve ahora: apoya los pies en el suelo y suelta el aire despacio, más largo de lo que entra, cinco veces. Nombra tres cosas que veas a tu alrededor.</p><p class="sub">Si lo que sientes te desborda, habla con alguien de confianza o con un profesional. Si piensas en hacerte daño, llama al <b>024</b> (gratuito, 24 horas); en una emergencia, al <b>112</b>.</p>')+'</section>';
+}
+function erParaBtn(){ return '<button type="button" class="er-para-btn" data-er="para">'+iconSVG('activity',15)+'<span>Ejercicio PARA</span></button>'; }
+
+/* ---------- 1 · Test ---------- */
+function erTestFormHTML(){
+  var D = state.erDraft = state.erDraft || {}, n = Object.keys(D).length, last = erTests().length ? erTests()[erTests().length-1] : null;
+  var h = '<section class="card vs-hero"><span class="fz-stepk">Test de emociones · 30 emociones</span><h2 class="val-hero-t">¿Cuánto están presentes en tu vida?</h2>'+
+    '<p>Mueve cada barra de 0 a 100 %. 0 % es «no me identifico o casi no la siento»; 100 %, «la siento con mucha frecuencia o intensidad». Si dudas, toca «Conocer más».</p>'+
+    '<div class="vs-prog"><span id="er-n">'+n+'</span> de 30 respondidas'+'<span class="vs-bar"><i style="width:'+(n*100/30)+'%"></i></span></div></section>';
+  EM_FAM_ORDER.forEach(function(k){ var f = EM_FAMS[k];
+    h += '<section class="card vs-tcat"><div class="fz-dom"><span class="fz-dot" style="background:'+f.col+'"></span>'+esc(f.n)+'</div>'+
+      EM_EMOS.filter(function(e){ return e.f===k; }).map(function(e){
+        return '<div class="vs-ti" id="er-ti-'+e.id+'"><div class="vs-ti-h"><b>'+esc(e.n)+'</b><button type="button" class="vs-link" data-er="mas:'+e.id+'" aria-expanded="'+(!!(state.erMas||{})[e.id])+'">'+iconSVG('book',13)+'<span>Conocer más</span></button></div>'+
+          ((state.erMas||{})[e.id] ? '<p class="er-mas">'+esc(ER_DESC[e.id] || e.def)+'</p>' : '')+
+          tvPctHTML('data-er-t="'+e.id+'"', D[e.id]!=null ? D[e.id] : null, 'No la siento', 'Mucho', e.n)+
+          (last && last.v[e.id]!=null ? '<p class="vs-prev">La última vez: '+last.v[e.id]+' %</p>' : '')+'</div>';
+      }).join('')+'</section>';
+  });
+  return h + '<div class="vs-savebar"><p class="vs-err" id="er-test-err" role="alert"></p>'+(erTests().length ? '<button type="button" class="btn" data-er="testno">Cancelar</button>' : '')+
+    '<button type="button" class="btn primary" data-er="testsave">'+iconSVG('check',15)+'<span>Guardar test</span></button></div>';
+}
+function erTestResHTML(){
+  var T = erTests(), L = T[T.length-1], P = T.length>1 ? T[T.length-2] : null;
+  var ids = Object.keys(L.v).sort(function(a, b){ return L.v[b]-L.v[a]; });
+  function lista(f){ var x = ids.filter(function(id){ return EM_EMO[id] && f(EM_EMO[id]); });
+    return '<ol class="vs-res">'+x.map(function(id, i){ var v = L.v[id], d = P && P.v[id]!=null ? v - P.v[id] : null;
+      return '<li><span class="vs-res-n">'+(i+1)+'</span><div class="vs-res-b"><div class="vs-res-h"><b>'+esc(EM_EMO[id].n)+'</b><span class="vs-res-p">'+v+' %'+(d ? ' <em class="'+(d>0 ? 'is-up' : 'is-down')+'">'+(d>0 ? '+' : '')+d+'</em>' : '')+'</span></div><span class="vs-bar"><i style="width:'+v+'%;background:'+EM_FAMS[EM_EMO[id].f].col+'"></i></span></div></li>'; }).join('')+'</ol>'; }
+  return '<section class="card vs-hero"><span class="fz-stepk">Tus resultados · test del '+esc(fzFDate(L.at.slice(0, 10)))+'</span><h2 class="val-hero-t">Tu punto de partida emocional</h2>'+
+    '<p>Ordenadas de más a menos presentes. Es una referencia para ver tu evolución, no un diagnóstico.</p>'+
+    '<div class="vs-actions"><button type="button" class="btn primary" data-diario-module-tab="registro">'+iconSVG('plus',14)+'<span>Hacer un registro</span></button><button type="button" class="btn" data-er="testnew">'+iconSVG('refresh',14)+'<span>Repetir el test</span></button></div></section>'+
+    '<div class="er-two"><section class="card"><h3>Agradables</h3>'+lista(function(e){ return e.v==="+"; })+'</section><section class="card"><h3>Difíciles</h3>'+lista(function(e){ return e.v!=="+"; })+'</section></div>'+
+    '<section class="card"><h3>Tus tests</h3><ul class="vs-hist">'+T.slice().reverse().map(function(t){ var k = Object.keys(t.v), neg = k.filter(function(id){ return EM_EMO[id] && EM_EMO[id].v!=="+"; });
+      return '<li><span>'+esc(fzFDate(t.at.slice(0, 10)))+'</span><b>'+Math.round(neg.reduce(function(a, id){ return a + t.v[id]; }, 0)/Math.max(1, neg.length))+' %</b><span class="sub">media de las emociones difíciles</span></li>'; }).join('')+'</ul></section>';
+}
+function erTestHTML(){ return erPasos('test') + (state.erTestOpen || !erTests().length ? erTestFormHTML() : erTestResHTML()); }
+
+/* ---------- 2 · Registro emocional ---------- */
+function erRegForm(){ return state.erReg = state.erReg || {cat:null, per:null, quien:"", emos:[], ints:{}, desc:""}; }
+function erRegHTML(){
+  var F = erRegForm(), m = erM(), C = F.cat ? ER_CAT[F.cat] : null, ed = !!F.editId;
+  var h = erPasos('registro') + '<section class="card'+(ed ? ' fz-editing' : '')+' er-reg"><span class="fz-stepk">'+(ed ? 'Editando un registro' : 'Nuevo registro')+'</span><h3>¿Qué has sentido estos días?</h3>'+
+    '<p class="sub">Registra las emociones que más se repiten o más te afectan, no todas. Así se construye tu mapa emocional.</p>'+
+    '<p class="fz-q">1. ¿En qué ámbito de tu vida?</p>'+erChips('reg:cat', ER_CATS.map(function(c){ return c.n; }), C ? C.n : null, true)+
+    (C && C.p.length ? '<p class="fz-q">2. ¿Con quién o con qué situación?</p>'+erChips('reg:per', C.p, F.per, true) : '')+
+    (C ? '<input type="text" class="fz-input" id="er-reg-quien" maxlength="80" placeholder="'+(C.p.length ? 'Otra persona o situación (opcional)' : '¿Con quién o con qué situación?')+'" value="'+esc(F.quien)+'" aria-label="Otra persona o situación">' : '')+
+    '<p class="fz-q">3. ¿Qué emociones? Puedes marcar varias</p>'+erEmoPick('reg:emos', F.emos)+
+    (F.emos.length ? '<p class="fz-q">4. ¿Cuánto te afecta cada una?</p>'+F.emos.map(function(id){ return '<div class="er-int"><b>'+esc(EM_EMO[id].n)+'</b>'+tvPctHTML('data-er-ri="'+id+'"', F.ints[id]!=null ? F.ints[id] : null, 'No me afecta', 'Me afecta muchísimo', EM_EMO[id].n)+'</div>'; }).join('') : '')+
+    '<p class="fz-q">5. ¿Qué ocurrió? (opcional)</p><textarea class="fz-input vd-ta" id="er-reg-desc" rows="3" maxlength="1500" placeholder="Qué pasó o qué situación lo provocó">'+esc(F.desc)+'</textarea>'+
+    '<div class="vs-savebar"><p class="vs-err" id="er-reg-err" role="alert"></p>'+(ed ? '<button type="button" class="btn" data-er="regcancel">Cancelar</button>' : '')+
+      '<button type="button" class="btn primary" data-er="regsave">'+iconSVG('check',15)+'<span>'+(ed ? 'Guardar cambios' : 'Guardar registro')+'</span></button></div></section>';
+  if(m.reg.length){
+    h += '<section class="card"><h3>Tus registros ('+m.reg.length+')</h3>'+m.reg.slice().reverse().slice(0, state.erRegAll ? 999 : 8).map(function(r){
+      return '<div class="er-ritem"><div class="er-ritem-h"><b>'+esc((ER_CAT[r.cat]||{}).n || 'Otros')+(r.per || r.quien ? ' · '+esc([r.per, r.quien].filter(Boolean).join(', ')) : '')+'</b><span class="fz-date">'+esc(fzFDate(r.date))+'</span></div>'+
+        '<div class="er-ritem-e">'+r.emos.map(function(e){ var E = EM_EMO[e.id]; return E ? '<span class="er-epill" style="--c:'+EM_FAMS[E.f].col+'">'+esc(E.n)+' <b>'+(e.i!=null ? e.i+' %' : '')+'</b></span>' : ''; }).join('')+'</div>'+
+        (r.desc ? '<p class="sub">'+esc(r.desc)+'</p>' : '')+
+        '<div class="er-ritem-a"><button type="button" class="vs-link is-strong" data-er="raizreg:'+r.id+'">'+iconSVG('sparkles',13)+'<span>Trabajar con el Método RAÍZ</span></button>'+
+        '<button type="button" class="vs-link" data-er="regedit:'+r.id+'">'+iconSVG('edit',13)+'<span>Editar</span></button><button type="button" class="vs-link is-danger" data-er="regdel:'+r.id+'">Eliminar</button></div></div>';
+    }).join('')+(m.reg.length>8 && !state.erRegAll ? '<button type="button" class="vs-link" data-er="regall">Ver los '+m.reg.length+' registros</button>' : '')+'</section>';
+  }
+  return h;
+}
+
+/* ---------- 3 · Tareas diarias: Método RAÍZ ---------- */
+function erPasos(view){
+  var P = [["test","Test"],["registro","Registro"],["hoy","Método RAÍZ"],["evolucion","Evolución"]];
+  return '<div class="er-top">'+erParaBtn()+'</div><ol class="vs-steps" aria-label="Cómo funciona">'+P.map(function(p, i){ return '<li class="'+(p[0]===view ? 'is-cur' : '')+'"><button type="button" data-diario-module-tab="'+p[0]+'"><span>'+(i+1)+'</span>'+p[1]+'</button></li>'; }).join('')+'</ol>';
+}
+function erHoyHTML(){
+  if(state.erCur){ var P = erP(state.erCur); if(P) return erPasos('hoy') + erProcHTML(P); state.erCur = null; }
+  var m = erM(), h = erPasos('hoy');
+  h += '<section class="card vs-hero"><span class="fz-stepk">Método RAÍZ · comprender para transformar</span><h2 class="val-hero-t">Trabaja una emoción concreta, en una situación concreta</h2>'+
+    '<p>Seis fases en tres sesiones cortas: <b>Identificar</b> y <b>Comprender</b>; <b>Descubrir</b> y <b>Cuestionar</b>; <b>Construir</b> y <b>Actuar</b>. Después, 15 días de práctica en tu vida real. Una pregunta cada vez, y siempre puedes responder «No lo sé todavía».</p>'+
+    '<div class="er-flow">'+ER_FASES.map(function(F){ return '<span><b>'+F.n+'</b>'+esc(F.t)+'</span>'; }).join('')+'</div></section>';
+  var act = m.raiz.filter(function(P){ return !P.eval; }), fin = m.raiz.filter(function(P){ return P.eval; });
+  if(act.length) h += '<section class="card"><h3>Tus procesos</h3><div class="er-plist">'+act.map(erProcRow).join('')+'</div></section>';
+  var regs = m.reg.slice().reverse().slice(0, 6);
+  h += '<section class="card"><h3>Empieza un proceso nuevo</h3>'+
+    (regs.length ? '<p class="fz-q">Desde tu registro</p><div class="er-plist">'+regs.map(function(r){ var e = r.emos.slice().sort(function(a, b){ return (b.i||0)-(a.i||0); })[0], E = e && EM_EMO[e.id];
+      return E ? '<button type="button" class="er-prow" data-er="raizreg:'+r.id+'"><span class="er-epill" style="--c:'+EM_FAMS[E.f].col+'">'+esc(E.n)+'</span><span class="er-prow-t">'+esc(r.per || r.quien || (ER_CAT[r.cat]||{}).n || '')+'</span><span class="sub">'+esc(fzFDate(r.date))+'</span>'+iconSVG('chevronRight',14)+'</button>' : ''; }).join('')+'</div>'
+      : '<p class="sub">Aún no tienes registros. Puedes registrar primero lo que sientes o elegir directamente una emoción.</p><button type="button" class="btn" data-diario-module-tab="registro">'+iconSVG('plus',14)+'<span>Hacer un registro</span></button>')+
+    '<p class="fz-q">O elige una emoción</p>'+erEmoPick('new:emo', state.erNewEmo ? [state.erNewEmo] : [])+
+    (state.erNewEmo ? '<div class="vs-savebar"><button type="button" class="btn primary" data-er="raiznew">'+iconSVG('play',14)+'<span>Empezar con '+esc(EM_EMO[state.erNewEmo].n)+'</span></button></div>' : '')+'</section>';
+  if(fin.length) h += '<section class="card"><h3>Procesos terminados</h3><div class="er-plist">'+fin.map(erProcRow).join('')+'</div></section>';
+  return h;
+}
+function erProcRow(P){
+  var E = EM_EMO[P.emo], st = erState(P), vis = erVis(P).filter(function(q){ return !q.opt; }), n = vis.filter(function(q){ return erHas(P, q); }).length;
+  var lab = st==="fin" ? 'Terminado' : st==="prac" ? 'Práctica · día '+erPracDay(P)+' de 15' : st==="plan" ? 'Plan listo' : 'Sesión '+(erSesDone(P, 2) ? 3 : erSesDone(P, 1) ? 2 : 1)+' de 3 · '+Math.round(n*100/Math.max(1, vis.length))+' %';
+  return '<button type="button" class="er-prow" data-er="open:'+P.id+'"><span class="er-epill" style="--c:'+(E ? EM_FAMS[E.f].col : '#888')+'">'+esc(E ? E.n : '')+'</span><span class="er-prow-t">'+esc(P.per || (ER_CAT[P.cat]||{}).n || 'Situación')+'</span><span class="vs-tag">'+esc(lab)+'</span>'+iconSVG('chevronRight',14)+'</button>';
+}
+function erProcHTML(P){
+  var st = erState(P), E = EM_EMO[P.emo];
+  var h = '<div class="vd-fhead"><button type="button" class="fz-link" data-er="close">'+iconSVG('chevronLeft',13)+' Todos los procesos</button></div>';
+  if(erRisk(P)) h += erSafeHTML("risk");
+  if(state.erStop===P.id) return h + erSafeHTML("stop") + '<section class="card"><div class="vs-actions"><button type="button" class="btn primary" data-er="goon">Seguir con el ejercicio</button><button type="button" class="btn" data-er="para">Hacer el ejercicio PARA</button></div></section>';
+  if(st==="raiz") return h + erQuestionHTML(P);
+  if(st==="plan") return h + erInformeHTML(P, true);
+  if(st==="prac") return h + erPracHTML(P);
+  return h + erFinalHTML(P);
+}
+function erQuestionHTML(P){
+  var vis = erVis(P), cur = ER_QI[P.qi] && vis.indexOf(ER_QI[P.qi])>=0 ? ER_QI[P.qi] : (vis.filter(function(q){ return !erHas(P, q); })[0] || vis[vis.length-1]);
+  P.qi = cur.id;
+  var F = ER_FASES[cur.f-1], ses = ER_SES[cur.f], sesQ = vis.filter(function(q){ return ER_SES[q.f]===ses; }), pos = sesQ.indexOf(cur), fq = vis.filter(function(q){ return q.f===cur.f; });
+  var first = fq.indexOf(cur)===0, v = (P.a || {})[cur.id], nudge = state.erNudge===cur.id, E = EM_EMO[P.emo];
+  var idx = vis.indexOf(cur), last = idx===vis.length-1, nextQ = vis[idx+1], endSes = !nextQ || ER_SES[nextQ.f]!==ses;
+  var h = '<section class="card er-qcard"><div class="er-qtop"><span class="er-epill" style="--c:'+(E ? EM_FAMS[E.f].col : '#888')+'">'+esc(E ? E.n : '')+'</span>'+(P.per ? '<span class="sub">'+esc(P.per)+'</span>' : '')+'</div>'+
+    '<div class="er-ses">'+[1,2,3].map(function(s){ return '<span class="'+(s===ses ? 'is-cur' : erSesDone(P, s) ? 'is-ok' : '')+'">Sesión '+s+'</span>'; }).join('')+'</div>'+
+    '<span class="vs-bar"><i style="width:'+Math.round((pos+1)*100/sesQ.length)+'%"></i></span>'+
+    '<span class="fz-stepk">Fase '+F.n+' · '+esc(F.t)+' · pregunta '+(pos+1)+' de '+sesQ.length+(cur.prof ? ' · para profundizar' : '')+(cur.opt ? ' · opcional' : '')+'</span>';
+  if(first){
+    var prevF = cur.f>1 ? ER_FASES[cur.f-2] : null, res = prevF ? vis.filter(function(q){ return q.f===prevF.n && erHas(P, q) && P.a[q.id]!==ER_NS; }).slice(0, 5) : [];
+    if(res.length) h += '<div class="er-sum"><p class="er-sum-t">Lo que descubriste en «'+esc(prevF.t)+'»</p><ul>'+res.map(function(q){ var t = erFmt(P.a[q.id], q); return '<li>'+esc(t.length>200 ? t.slice(0, 197)+'…' : t)+'</li>'; }).join('')+'</ul><p class="sub">¿Es así? Si algo no encaja, <button type="button" class="fz-link" data-er="go:'+res[0].id+'">vuelve y corrígelo</button>.</p></div>';
+    h += '<div class="er-fase"><b>'+esc(F.p)+'</b><p>'+esc(F.obj)+'</p></div>';
+  }
+  var ref = cur.id==="p4_hecho" ? erA(P, 'p2_hecho') : cur.id==="p6_dejar" ? erA(P, 'p1_hice') : cur.id==="p5_darme" ? null : cur.id==="p4_datos" ? erA(P, 'p2_signif') : null;
+  if(ref) h += '<p class="sub er-ref">Escribiste: <b>«'+esc(String(ref).slice(0, 240))+'»</b></p>';
+  h += '<h3 class="er-q" id="er-q">'+esc(erQText(cur, P))+'</h3>'+(cur.h ? '<p class="sub">'+esc(cur.h)+'</p>' : '');
+  if(nudge) h += '<div class="er-nudge"><b>No pasa nada si no lo sabes.</b> '+esc(cur.s || 'Prueba con lo primero que te venga, aunque sea una palabra.')+(cur.ej ? '<br><span class="sub">Ejemplo: '+esc(cur.ej)+'</span>' : '')+'</div>';
+  if(v===ER_NS) h += '<p class="er-ns">Marcaste «No lo sé todavía». Puedes responder ahora o seguir.</p>';
+  var val = v===ER_NS ? null : v;
+  if(cur.k==="text") h += (cur.pre ? '<p class="er-pre">'+esc(cur.pre)+'</p>' : '')+'<textarea class="fz-input vd-ta" rows="4" maxlength="2000" data-er-a="'+cur.id+'" aria-labelledby="er-q">'+esc(val || '')+'</textarea>'+
+    (cur.ej && !nudge ? '<details class="er-ej"><summary>Ver un ejemplo</summary><p class="sub">'+esc(cur.ej)+'</p></details>' : '');
+  else if(cur.k==="chips") h += erChips('a:'+cur.id, cur.o, val)+'<input type="text" class="fz-input" maxlength="120" data-er-ax="'+cur.id+'" placeholder="Otra (escríbela)" value="'+esc((P.ax || {})[cur.id] || '')+'" aria-label="Otra">';
+  else if(cur.k==="one") h += erChips('a1:'+cur.id, cur.o, val, true);
+  else if(cur.k==="emos") h += erEmoPick('a:'+cur.id, val);
+  else if(cur.k==="ints"){ var em = erA(P, 'p1_emos') || [P.emo]; h += em.map(function(id){ return EM_EMO[id] ? '<div class="er-int"><b>'+esc(EM_EMO[id].n)+'</b>'+tvPctHTML('data-er-ai="'+id+'"', (val || {})[id]!=null ? val[id] : null, 'Nada', 'Muchísimo', EM_EMO[id].n)+'</div>' : ''; }).join('');
+    if(val && Object.keys(val).some(function(k){ return val[k]>=90; })) h += '<div class="er-nudge">Está muy intensa. Antes de seguir, respira despacio un par de minutos. Si te desborda, para: puedes continuar más tarde.</div>'; }
+  else if(cur.k==="pct") h += tvPctHTML('data-er-ap="'+cur.id+'"', val, cur.lo, cur.hi, erQText(cur, P));
+  else if(cur.k==="two" || cur.k==="three"){ var arr = val || [], pre = cur.id==="p6_plan" && !val ? [erA(P, 'p1_sit') || '', (erA(P, 'p1_cuerpo') || []).join(', '), erA(P, 'p6_hare') || ''] : null;
+    h += cur.l.map(function(l, i){ return '<label class="er-two-f"><span>'+esc(l)+'</span><textarea class="fz-input vd-ta" rows="2" maxlength="800" data-er-an="'+cur.id+':'+i+'">'+esc(arr[i] || (pre ? pre[i] : '') || '')+'</textarea></label>'; }).join(''); }
+  else if(cur.k==="msg"){ var M = val || {}; h += erChips('msg:'+cur.id, ["Sí","No por ahora"], M.si, true);
+    if(M.si==="Sí"){ var f = M.f || [erA(P, 'p2_hecho') || '', E ? emLow(E.n) : '', (erA(P, 'p3_nec') || [])[0] ? emLow(erA(P, 'p3_nec')[0]) : '', ''];
+      h += '<div class="er-msg"><label>Cuando pasó…<textarea class="fz-input vd-ta" rows="2" data-er-am="0">'+esc(f[0])+'</textarea></label><label>…me sentí…<input type="text" class="fz-input" data-er-am="1" value="'+esc(f[1])+'"></label>'+
+        '<label>…porque necesito…<input type="text" class="fz-input" data-er-am="2" value="'+esc(f[2])+'"></label><label>Te pido…<textarea class="fz-input vd-ta" rows="2" data-er-am="3" placeholder="Una petición concreta">'+esc(f[3])+'</textarea></label></div>'; } }
+  h += '<div class="er-nav">'+(idx>0 ? '<button type="button" class="btn" data-er="prev">'+iconSVG('chevronLeft',14)+'<span>Anterior</span></button>' : '<span></span>')+
+    (!erHas(P, cur) || v===ER_NS ? '<button type="button" class="fz-link" data-er="ns">'+(nudge ? 'Sigo sin saberlo: continuar' : 'No lo sé todavía')+'</button>' : '<span></span>')+
+    '<button type="button" class="btn primary" data-er="'+(last ? 'raizfin' : 'next')+'">'+(last ? iconSVG('check',15)+'<span>Terminar y ver mi plan</span>' : endSes ? '<span>Terminar la sesión '+ses+'</span>'+iconSVG('chevronRight',14) : '<span>Siguiente</span>'+iconSVG('chevronRight',14))+'</button></div>'+
+    '<p class="vs-err" id="er-q-err" role="alert"></p>'+
+    '<button type="button" class="er-stop" data-er="stop">Me está costando demasiado: quiero parar</button></section>';
+  return h;
+}
+function erInformeHTML(P, cta){
+  var E = EM_EMO[P.emo], vis = erVis(P);
+  var h = '<section class="card vs-hero"><span class="fz-stepk">Tu plan · '+esc(E ? E.n : '')+(P.per ? ' · '+esc(P.per) : '')+'</span><h2 class="val-hero-t">Lo que has comprendido y lo que vas a hacer</h2>';
+  var A = function(id){ var q = ER_QI[id]; return erFmt(erA(P, id), q); };
+  var key = [["Situación", 'p1_sit'], ["Intensidad", 'p1_int'], ["Lo que pensaste", 'p2_pense'], ["Lo que necesitabas", 'p3_nec'], ["Tu nueva mirada", 'p5_frase'], ["Tu frase", 'p5_amable'], ["Tu plan", 'p6_plan']].filter(function(x){ return A(x[1]); });
+  h += '<dl class="er-dl">'+key.map(function(x){ return '<dt>'+esc(x[0])+'</dt><dd>'+esc(A(x[1]))+'</dd>'; }).join('')+'</dl>';
+  var c0 = erA(P, 'p4_cred0'), c1 = erA(P, 'p4_cred1');
+  if(c0!=null && c1!=null) h += '<p class="er-cred">Credibilidad del pensamiento: <b>'+c0+' %</b> → <b>'+c1+' %</b></p>';
+  var msg = erA(P, 'p6_msg'); if(msg && msg.si==="Sí") h += '<div class="er-sum"><p class="er-sum-t">Tu mensaje preparado</p><p>'+esc(erMsgText(msg))+'</p></div>';
+  var lim = erA(P, 'p6x_lim'); if(lim && lim.some(Boolean)) h += '<div class="er-sum"><p class="er-sum-t">Tu límite</p><p>'+esc(erFmt(lim, ER_QI.p6x_lim))+'</p></div>';
+  if(cta) h += '<div class="er-base"><p class="fz-q">Antes de empezar la práctica</p><b>¿Cuánto sabes reconocer esta emoción cuando aparece?</b>'+tvPctHTML('data-er-base="rec"', (P.base||{}).rec, 'Nada', 'Totalmente', 'Reconocer la emoción')+
+    '<b>¿Cuánto puedes regular tu respuesta cuando aparece?</b>'+tvPctHTML('data-er-base="reg"', (P.base||{}).reg, 'Nada', 'Totalmente', 'Regular la respuesta')+'<p class="vs-err" id="er-base-err" role="alert"></p></div>';
+  h += (cta ? '<div class="vs-actions"><button type="button" class="btn primary" data-er="pracstart">'+iconSVG('play',14)+'<span>Empezar los 15 días de práctica</span></button><button type="button" class="btn" data-er="go:p1_sit">Revisar respuestas</button></div>' : '')+'</section>';
+  h += '<section class="card"><details class="vs-det"><summary>Todas tus respuestas</summary>'+ER_FASES.map(function(F){ var qs = vis.filter(function(q){ return q.f===F.n; });
+    return '<h4 class="vs-h4">'+F.n+'. '+esc(F.t)+'</h4>'+qs.map(function(q){ var t = erHas(P, q) ? erFmt(P.a[q.id], q) : 'Pendiente'; return '<p><b>'+esc(erQText(q, P))+'</b><br>'+esc(t)+'</p>'; }).join(''); }).join('')+'</details></section>';
+  return h;
+}
+
+/* ---------- 15 días de práctica ---------- */
+function erPracHTML(P){
+  var hoy = fzToday(), day = erPracDay(P), days = erPracDays(P), D = (P.prac.d || {})[hoy], ck = state.erPd && state.erPd.id===P.id ? state.erPd : (state.erPd = {id:P.id, f:D ? JSON.parse(JSON.stringify(D)) : {}});
+  var F = ck.f, E = EM_EMO[P.emo], frase = erA(P, 'p5_amable'), plan = erA(P, 'p6_plan'), hare = erA(P, 'p6_hare');
+  var h = '<section class="card vs-hero"><span class="fz-stepk">Práctica · día '+day+' de 15 · '+esc(E ? E.n : '')+'</span><h2 class="val-hero-t">Lleva lo aprendido a tu vida real</h2>'+
+    '<p>No se trata de dejar de sentir '+esc(E ? emLow(E.n) : 'la emoción')+', sino de reconocerla y responder de otra manera.</p>'+
+    '<div class="er-days">'+Array.from({length:15}, function(_, i){ var dd = addDaysISO(P.prac.start, i), done = !!(P.prac.d || {})[dd]; return '<i class="'+(done ? 'is-ok' : '')+(dd===hoy ? ' is-today' : '')+'" title="Día '+(i+1)+'"></i>'; }).join('')+'</div>'+
+    '<div class="vs-kpis"><div><b>'+days.length+'</b><span>días registrados</span></div><div><b>'+(15-Math.min(15, day))+'</b><span>días por delante</span></div></div></section>';
+  h += '<section class="card er-recuerda"><h3>Tu recordatorio</h3>'+(frase ? '<p class="er-frase">«'+esc(frase)+'»</p>' : '')+(plan ? '<p class="sub"><b>Tu plan:</b> '+esc(erFmt(plan, ER_QI.p6_plan))+'</p>' : hare ? '<p class="sub"><b>Lo que harás:</b> '+esc(hare)+'</p>' : '')+erParaBtn()+'</section>';
+  h += '<section class="card vs-prac"><div class="vs-val-h"><div><span class="fz-stepk">Hoy · '+esc(fzFDate(hoy))+'</span><h3>'+(D ? 'Ya registraste hoy; puedes cambiarlo' : '¿Cómo fue hoy?')+'</h3></div></div>'+
+    '<div class="vs-q"><b>1. ¿Apareció hoy la situación que despierta esta emoción?</b>'+erChips('pd:apar', ["Sí","No"], F.apar, true)+'</div>';
+  if(F.apar==="Sí"){
+    h += '<div class="vs-q"><b>2. ¿Reconociste las señales del cuerpo que te avisan?</b>'+erChips('pd:senal', ["Sí","A medias","No"], F.senal, true)+'</div>'+
+      '<div class="vs-q"><b>3. ¿Aplicaste la nueva mirada que construiste?</b>'+erChips('pd:mirada', ["Sí","A medias","No"], F.mirada, true)+'</div>'+
+      '<div class="vs-q"><b>4. ¿Practicaste la respuesta que elegiste?</b>'+erChips('pd:resp', ["Sí","A medias","No"], F.resp, true)+'</div>'+
+      '<div class="vs-q"><b>5. ¿Qué sucedió y cómo reaccionaste?</b><textarea class="fz-input vd-ta" rows="3" data-er-pd="txt" maxlength="1500">'+esc(F.txt || '')+'</textarea></div>'+
+      '<div class="vs-q"><b>Intensidad de '+esc(E ? emLow(E.n) : 'la emoción')+'</b>'+tvPctHTML('data-er-pp="int"', F.int, 'Nada', 'Muchísimo', 'Intensidad')+'</div>'+
+      '<div class="vs-q"><b>6. ¿Conseguiste responder de manera diferente?</b>'+tvPctHTML('data-er-pp="dif"', F.dif, 'Nada', 'Totalmente', 'Respuesta diferente')+'</div>';
+  }
+  h += '<div class="vs-savebar"><p class="vs-err" id="er-pd-err" role="alert"></p><button type="button" class="btn primary" data-er="pdsave">'+iconSVG('check',15)+'<span>Guardar el día</span></button></div></section>';
+  if(day>=15 || days.length>=15) h += '<section class="card vs-hero"><h3>Has completado los 15 días</h3><p class="sub">Haz la evaluación final para comparar con cómo empezaste.</p><button type="button" class="btn primary" data-er="evalopen">Hacer la evaluación final</button></section>';
+  else h += '<section class="card"><button type="button" class="vs-link" data-er="evalopen">Hacer ya la evaluación final</button></section>';
+  if(state.erEvalOpen===P.id) h += erEvalFormHTML(P);
+  h += erInformeHTML(P, false);
+  return h;
+}
+function erEvalFormHTML(P){
+  var V = state.erEv = state.erEv && state.erEv.id===P.id ? state.erEv : {id:P.id, v:{}};
+  var it = [["int","Intensidad actual de la emoción","Nada","Muchísimo"],["cred","¿Cuánto crees ahora el pensamiento inicial?","No lo creo","Totalmente"],["rec","Tu capacidad para reconocer la emoción","Ninguna","Total"],["reg","Tu capacidad para regular tu respuesta","Ninguna","Total"]];
+  return '<section class="card vs-prac" id="er-eval"><h3>Evaluación final</h3><p class="sub">El éxito no se mide solo por sentir menos: también por comprenderte mejor y responder con más conciencia.</p>'+
+    it.map(function(x){ return '<div class="vs-q"><b>'+esc(x[1])+'</b>'+tvPctHTML('data-er-ev="'+x[0]+'"', V.v[x[0]], x[2], x[3], x[1])+'</div>'; }).join('')+
+    '<div class="vs-q"><b>¿Con qué frecuencia aparece ahora?</b>'+erChips('ev:frec', ER_FREC, V.v.frec, true)+'</div>'+
+    '<div class="vs-q"><b>Cambios en tu comportamiento</b><textarea class="fz-input vd-ta" rows="2" data-er-evt="camb">'+esc(V.v.camb || '')+'</textarea></div>'+
+    '<div class="vs-q"><b>Avances y dificultades</b><textarea class="fz-input vd-ta" rows="2" data-er-evt="avan">'+esc(V.v.avan || '')+'</textarea></div>'+
+    '<div class="vs-savebar"><p class="vs-err" id="er-ev-err" role="alert"></p><button type="button" class="btn primary" data-er="evalsave">'+iconSVG('check',15)+'<span>Guardar la evaluación</span></button></div></section>';
+}
+function erFinalHTML(P){
+  var E = EM_EMO[P.emo], v = P.eval, b = P.base || {};
+  function row(l, a, z, inv){ var d = (z!=null && a!=null) ? z - a : null, good = d==null ? '' : (inv ? d<0 : d>0) ? 'is-up' : d===0 ? '' : 'is-down';
+    return '<tr><th>'+esc(l)+'</th><td>'+(a!=null ? a+' %' : '—')+'</td><td>'+(z!=null ? z+' %' : '—')+'</td><td class="'+good+'">'+(d!=null ? (d>0 ? '+' : '')+d : '')+'</td></tr>'; }
+  return '<section class="card vs-hero"><span class="fz-stepk">Proceso terminado · '+esc(E ? E.n : '')+'</span><h2 class="val-hero-t">Tu evolución</h2><p>No se trata de dejar de sentir, sino de comprender lo que sientes para decidir cómo quieres actuar.</p>'+
+    '<table class="er-tab"><thead><tr><th></th><th>Al empezar</th><th>Ahora</th><th>Cambio</th></tr></thead><tbody>'+
+    row("Intensidad", erPrincipalInt(P), v.int, true)+row("Credibilidad del pensamiento", erA(P, 'p4_cred0'), v.cred, true)+row("Reconocer la emoción", b.rec, v.rec)+row("Regular tu respuesta", b.reg, v.reg)+'</tbody></table>'+
+    '<p class="sub">Frecuencia: '+esc(erA(P, 'p1_frec') || '—')+' → '+esc(v.frec || '—')+' · '+erPracDays(P).length+' días de práctica registrados</p>'+
+    (v.camb ? '<p><b>Cambios:</b> '+esc(v.camb)+'</p>' : '')+(v.avan ? '<p><b>Avances y dificultades:</b> '+esc(v.avan)+'</p>' : '')+'</section>'+erInformeHTML(P, false);
+}
+
+/* ---------- 4 · Evolución ---------- */
+function erEvoHTML(){
+  var m = erM(), R = m.reg, h = erPasos('evolucion');
+  if(!R.length && !m.raiz.length) return h + '<section class="card vs-empty"><h3>Aún no hay datos</h3><p class="sub">Tu evolución se construye con tus registros y tus procesos RAÍZ.</p><button type="button" class="btn primary" data-diario-module-tab="registro">Hacer un registro</button></section>';
+  var cnt = {}, sum = {}, per = {}, cat = {};
+  R.forEach(function(r){ r.emos.forEach(function(e){ if(!EM_EMO[e.id]) return; cnt[e.id] = (cnt[e.id]||0)+1; sum[e.id] = (sum[e.id]||0)+(e.i||0);
+    var who = r.per || r.quien; if(who){ var p = per[who] = per[who] || {n:0, e:{}}; p.n++; p.e[e.id] = (p.e[e.id]||0)+1; }
+    var c = cat[r.cat || 'otros'] = cat[r.cat || 'otros'] || {pos:0, neg:0}; if(EM_EMO[e.id].v==="+") c.pos += (e.i||0); else c.neg += (e.i||0); }); });
+  function bars(list, val, lab){ var mx = Math.max.apply(null, list.map(val).concat([1]));
+    return '<ul class="er-bars">'+list.map(function(id){ var E = EM_EMO[id]; return '<li><span>'+esc(E.n)+'</span><span class="vs-bar"><i style="width:'+(val(id)*100/mx)+'%;background:'+EM_FAMS[E.f].col+'"></i></span><b>'+lab(id)+'</b></li>'; }).join('')+'</ul>'; }
+  var fre = Object.keys(cnt).sort(function(a, b){ return cnt[b]-cnt[a]; }).slice(0, 8), inten = Object.keys(cnt).sort(function(a, b){ return sum[b]/cnt[b]-sum[a]/cnt[a]; }).slice(0, 8);
+  var neg = R.map(function(r){ var x = r.emos.filter(function(e){ return EM_EMO[e.id] && EM_EMO[e.id].v!=="+"; }); return x.length ? {l:fzFDate(r.date), y:Math.round(x.reduce(function(a, e){ return a+(e.i||0); }, 0)/x.length)} : null; }).filter(Boolean);
+  var fin = m.raiz.filter(function(P){ return P.eval; });
+  h += '<section class="card vs-hero"><span class="fz-stepk">Tu mapa emocional</span><h2 class="val-hero-t">Cómo se mueven tus emociones</h2>'+
+    '<div class="val-hero-stats"><div><b>'+R.length+'</b><span>registros</span></div><div><b>'+Object.keys(cnt).length+'</b><span>emociones distintas</span></div><div><b>'+m.raiz.length+'</b><span>procesos RAÍZ</span></div><div><b>'+fin.length+'</b><span>terminados</span></div></div></section>';
+  if(fre.length) h += '<div class="er-two"><section class="card"><h3>Las más frecuentes</h3>'+bars(fre, function(id){ return cnt[id]; }, function(id){ return cnt[id]+(cnt[id]===1 ? ' vez' : ' veces'); })+'</section>'+
+    '<section class="card"><h3>Las más intensas</h3>'+bars(inten, function(id){ return sum[id]/cnt[id]; }, function(id){ return Math.round(sum[id]/cnt[id])+' %'; })+'</section></div>';
+  var pk = Object.keys(per).sort(function(a, b){ return per[b].n-per[a].n; }).slice(0, 8);
+  if(pk.length) h += '<section class="card"><h3>Personas y situaciones</h3><ul class="er-per">'+pk.map(function(p){ var es = Object.keys(per[p].e).sort(function(a, b){ return per[p].e[b]-per[p].e[a]; }).slice(0, 3);
+    return '<li><b>'+esc(p)+'</b><span>'+es.map(function(id){ var E = EM_EMO[id]; return '<span class="er-epill" style="--c:'+EM_FAMS[E.f].col+'">'+esc(E.n)+(per[p].e[id]>1 ? ' ×'+per[p].e[id] : '')+'</span>'; }).join('')+'</span></li>'; }).join('')+'</ul></section>';
+  var ck = Object.keys(cat);
+  if(ck.length) h += '<section class="card"><h3>Ámbitos: bienestar y malestar</h3><p class="sub">Peso de las emociones agradables (verde) y difíciles (naranja) en cada ámbito.</p><ul class="er-cats">'+ck.map(function(k){ var c = cat[k], t = Math.max(1, c.pos + c.neg);
+    return '<li><span>'+esc((ER_CAT[k]||{}).n || k)+'</span><span class="er-split"><i class="is-pos" style="width:'+(c.pos*100/t)+'%"></i><i class="is-neg" style="width:'+(c.neg*100/t)+'%"></i></span></li>'; }).join('')+'</ul></section>';
+  if(neg.length) h += '<section class="card"><h3>Intensidad de las emociones difíciles</h3>'+vsLineSVG(neg, 0)+'</section>';
+  if(m.raiz.length) h += '<section class="card"><h3>Emociones trabajadas</h3><div class="er-plist">'+m.raiz.map(function(P){ var E = EM_EMO[P.emo], a = erPrincipalInt(P), z = P.eval ? P.eval.int : null;
+    return '<button type="button" class="er-prow" data-er="open:'+P.id+'"><span class="er-epill" style="--c:'+(E ? EM_FAMS[E.f].col : '#888')+'">'+esc(E ? E.n : '')+'</span><span class="er-prow-t">'+esc(P.per || '')+'</span><span class="sub">'+(a!=null ? a+' %' : '—')+(z!=null ? ' → '+z+' %' : '')+'</span>'+iconSVG('chevronRight',14)+'</button>'; }).join('')+'</div></section>';
+  return h;
+}
+
+/* ---------- Ejercicio PARA (acceso rápido) ---------- */
+function erParaOpen(){
+  var P = erM().raiz.filter(function(x){ return !x.eval && (erA(x, 'p5_amable') || erA(x, 'p6_hare')); }).slice(-1)[0];
+  var el = document.createElement('div'); el.className = 'er-para'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Ejercicio PARA');
+  var steps = [["P","Pausa","Detente unos segundos. Nombra lo que sientes y dónde lo notas.","Ej.: «Estoy notando frustración y tensión en la mandíbula»."],
+    ["A","Aire","Haz tres respiraciones lentas. Que el aire salga más despacio de lo que entra.",""],
+    ["R","Revisar","¿Qué ha pasado de verdad y qué estoy añadiendo con mi interpretación? ¿Qué necesito?",""],
+    ["A","Actuar","Elige cómo responder: tu frase preparada, pedir lo que necesitas, poner un límite o no entrar en la discusión.", P ? (erA(P, 'p5_amable') ? 'Tu frase: «'+erA(P, 'p5_amable')+'»' : 'Lo que harás: '+erA(P, 'p6_hare')) : ""]];
+  el.innerHTML = '<div class="er-para-in"><button type="button" class="er-para-x" data-er-para="x" aria-label="Cerrar">'+iconSVG('close',18)+'</button><span class="fz-stepk">Para una emoción intensa · 1 minuto</span><h2>Ejercicio PARA</h2>'+
+    steps.map(function(s, i){ return '<div class="er-para-s'+(i===0 ? ' is-on' : '')+'" data-s="'+i+'"><span class="er-para-l">'+s[0]+'</span><div><b>'+s[1]+'</b><p>'+esc(s[2])+'</p>'+(s[3] ? '<p class="sub">'+esc(s[3])+'</p>' : '')+(i===1 ? '<div class="er-breath" aria-hidden="true"><i></i></div>' : '')+'</div></div>'; }).join('')+
+    '<div class="er-para-nav"><button type="button" class="btn" data-er-para="prev">Anterior</button><button type="button" class="btn primary" data-er-para="next">Siguiente</button></div>'+
+    '<p class="sub er-para-foot">Crea un espacio entre lo que sucede y tu respuesta. Si piensas en hacerte daño, llama al 024; en una emergencia, al 112.</p></div>';
+  document.body.appendChild(el); el.__i = 0; var nx = el.querySelector('[data-er-para="next"]'); if(nx) nx.focus();
+  function show(){ el.querySelectorAll('.er-para-s').forEach(function(s, k){ s.classList.toggle('is-on', k===el.__i); }); el.querySelector('[data-er-para="next"]').textContent = el.__i===3 ? 'Terminar' : 'Siguiente'; el.querySelector('[data-er-para="prev"]').disabled = el.__i===0; }
+  show();
+  el.addEventListener('click', function(e){ var b = e.target.closest('[data-er-para]'); if(e.target===el) b = {getAttribute:function(){ return 'x'; }}; if(!b) return;
+    var a = b.getAttribute('data-er-para'); if(a==='x' || (a==='next' && el.__i===3)){ el.remove(); if(a==='next') tvToast('Bien hecho. Has creado un espacio para elegir tu respuesta.', 'ok'); return; }
+    el.__i = Math.max(0, Math.min(3, el.__i + (a==='next' ? 1 : -1))); show(); });
+  el.addEventListener('keydown', function(e){ if(e.key==='Escape') el.remove(); });
+}
+
+/* ---------- Inicio y descripción ---------- */
+emInicioCardsHTML = function(){
+  var IMG = "dev/Assets/Emociones.webp", m = erM(), T = erTests(), act = m.raiz.filter(function(P){ return !P.eval; });
+  return dccNavCardsHTML([
+    {id:"descripcion", title:"Descripción", cover:"Método RAÍZ", img:IMG, pos:"30% 50%", bg:"#cfd9ea", meta:"Cómo funciona", pct:null, k:"Paso 1", t:"Comprender para transformar", s:"3 min de lectura", foot:"Empieza aquí si es tu primera vez"},
+    {id:"test", title:"Test", cover:"30 emociones", img:IMG, pos:"50% 60%", bg:"#a9bcdc", meta:T.length ? ("Último: "+fzFDate(T[T.length-1].at.slice(0, 10))) : "Sin hacer", pct:T.length ? 100 : 0, k:"Paso 2", t:T.length ? "Tus resultados" : "Haz tu test", s:"Unos 6 minutos", foot:"Tu punto de partida"},
+    {id:"registro", title:"Registro", cover:"Tu mapa", img:IMG, pos:"40% 70%", bg:"#8ea3cc", meta:m.reg.length+(m.reg.length===1 ? " registro" : " registros"), pct:null, k:"Paso 3", t:"Qué sientes y con quién", s:"1 minuto cada vez", foot:"Ámbito, persona, emociones e intensidad"},
+    {id:"hoy", title:"Tareas diarias", cover:"Método RAÍZ", img:IMG, pos:"70% 45%", bg:"#6f86b8", meta:act.length ? (act.length+(act.length===1 ? " proceso en curso" : " procesos en curso")) : "Elige una emoción", pct:null, k:"Paso 4", t:"Seis fases y 15 días de práctica", s:"Tres sesiones cortas", foot:"Una pregunta cada vez"},
+    {id:"evolucion", title:"Evolución", cover:"Tu avance", img:IMG, pos:"50% 85%", bg:"#4f669c", meta:"Gráficas y resúmenes", pct:null, k:"Paso 5", t:"Tu mundo emocional", s:"Se llena solo", foot:"Con tus registros y tus procesos"},
+    {id:"actividades", title:"Meditaciones", cover:"Meditación", img:IMG, pos:"60% 40%", bg:"#dbe4f2", meta:"Meditaciones guiadas", pct:null, k:"Acompaña", t:EMOCIONES_MEDITACIONES[0].title, s:"Para cualquier momento", foot:"Calma el cuerpo antes de pensar"}
+  ]);
+};
+emInicioHTML = function(){
+  var m = erM(), T = erTests(), act = m.raiz.filter(function(P){ return !P.eval; }), hoy = fzToday();
+  var pr = act.filter(function(P){ return P.prac && !(P.prac.d || {})[hoy]; })[0];
+  var next = !T.length ? {t:"Empieza por el test", d:"Puntúa de 0 a 100 % cuánto están presentes en tu vida las 30 emociones.", go:"test", b:"Hacer el test"}
+    : !m.reg.length ? {t:"Registra lo que sientes", d:"Ámbito, persona o situación, emociones e intensidad.", go:"registro", b:"Hacer un registro"}
+    : pr ? {t:"Tu práctica de hoy", d:"Día "+erPracDay(pr)+" de 15 con "+(EM_EMO[pr.emo] ? emLow(EM_EMO[pr.emo].n) : 'tu emoción')+".", go:"hoy", b:"Practicar hoy"}
+    : act.length ? {t:"Sigue tu proceso RAÍZ", d:"Retoma donde lo dejaste.", go:"hoy", b:"Seguir"}
+    : {t:"Trabaja una emoción con el Método RAÍZ", d:"Elige una emoción de tu registro y entiéndela paso a paso.", go:"hoy", b:"Empezar"};
+  return diarioInicioCarouselHTML(emInicioCardsHTML(), "emociones")+
+    '<div class="val-page fz-page em-page vs-page er-page"><section class="card fz-next"><div class="fz-next-t"><h3>'+esc(next.t)+'</h3><p class="sub">'+esc(next.d)+'</p></div>'+
+    '<button type="button" class="btn primary" data-diario-module-tab="'+next.go+'">'+esc(next.b)+'</button></section>'+erPasos('')+'</div>';
+};
+emDescripcionHTML = function(){
+  function paso(n, t, d, go){ return '<li class="fz-step"><span class="val-step-n">'+n+'</span><div><b>'+esc(t)+'</b><p class="sub">'+esc(d)+'</p><button type="button" class="fz-link" data-diario-module-tab="'+go+'">Ir a '+esc(t)+' '+iconSVG('chevronRight',13)+'</button></div></li>'; }
+  return '<section class="card val-hero"><h2 class="val-hero-t">Comprender lo que sientes para decidir cómo actuar</h2>'+
+    '<p>No se trata solo de saber si te sientes bien o mal. Se trata de entender qué emociones aparecen, en qué situaciones, qué significado les das, qué necesidades hay detrás y cómo responder de una manera más consciente.</p>'+
+    '<button type="button" class="btn primary" data-diario-module-tab="'+(erTests().length ? 'registro' : 'test')+'">'+iconSVG('play',14)+'<span>'+(erTests().length ? 'Seguir' : 'Empezar por el test')+'</span></button></section>'+
+    '<section class="card"><h3>Cómo funciona</h3><ol class="fz-steps">'+
+      paso(1, "Test", "Puntúas de 0 a 100 % cuánto están presentes en tu vida las 30 emociones. Cada una tiene «Conocer más».", "test")+
+      paso(2, "Registro", "Anotas lo que sientes en cada ámbito de tu vida: con quién o con qué, qué emociones y con qué intensidad. Así se dibuja tu mapa emocional.", "registro")+
+      paso(3, "Tareas diarias: Método RAÍZ", "Eliges una emoción concreta y la trabajas en seis fases y tres sesiones: Identificar, Comprender, Descubrir, Cuestionar, Construir y Actuar.", "hoy")+
+      paso(4, "15 días de práctica", "Llevas a tu vida real la nueva mirada y la respuesta que elegiste, y al final comparas cómo empezaste y cómo estás.", "hoy")+
+      paso(5, "Evolución", "Tus emociones más frecuentes e intensas, con quién aparecen, qué ámbitos te dan bienestar o malestar y cómo cambian.", "evolucion")+
+    '</ol></section>'+
+    '<section class="card"><h3>Ejercicio PARA</h3><p class="sub">Para el momento en que una emoción se dispara: <b>P</b>ausa, <b>A</b>ire, <b>R</b>evisar y <b>A</b>ctuar. Tienes el botón siempre arriba.</p>'+erParaBtn()+'</section>'+
+    '<section class="card em-support"><p class="sub" style="margin:0">Es una herramienta de autoconocimiento: no es un diagnóstico ni sustituye a un profesional. Si piensas en hacerte daño, llama al <b>024</b>; en una emergencia, al <b>112</b>; si sufres maltrato, al <b>016</b>.</p></section>';
+};
+
+/* ---------- Pintar ---------- */
+(function(){
+  var prev = renderEmociones;
+  renderEmociones = function(){
+    var view = emView();
+    if(view==="hoyant"){ state.diarioModuleViewBySubtab["diarioSubtab:emociones"] = "hoyant"; }
+    if(["test","registro","hoy","evolucion"].indexOf(view)<0 || !state.emocionesMemLoaded){ var r = prev.apply(this, arguments); erAfter(view); return r; }
+    var body = view==="test" ? erTestHTML() : view==="registro" ? erRegHTML() : view==="evolucion" ? erEvoHTML() : erHoyHTML();
+    $("#main").innerHTML = emHeadHTML(view) + '<div class="val-page fz-page em-page vs-page er-page is-'+view+'">'+body+'</div>';
+    wireSubnavDropdowns(); wireDiarioModuleTabs(renderEmociones); wireFzDropdown();
+    try{ p12Apply("emociones"); }catch(e){ console.error(e); }
+    erAfter(view);
+  };
+})();
+function erAfter(view){
+  if(view==="descripcion" || view==="inicio"){ /* el botón PARA de la descripción usa el mismo manejador */ }
+  if(state.erFocusQ){ state.erFocusQ = false; var q = document.getElementById('er-q'); if(q){ var c = q.closest('.er-qcard'); if(c) c.scrollIntoView({block:'start'}); } }
+}
+function erHere(){ return state.activeTab==="diario" && state.diarioSubtab==="emociones"; }
+function erRe(){ emRerender(); }
+function erGoQ(P, id){ P.qi = id; state.erNudge = null; state.erFocusQ = true; emPersistSoon(); erRe(); }
+function erGo(tab){ state.diarioModuleViewBySubtab = state.diarioModuleViewBySubtab || {}; state.diarioModuleViewBySubtab["diarioSubtab:emociones"] = tab; renderEmociones(); window.scrollTo(0, 0); }
+function erNewProc(emo, r){
+  var P = {id:erUid('p'), emo:emo, cat:r ? r.cat : null, per:r ? (r.per || r.quien || null) : null, regId:r ? r.id : null, start:fzToday(), a:{}, ax:{}};
+  P.a.p1_emos = r ? r.emos.map(function(e){ return e.id; }) : [emo];
+  if(r){ var I = {}; r.emos.forEach(function(e){ if(e.i!=null) I[e.id] = e.i; }); if(Object.keys(I).length) P.a.p1_int = I; if(r.desc) P.a.p1_sit = r.desc; }
+  erM().raiz.push(P); emPersist(); state.erCur = P.id; state.erNewEmo = null; state.erFocusQ = true; return P;
+}
+
+/* ---------- Acciones ---------- */
+document.addEventListener('click', function(e){
+  var t = e.target && e.target.closest ? e.target : null; if(!t || !erHere()) return;
+  var main = document.getElementById('main'); if(!main) return;
+  var para = t.closest('[data-er="para"]'); if(para && main.contains(para)){ erParaOpen(); return; }
+  var ch = t.closest('[data-er-chip]'), em = t.closest('[data-er-emo]'), b = t.closest('[data-er]');
+  if(!(ch || em || b) || !main.contains(ch || em || b)) return;
+  var m = erM(), P = state.erCur ? erP(state.erCur) : null;
+  if(em){
+    var key = em.getAttribute('data-er-emo'), id = em.getAttribute('data-er-v');
+    if(key==="reg:emos"){ var F = erRegForm(), i = F.emos.indexOf(id); if(i>=0){ F.emos.splice(i, 1); delete F.ints[id]; } else F.emos.push(id); erRe(); return; }
+    if(key==="new:emo"){ state.erNewEmo = state.erNewEmo===id ? null : id; erRe(); return; }
+    if(key.indexOf('a:')===0 && P){ var qid = key.slice(2), arr = (P.a[qid] && P.a[qid]!==ER_NS) ? P.a[qid] : [], j = arr.indexOf(id); if(j>=0) arr.splice(j, 1); else arr.push(id); P.a[qid] = arr; emPersistSoon(); erRe(); return; }
+    return;
+  }
+  if(ch){
+    var k = ch.getAttribute('data-er-chip'), v = ch.getAttribute('data-er-v'), one = ch.hasAttribute('data-er-one');
+    if(k==="reg:cat"){ var c = ER_CATS.filter(function(x){ return x.n===v; })[0], F2 = erRegForm(); F2.cat = F2.cat===c.id ? null : c.id; F2.per = null; erRe(); return; }
+    if(k==="reg:per"){ var F3 = erRegForm(); F3.per = F3.per===v ? null : v; erRe(); return; }
+    if(k.indexOf('pd:')===0){ var pd = state.erPd; if(pd){ var f = k.slice(3); pd.f[f] = pd.f[f]===v ? null : v; erRe(); } return; }
+    if(k==="ev:frec"){ var ev = state.erEv; if(ev){ ev.v.frec = ev.v.frec===v ? null : v; erRe(); } return; }
+    if(!P) return;
+    if(k.indexOf('msg:')===0){ var qm = k.slice(4), M = (P.a[qm] && P.a[qm]!==ER_NS) ? P.a[qm] : {}; M.si = M.si===v ? null : v; P.a[qm] = M; emPersistSoon(); erRe(); return; }
+    var q2 = k.slice(k.indexOf(':')+1);
+    if(one){ P.a[q2] = P.a[q2]===v ? null : v; }
+    else { var A2 = (P.a[q2] && P.a[q2]!==ER_NS) ? P.a[q2] : [], j2 = A2.indexOf(v); if(j2>=0) A2.splice(j2, 1); else A2.push(v); P.a[q2] = A2; }
+    emPersistSoon(); erRe(); return;
+  }
+  var a = b.getAttribute('data-er').split(':'), x = a.slice(1).join(':');
+  switch(a[0]){
+    case "mas": state.erMas = Object.assign({}, state.erMas || {}); state.erMas[x] = !state.erMas[x]; erRe(); return;
+    case "testnew": state.erTestOpen = true; state.erDraft = {}; erGo("test"); return;
+    case "testno": state.erTestOpen = false; state.erDraft = {}; erGo("test"); return;
+    case "testsave":
+      var D = state.erDraft || {}, falta = EM_EMOS.filter(function(e2){ return D[e2.id]==null; });
+      if(falta.length){ var er = document.getElementById('er-test-err'); if(er) er.textContent = 'Te '+(falta.length===1 ? 'falta 1 emoción' : 'faltan '+falta.length+' emociones')+'. Empieza por '+falta[0].n+'.'; var q = document.getElementById('er-ti-'+falta[0].id); if(q) q.scrollIntoView({block:'center', behavior:'smooth'}); return; }
+      m.t2.push({at:nowISO(), v:JSON.parse(JSON.stringify(D))}); state.erDraft = {}; state.erTestOpen = false; emPersist(); tvToast("Test guardado", "ok"); erGo("test"); return;
+    case "regsave":
+      var R = erRegForm(), err = document.getElementById('er-reg-err');
+      if(!R.cat){ if(err) err.textContent = 'Elige el ámbito de tu vida.'; return; }
+      if(!R.emos.length){ if(err) err.textContent = 'Marca al menos una emoción.'; return; }
+      var sinI = R.emos.filter(function(id){ return R.ints[id]==null; }); if(sinI.length){ if(err) err.textContent = 'Indica cuánto te afecta '+emLow(EM_EMO[sinI[0]].n)+'.'; return; }
+      var rec = {id:R.editId || erUid('g'), date:R.date || fzToday(), cat:R.cat, per:R.per, quien:String(R.quien || '').trim(), emos:R.emos.map(function(id){ return {id:id, i:R.ints[id]}; }), desc:String(R.desc || '').trim(), at:nowISO()};
+      if(R.editId) m.reg = m.reg.map(function(z){ return z.id===R.editId ? rec : z; }); else m.reg.push(rec);
+      state.erReg = null; emPersist(); tvToast(R.editId ? "Registro actualizado" : "Registro guardado", "ok"); erRe(); return;
+    case "regcancel": state.erReg = null; erRe(); return;
+    case "regall": state.erRegAll = true; erRe(); return;
+    case "regedit": var r0 = m.reg.filter(function(z){ return z.id===x; })[0]; if(!r0) return;
+      var I0 = {}; r0.emos.forEach(function(e3){ I0[e3.id] = e3.i; }); state.erReg = {editId:r0.id, date:r0.date, cat:r0.cat, per:r0.per, quien:r0.quien || '', emos:r0.emos.map(function(e3){ return e3.id; }), ints:I0, desc:r0.desc || ''}; erRe(); window.scrollTo(0, 0); return;
+    case "regdel": armDangerButton(b, '¿Eliminar?', function(){ m.reg = m.reg.filter(function(z){ return z.id!==x; }); emPersist(); erRe(); }); return;
+    case "raizreg": var r1 = m.reg.filter(function(z){ return z.id===x; })[0]; if(!r1) return; var top = r1.emos.slice().sort(function(p, q3){ return (q3.i||0)-(p.i||0); })[0]; erNewProc(top.id, r1); erGo("hoy"); return;
+    case "raiznew": if(!state.erNewEmo) return; erNewProc(state.erNewEmo, null); erRe(); return;
+    case "open": state.erCur = x; state.erStop = null; state.erPd = null; erGo("hoy"); return;
+    case "close": state.erCur = null; erRe(); window.scrollTo(0, 0); return;
+    case "stop": if(P){ state.erStop = P.id; erRe(); window.scrollTo(0, 0); } return;
+    case "goon": state.erStop = null; erRe(); return;
+    case "go": if(P){ P.raizFin = null; erGoQ(P, x); } return;
+    case "ns": if(!P) return; var cq = ER_QI[P.qi];
+      if(state.erNudge!==cq.id){ state.erNudge = cq.id; erRe(); return; }
+      if(!erHas(P, cq)) P.a[cq.id] = ER_NS; /* sigue */
+    /* falls through */
+    case "next": if(!P) return; var vis = erVis(P), cur = ER_QI[P.qi], idx = vis.indexOf(cur);
+      if(a[0]==="next" && cur.f===1 && ['p1_sit','p1_emos','p1_int'].indexOf(cur.id)>=0 && !erHas(P, cur)){ var e1 = document.getElementById('er-q-err'); if(e1) e1.textContent = 'Esta es necesaria para seguir. Si no la sabes, pulsa «No lo sé todavía».'; return; }
+      var nq = vis[idx+1]; if(!nq) return;
+      if(ER_SES[nq.f]!==ER_SES[cur.f]){ tvToast("Sesión "+ER_SES[cur.f]+" terminada. Puedes seguir ahora o volver otro día.", "ok"); }
+      erGoQ(P, nq.id); return;
+    case "prev": if(!P) return; var vs2 = erVis(P), i2 = vs2.indexOf(ER_QI[P.qi]); if(i2>0) erGoQ(P, vs2[i2-1].id); return;
+    case "raizfin": if(!P) return; var pend = erVis(P).filter(function(q4){ return !q4.opt && !erHas(P, q4); });
+      if(pend.length){ var e2 = document.getElementById('er-q-err'); if(e2) e2.innerHTML = 'Te '+(pend.length===1 ? 'queda 1 pregunta' : 'quedan '+pend.length+' preguntas')+'. <button type="button" class="fz-link" data-er="go:'+pend[0].id+'">Ir a la primera</button>'; return; }
+      P.raizFin = nowISO(); emPersist(); tvToast("¡Método RAÍZ completado! Este es tu plan.", "ok"); erRe(); window.scrollTo(0, 0); return;
+    case "pracstart": if(!P) return; var B = P.base || {}; if(B.rec==null || B.reg==null){ var be = document.getElementById('er-base-err'); if(be) be.textContent = 'Mueve las dos barras: así podrás comparar al final.'; return; } P.prac = {start:fzToday(), d:{}}; emPersist(); state.erPd = null; tvToast("Empiezan tus 15 días de práctica", "ok"); erRe(); window.scrollTo(0, 0); return;
+    case "pdsave": if(!P || !state.erPd) return; var pf = state.erPd.f, pe = document.getElementById('er-pd-err');
+      if(!pf.apar){ if(pe) pe.textContent = 'Indica si apareció hoy la situación.'; return; }
+      if(pf.apar==="Sí" && pf.int==null){ if(pe) pe.textContent = 'Marca la intensidad de hoy.'; return; }
+      P.prac.d = P.prac.d || {}; P.prac.d[fzToday()] = JSON.parse(JSON.stringify(pf)); P.prac.d[fzToday()].at = nowISO();
+      state.erPd = null; emPersist(); tvToast("Día guardado", "ok"); erRe(); return;
+    case "evalopen": if(!P) return; state.erEvalOpen = P.id; erRe(); setTimeout(function(){ var ev2 = document.getElementById('er-eval'); if(ev2) ev2.scrollIntoView({block:'start'}); }, 60); return;
+    case "evalsave": if(!P || !state.erEv) return; var V = state.erEv.v, ee = document.getElementById('er-ev-err');
+      var miss = ["int","cred","rec","reg"].filter(function(k2){ return V[k2]==null; }); if(miss.length){ if(ee) ee.textContent = 'Mueve las cuatro barras.'; return; }
+      P.eval = JSON.parse(JSON.stringify(V)); P.eval.at = nowISO(); state.erEv = null; state.erEvalOpen = null; emPersist(); tvToast("Evaluación guardada", "ok"); erRe(); window.scrollTo(0, 0); return;
+  }
+});
+document.addEventListener('input', function(e){
+  var el = e.target; if(!el || !el.getAttribute || !erHere()) return;
+  var P = state.erCur ? erP(state.erCur) : null, v;
+  if((v = el.getAttribute('data-er-t'))){ var D = state.erDraft = state.erDraft || {}; D[v] = +el.value; var n = document.getElementById('er-n'); if(n){ var c = Object.keys(D).length; n.textContent = c; var bi = n.parentNode.querySelector('.vs-bar i'); if(bi) bi.style.width = (c*100/30)+'%'; } return; }
+  if((v = el.getAttribute('data-er-ri'))){ erRegForm().ints[v] = +el.value; return; }
+  if(el.id==="er-reg-quien"){ erRegForm().quien = el.value; return; }
+  if(el.id==="er-reg-desc"){ erRegForm().desc = el.value; return; }
+  if((v = el.getAttribute('data-er-pd'))){ if(state.erPd) state.erPd.f[v] = el.value; return; }
+  if((v = el.getAttribute('data-er-pp'))){ if(state.erPd) state.erPd.f[v] = +el.value; return; }
+  if((v = el.getAttribute('data-er-ev'))){ if(state.erEv) state.erEv.v[v] = +el.value; return; }
+  if((v = el.getAttribute('data-er-evt'))){ if(state.erEv) state.erEv.v[v] = el.value; return; }
+  if(!P) return;
+  if((v = el.getAttribute('data-er-base'))){ P.base = P.base || {}; P.base[v] = +el.value; var be2 = document.getElementById('er-base-err'); if(be2) be2.textContent = ''; emPersistSoon(); return; }
+  if((v = el.getAttribute('data-er-a'))){ P.a[v] = el.value; emPersistSoon(); return; }
+  if((v = el.getAttribute('data-er-ax'))){ P.ax = P.ax || {}; P.ax[v] = el.value; var arr = (P.a[v] && P.a[v]!==ER_NS) ? P.a[v].filter(function(z){ return ER_QI[v].o.indexOf(z)>=0; }) : []; if(el.value.trim()) arr.push(el.value.trim()); P.a[v] = arr; emPersistSoon(); return; }
+  if((v = el.getAttribute('data-er-ai'))){ var I = (P.a.p1_int && P.a.p1_int!==ER_NS) ? P.a.p1_int : {}; I[v] = +el.value; P.a.p1_int = I; emPersistSoon(); return; }
+  if((v = el.getAttribute('data-er-ap'))){ P.a[v] = +el.value; emPersistSoon(); return; }
+  if((v = el.getAttribute('data-er-an'))){ var p = v.split(':'), q = ER_QI[p[0]], A = (P.a[p[0]] && P.a[p[0]]!==ER_NS) ? P.a[p[0]] : q.l.map(function(){ return ''; });
+    if(p[0]==="p6_plan" && !P.a.p6_plan){ document.querySelectorAll('[data-er-an^="p6_plan:"]').forEach(function(t2){ A[+t2.getAttribute('data-er-an').split(':')[1]] = t2.value; }); }
+    A[+p[1]] = el.value; P.a[p[0]] = A; emPersistSoon(); return; }
+  if((v = el.getAttribute('data-er-am'))!=null){ var qm = P.qi, M = (P.a[qm] && P.a[qm]!==ER_NS) ? P.a[qm] : {si:"Sí"};
+    if(!M.f){ M.f = []; document.querySelectorAll('[data-er-am]').forEach(function(t3){ M.f[+t3.getAttribute('data-er-am')] = t3.value; }); }
+    M.f[+v] = el.value; P.a[qm] = M; emPersistSoon(); return; }
+}, true);
+/* Un toque en la barra también cuenta */
+document.addEventListener('click', function(e){ var r = e.target; if(r && r.type==="range" && r.closest && r.closest('.er-page')) r.dispatchEvent(new Event('input', {bubbles:true})); }, true);
+/* ==== 16 dic · Tareas diarias › Creencias: rediseño UX/UI ====
+   Mismos datos y mismas acciones (config/creencias), con otra forma de verlos:
+   - Test: los 6 ámbitos como apartados plegables, filas compactas, información en un desplegable que no mueve
+     la página y barra de guardado siempre visible.
+   - Registro → «Tu mapa de creencias»: media por ámbito (y cambio respecto al test anterior), las tres
+     afirmaciones por las que conviene empezar y el resto en tres grupos: por fortalecer, en camino y fortalezas.
+   - Tareas diarias: tres pasos visibles (elegir, ejercicio y registro diario), la afirmación en grande,
+     barras de 0 a 100 % en lugar de 11 botones y un «banco de pruebas» con todo lo que ya demostraste.
+   - Evaluación: el mapa por ámbito comparando tu primer test con el último. */
+
+function cvAmbitos(scores){
+  return crmCats().map(function(cat){
+    var vals = cat.items.map(function(it){ return scores && scores[it.id]!==undefined ? p17P(scores[it.id]) : null; }).filter(function(v){ return v!==null; });
+    return {id:cat.id || cat.titulo, n:cat.titulo.replace(/^Creencias sobre /, "").replace(/^./, function(c){ return c.toUpperCase(); }), total:cat.items.length, resp:vals.length, avg:vals.length ? Math.round(vals.reduce(function(a, b){ return a+b; }, 0)/vals.length) : null};
+  });
+}
+function cvBar(p, col){ return '<span class="vs-bar"><i style="width:'+Math.max(0, Math.min(100, p||0))+'%;background:'+col+'"></i></span>'; }
+function cvRing(p, size, col, inner){
+  var r = 44, c = 2*Math.PI*r;
+  return '<span class="cv-ring" style="--s:'+size+'px"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="'+r+'" class="cv-ring-t"/><circle cx="50" cy="50" r="'+r+'" class="cv-ring-a" stroke="'+col+'" stroke-dasharray="'+(Math.max(0, Math.min(100, p))/100*c).toFixed(1)+' '+c.toFixed(1)+'" transform="rotate(-90 50 50)"/></svg><b>'+inner+'</b></span>';
+}
+function cvPasos(view){
+  var P = [["test","Test"],["mis","Registro"],["hoy","Tareas diarias"],["ejercicios","Ejercicio"],["resultados","Evaluación"]];
+  return '<ol class="vs-steps cv-steps" aria-label="Cómo funciona">'+P.map(function(p, i){ return '<li class="'+(p[0]===view ? 'is-cur' : '')+'"><button type="button" data-diario-module-tab="'+p[0]+'"><span>'+(i+1)+'</span>'+p[1]+'</button></li>'; }).join('')+'</ol>';
+}
+
+/* ---------- Test ---------- */
+crmTestHTML = function(){
+  var sc = crmTestScores(), tot = crmTestTotal(), nn = crmTestN(), hist = crmTestHist(), A = cvAmbitos(sc), firstOpen = -1;
+  A.forEach(function(a, i){ if(firstOpen<0 && a.resp<a.total) firstOpen = i; });
+  var h = cvPasos('test') + '<section class="card vs-hero"><span class="fz-stepk">Test · '+tot+' afirmaciones en '+A.length+' ámbitos</span><h2 class="val-hero-t">¿Cuánto crees hoy cada afirmación?</h2>'+
+    '<p>Mueve cada barra según cuánto te identificas de verdad, no cuánto te gustaría. Las que salgan más bajas son las que más conviene trabajar.</p>'+
+    '<div class="cv-legend"><span><b>0 %</b> No me identifico</span><span><b>100 %</b> Me identifico plenamente</span></div></section>';
+  crmCats().forEach(function(cat, ci){
+    var a = A[ci];
+    h += '<details class="card cv-amb"'+(ci===(firstOpen<0 ? 0 : firstOpen) ? ' open' : '')+' data-cv-amb="'+ci+'"><summary><span class="cv-amb-t"><b>'+esc(a.n)+'</b><span class="sub"><span class="cv-amb-n">'+a.resp+'</span> de '+a.total+' respondidas</span></span>'+
+      '<span class="cv-amb-p">'+(a.avg!==null ? a.avg+' %' : '')+'</span>'+iconSVG('chevronDown',16)+'</summary><div class="cv-amb-b">'+
+      cat.items.map(function(it){
+        var has = sc[it.id]!==undefined, v = has ? p17P(sc[it.id]) : 50, qid = 'p17-q-'+it.id;
+        var info = TV_SUG_FIELDS.filter(function(f){ return it[f[0]]; });
+        return '<div class="crm-ti p17-ti cv-ti'+(has ? ' is-done' : '')+'"><div class="cv-ti-h"><b id="'+qid+'">'+esc(p17Pos(it))+'</b>'+
+            '<details class="cv-info"><summary aria-label="Más información">'+iconSVG('book',14)+'<span>De dónde viene</span></summary><div class="cv-info-b"><p class="sub">Mide la creencia limitante «'+esc(it.texto)+'».</p>'+
+            info.map(function(f){ return '<p><b>'+esc(f[1])+':</b> '+esc(it[f[0]])+'</p>'; }).join('')+'</div></details></div>'+
+          '<div class="p17-rng cv-rng"><input type="range" min="0" max="100" step="1" value="'+v+'" data-p17-r="'+esc(it.id)+'" aria-labelledby="'+qid+'" style="--p:'+v+'%"><output class="p17-num">'+(has ? v+' %' : '—')+'</output></div></div>';
+      }).join('')+'</div></details>';
+  });
+  h += '<div class="vs-savebar cv-savebar"><div class="cv-sb-p"><b id="p17-tn">'+nn+' de '+tot+' respondidas</b><span class="vs-bar"><i id="p17-tbar" style="width:'+(tot ? Math.round(nn*100/tot) : 0)+'%"></i></span></div>'+
+    (hist.length && nn ? '<button type="button" class="btn" data-crm="treset:0">Empezar de cero</button>' : '')+
+    '<button type="button" class="btn primary" data-crm="tsave:0"'+(nn ? '' : ' disabled')+'>'+iconSVG('check',15)+'<span>Guardar test</span></button></div>';
+  if(hist.length){
+    h += '<details class="card cv-hist"><summary><b>Tu historial de tests ('+hist.length+')</b>'+iconSVG('chevronDown',16)+'</summary>'+
+      (hist.length>1 ? vsLineSVG(hist.map(function(t){ return {l:fzFDate(t.date), y:p17P(crmTestStats(t.scores).avg)}; }), 0) : '')+
+      '<ul class="vs-hist">'+hist.slice().reverse().map(function(t){ var st = crmTestStats(t.scores); return '<li><span>'+esc(fzFDate(t.date))+'</span><b>'+p17P(st.avg)+' %</b><span class="sub">'+st.lim+' por fortalecer · '+st.n+' respondidas</span></li>'; }).join('')+'</ul></details>';
+  }
+  return h;
+};
+/* El contador de cada ámbito se actualiza al responder, sin repintar */
+document.addEventListener('change', function(e){
+  var r = e.target; if(!r || !r.getAttribute || !r.getAttribute('data-p17-r')) return;
+  setTimeout(function(){
+    var sc = crmTestScores(), A = cvAmbitos(sc);
+    document.querySelectorAll('[data-cv-amb]').forEach(function(d){ var a = A[+d.getAttribute('data-cv-amb')]; if(!a) return; var n = d.querySelector('.cv-amb-n'), p = d.querySelector('.cv-amb-p'); if(n) n.textContent = a.resp; if(p) p.textContent = a.avg!==null ? a.avg+' %' : ''; });
+    var b = document.getElementById('p17-tn'); if(b) b.textContent = crmTestN()+' de '+crmTestTotal()+' respondidas';
+  }, 0);
+});
+
+/* ---------- Registro → Tu mapa de creencias ---------- */
+function cvRow(x){
+  var key = x.c ? 'c:'+x.c.id : 's:'+x.it.id, name = x.it ? p17Pos(x.it) : x.c.texto, prog = x.c ? p17Prog(x.c.id) : 0, col = x.pct!=null ? crmPctCol(x.pct) : '#aaa';
+  return '<li class="cv-row"><div class="cv-row-t"><b>'+esc(name)+'</b>'+(x.it ? '<span class="sub">Frente a «'+esc(x.it.texto)+'»</span>' : '<span class="sub">Creencia propia</span>')+'</div>'+
+    (x.pct!=null ? '<div class="cv-row-b">'+cvBar(x.pct, col)+'<b style="color:'+col+'">'+x.pct+' %</b></div>' : '<div class="cv-row-b"></div>')+
+    '<div class="cv-row-a">'+(prog ? '<span class="vs-tag">'+(prog>=100 ? 'Ejercicio hecho' : 'Ejercicio '+prog+' %')+'</span>' : '')+
+      '<button type="button" class="btn'+(prog>0 && prog<100 ? ' primary' : '')+'" data-crm="p17work:'+key+'">'+(prog>=100 ? 'Repasar' : prog>0 ? 'Continuar' : 'Trabajar')+'</button></div></li>';
+}
+crmMisHTML = function(){
+  if(state.crmNew) return crmNuevaHTML();
+  if(state.crmSel && crmCre(state.crmSel)) return crmFichaHTML(crmCre(state.crmSel));
+  var m = crmMem(), rows = p17RegRows(), tot = crmTestTotal(), propias = m.mis.filter(function(c){ return !p17Item(c); }), hist = crmTestHist();
+  var h = cvPasos('mis') + '<section class="card vs-hero cv-maphead"><div><span class="fz-stepk">Tu mapa de creencias</span><h2 class="val-hero-t">Lo que crees hoy, de un vistazo</h2>'+
+    '<p>Cuanto más bajo el porcentaje, más te limita esa creencia y más conviene trabajarla.</p></div>'+
+    '<div class="vs-actions"><button type="button" class="btn" data-diario-module-tab="test">'+iconSVG('refresh',14)+'<span>'+(rows.length ? 'Repetir el test' : 'Hacer el test')+'</span></button><button type="button" class="btn" data-crm="nueva:0">'+iconSVG('plus',14)+'<span>Escribir la mía</span></button></div></section>';
+  if(!rows.length) return h + '<section class="card vs-empty"><h3>Aún no has hecho el test</h3><p class="sub">Responde las '+tot+' afirmaciones y aquí verás tu mapa.</p><button type="button" class="btn primary" data-diario-module-tab="test">Hacer el test</button></section>'+
+    (propias.length ? '<section class="card"><h3>Tus creencias propias</h3><ol class="cv-list">'+propias.map(function(c){ return cvRow({c:c, it:null, pct:null}); }).join('')+'</ol></section>' : '');
+  var A = cvAmbitos(p17Scores()), P = hist.length>1 ? cvAmbitos(hist[hist.length-2].scores) : null, avgAll = Math.round(rows.reduce(function(a, x){ return a+x.pct; }, 0)/rows.length);
+  var low = rows.filter(function(x){ return x.pct<=40; }), mid = rows.filter(function(x){ return x.pct>40 && x.pct<70; }), hi = rows.filter(function(x){ return x.pct>=70; });
+  h += '<section class="card cv-map"><div class="cv-map-k">'+cvRing(avgAll, 112, crmPctCol(avgAll), avgAll+' %')+'<div><b>Tu media</b><span class="sub">'+rows.length+' de '+tot+' afirmaciones</span><span class="cv-chips"><span class="cv-c is-low">'+low.length+' por fortalecer</span><span class="cv-c is-mid">'+mid.length+' en camino</span><span class="cv-c is-hi">'+hi.length+' fortalezas</span></span></div></div>'+
+    '<ul class="cv-amb-l">'+A.map(function(a, i){ if(a.avg===null) return ''; var d = P && P[i].avg!==null ? a.avg - P[i].avg : null;
+      return '<li><span>'+esc(a.n)+'</span>'+cvBar(a.avg, crmPctCol(a.avg))+'<b>'+a.avg+' %</b>'+(d ? '<em class="'+(d>0 ? 'is-up' : 'is-down')+'">'+(d>0 ? '+' : '')+d+'</em>' : '<em></em>')+'</li>'; }).join('')+'</ul></section>';
+  var start = rows.filter(function(x){ return !(x.c && p17Prog(x.c.id)>=100); }).slice(0, 3);
+  if(start.length) h += '<section class="card cv-start"><h3>Empieza por estas</h3><p class="sub">Las que menos crees hoy y aún no has trabajado.</p><div class="cv-start-g">'+start.map(function(x){ var key = x.c ? 'c:'+x.c.id : 's:'+x.it.id;
+    return '<div class="cv-sc">'+cvRing(x.pct, 64, crmPctCol(x.pct), x.pct+'%')+'<div><b>'+esc(p17Pos(x.it))+'</b><span class="sub">Frente a «'+esc(x.it.texto)+'»</span></div><button type="button" class="btn primary" data-crm="p17work:'+key+'">Trabajar</button></div>'; }).join('')+'</div></section>';
+  [[low, "Por fortalecer", "40 % o menos", true], [mid, "En camino", "Entre 41 % y 69 %", false], [hi, "Fortalezas", "70 % o más", false]].forEach(function(g){
+    if(!g[0].length) return;
+    h += '<details class="card cv-grp"'+(g[3] ? ' open' : '')+'><summary><b>'+g[1]+' <span class="sub">('+g[0].length+')</span></b><span class="sub">'+g[2]+'</span>'+iconSVG('chevronDown',16)+'</summary><ol class="cv-list">'+g[0].map(cvRow).join('')+'</ol></details>';
+  });
+  if(rows.length<tot) h += '<p class="sub cv-falta">Te faltan '+(tot-rows.length)+' afirmaciones por responder. <button type="button" class="fz-link" data-diario-module-tab="test">Completar el test</button></p>';
+  if(propias.length) h += '<section class="card"><h3>Tus creencias propias</h3><ol class="cv-list">'+propias.map(function(c){ return cvRow({c:c, it:null, pct:null}); }).join('')+'</ol></section>';
+  return h;
+};
+
+/* ---------- Tareas diarias ---------- */
+function cvPruebas(C){ return (C.log || []).filter(function(l){ return l.daily && String(l.ev || '').trim(); }).map(function(l){ return {d:l.date, t:l.ev}; }).reverse(); }
+p17HoyHTML = function(){
+  var m = crmMem(), rows = p17RegRows(), sel = p17Sel(), C = sel ? crmCre(sel) : null, hoy = fzToday();
+  if(!rows.length && !m.mis.length) return cvPasos('hoy') + '<section class="card vs-empty"><h3>Primero, el test</h3><p class="sub">Después podrás elegir aquí cualquier afirmación de tu mapa y trabajarla.</p><button type="button" class="btn primary" data-diario-module-tab="test">Hacer el test</button></section>';
+  var p = sel ? p17Prog(sel) : 0, d = sel ? crmCqD(sel) : null, n = d ? crmCqCount(d) : 0, reg = C && (C.log || []).some(function(l){ return l.date===hoy && l.daily; });
+  var h = '<ol class="cv-today" aria-label="Tu práctica de hoy">'+
+    [["Elige una afirmación", !!C], ["Haz su ejercicio", p>=100], ["Anota tu día", !!reg]].map(function(s, i){ return '<li class="'+(s[1] ? 'is-ok' : '')+'"><span>'+(s[1] ? iconSVG('check',13) : (i+1))+'</span>'+s[0]+'</li>'; }).join('')+'</ol>';
+  if(C){
+    var it = p17Item(C), prue = cvPruebas(C);
+    h += '<section class="card cv-hero"><div class="cv-hero-t"><span class="fz-stepk">Estás trabajando</span><h2>'+esc(p17Name(C))+'</h2>'+(it ? '<p class="sub">Para dejar atrás «'+esc(it.texto)+'»</p>' : '')+'</div>'+
+      cvRing(p, 96, '#5B2E91', p+' %')+
+      '<div class="cv-hero-a"><p class="sub">'+(p>=100 ? 'Ejercicio terminado. Puedes hacer otra ronda cuando quieras.' : n ? 'Llevas '+n+' de '+CRM_CQ.length+' preguntas.' : CRM_CQ.length+' preguntas, una a una. Puedes parar y seguir otro día.')+'</p>'+
+      '<div class="vs-actions"><button type="button" class="btn primary" data-crm="'+(p>=100 && !n ? 'cqnew:'+sel : 'cqcre:'+sel)+'">'+iconSVG('play',14)+'<span>'+(p>=100 && !n ? 'Hacer otra ronda' : n ? 'Continuar el ejercicio' : 'Empezar el ejercicio')+'</span></button><button type="button" class="btn" data-crm="sel:'+sel+'">Ver su ficha</button></div></div></section>';
+    h += '<section class="card cv-bank"><div class="cv-bank-h">'+iconSVG('trophy',18)+'<div><h3>Tu banco de pruebas</h3><span class="sub">'+(prue.length ? prue.length+(prue.length===1 ? ' prueba' : ' pruebas')+' a favor de «'+esc(p17Name(C))+'»' : 'Cada día, anota una prueba a favor de tu nueva creencia. Aquí se van juntando.')+'</span></div><b class="cv-bank-n">'+prue.length+'</b></div>'+
+      (prue.length ? '<ul class="cv-bank-l">'+prue.slice(0, 5).map(function(x){ return '<li><span class="fz-date">'+esc(fzFDate(x.d))+'</span>'+esc(x.t)+'</li>'; }).join('')+'</ul>' : '')+'</section>';
+  }
+  var list = rows.filter(function(x){ return !x.c || x.c.id!==sel; });
+  list.sort(function(a, b){ var pa = a.prog>0 && a.prog<100 ? 0 : 1, pb = b.prog>0 && b.prog<100 ? 0 : 1; return pa-pb || a.pct-b.pct; });
+  var propias = m.mis.filter(function(c){ return !p17Item(c) && c.id!==sel; }), all = state.p17All, show = all ? list : list.slice(0, 5);
+  if(list.length || propias.length) h += '<details class="card cv-grp"'+(C ? '' : ' open')+'><summary><b>'+(C ? 'Elegir otra afirmación' : 'Elige una afirmación')+'</b><span class="sub">Arriba, las que tienes a medias y las que menos crees</span>'+iconSVG('chevronDown',16)+'</summary><ol class="cv-list">'+
+    show.map(cvRow).join('')+(all || !list.length ? propias.map(function(c){ return cvRow({c:c, it:null, pct:null}); }).join('') : '')+'</ol>'+
+    (list.length>show.length ? '<button type="button" class="fz-link" data-crm="p17all:1">Ver todas ('+(list.length+propias.length)+')</button>' : '')+'</details>';
+  return h;
+};
+/* Registro diario con barras de 0 a 100 % (antes, 11 botones) */
+crmPctHTML = function(cur, act, inv){
+  return tvPctHTML('data-cv-pct="'+act+'"', cur, inv ? 'No me la creo' : 'Nada', inv ? 'Me la creo totalmente' : 'Totalmente', act==="ckv" ? 'Cuánto te creíste la creencia vieja' : 'Cuánto te creíste la nueva');
+};
+document.addEventListener('input', function(e){
+  var r = e.target; if(!r || !r.getAttribute) return; var a = r.getAttribute('data-cv-pct'); if(!a || !state.crmCk) return;
+  if(a==="ckv") state.crmCk.v = +r.value; else if(a==="ckn") state.crmCk.n = +r.value;
+  var b = document.querySelector('.crm-page [data-crm="cksave:0"]'); if(b && state.crmCk.v!==null) b.disabled = false;
+}, true);
+document.addEventListener('click', function(e){ var r = e.target; if(r && r.type==="range" && r.hasAttribute && r.hasAttribute('data-cv-pct')) r.dispatchEvent(new Event('input', {bubbles:true})); }, true);
+
+/* ---------- Evaluación: mapa del primer test frente al último ---------- */
+crmResultadosHTML = (function(orig){ return function(){
+  var hist = crmTestHist(), base = orig();
+  if(!hist.length) return cvPasos('resultados') + base;
+  var F = cvAmbitos(hist[0].scores), L = cvAmbitos(hist[hist.length-1].scores), one = hist.length===1;
+  var card = '<section class="card cv-cmp"><h3>'+(one ? 'Tu mapa por ámbito' : 'Tu mapa: primer test frente al último')+'</h3><p class="sub">'+(one ? 'Repite el test más adelante para ver el cambio.' : 'Del '+esc(fzFDate(hist[0].date))+' al '+esc(fzFDate(hist[hist.length-1].date))+'.')+'</p>'+
+    '<ul class="cv-cmp-l">'+L.map(function(a, i){ if(a.avg===null) return ''; var f = F[i].avg, d = f!==null && !one ? a.avg - f : null;
+      return '<li><span>'+esc(a.n)+'</span><span class="cv-cmp-b">'+(f!==null && !one ? '<i class="is-f" style="width:'+f+'%"></i>' : '')+'<i class="is-l" style="width:'+a.avg+'%;background:'+crmPctCol(a.avg)+'"></i></span><b>'+a.avg+' %</b>'+(d ? '<em class="'+(d>0 ? 'is-up' : 'is-down')+'">'+(d>0 ? '+' : '')+d+'</em>' : '<em></em>')+'</li>'; }).join('')+'</ul>'+
+    (one ? '' : '<p class="cv-cmp-k"><span><i class="is-f"></i>Primer test</span><span><i class="is-l"></i>Último test</span></p>')+'</section>';
+  return cvPasos('resultados') + card + base;
+}; })(crmResultadosHTML);
+
+/* ---------- Ejercicio: pasos arriba ---------- */
+crmEjerciciosHTML = (function(orig){ return function(){ return cvPasos('ejercicios') + orig(); }; })(crmEjerciciosHTML);
+/* ==== 16 dic · Tareas diarias más vivas: Creencias, Valores y Emociones ====
+   - Cada módulo tiene su color y su degradado (Creencias violeta, Valores coral, Emociones azul).
+   - Al entrar en una pestaña: las tarjetas aparecen escalonadas, las barras crecen, los anillos se dibujan,
+     las líneas de las gráficas se trazan y los números cuentan hasta su valor.
+   - Movimiento constante y suave en lo importante: brillo que recorre la tarjeta principal, anillo con
+     reflejo que gira, punto final de las gráficas que late y barra del paso actual con un destello.
+   - Al responder (repintados de la misma pestaña) no se repite la entrada, para no distraer.
+   Todo se desactiva con «reducir movimiento». */
+
+var TD_THEME = {creencias:"td-creencias", valores:"td-valores", emociones:"td-emociones", abundancia:"td-abundancia"};
+var tdLastKey = "", tdBusy = false;
+
+/* Degradados compartidos para los anillos y las gráficas (se usan con url(#…) desde el CSS) */
+function tdDefs(){
+  if(document.getElementById('td-defs')) return;
+  var d = document.createElement('div');
+  d.innerHTML = '<svg id="td-defs" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>'+
+    '<linearGradient id="tdGc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5B21B6"/><stop offset="1" stop-color="#A855F7"/></linearGradient>'+
+    '<linearGradient id="tdGv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#86198F"/><stop offset="1" stop-color="#E879F9"/></linearGradient>'+
+    '<linearGradient id="tdGe" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4338CA"/><stop offset="1" stop-color="#818CF8"/></linearGradient>'+
+    '<linearGradient id="tdGa" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9A3412"/><stop offset="1" stop-color="#F59E0B"/></linearGradient>'+
+    '</defs></svg>';
+  document.body.appendChild(d.firstChild);
+}
+
+function tdCount(el){
+  var t = el.textContent.trim(), m = /^(\d{1,4})(\s?%)?$/.exec(t); if(!m) return;
+  var to = +m[1], suf = m[2] || '', t0 = performance.now(), dur = 900;
+  if(to===0) return;
+  function step(now){ var k = Math.min(1, (now - t0)/dur), e = 1 - Math.pow(1 - k, 3); el.textContent = Math.round(to*e) + suf; if(k<1) requestAnimationFrame(step); }
+  el.textContent = '0' + suf; requestAnimationFrame(step);
+}
+
+function tdApply(){
+  if(tdBusy) return; tdBusy = true;
+  try{
+    var main = document.getElementById('main');
+    var theme = state.activeTab==="diario" ? TD_THEME[state.diarioSubtab] : null;
+    var page = main && theme ? main.querySelector(':scope > .val-page, :scope > .p12-page, :scope > div > .val-page') : null;
+    if(!page){ tdLastKey = ""; return; }
+    if(page.classList.contains('td-page')) return;
+    tdDefs();
+    page.classList.add('td-page', theme);
+    var view = (main.querySelector('.text-tabs .active[data-diario-module-tab]') || {}).getAttribute ? main.querySelector('.text-tabs .active[data-diario-module-tab]').getAttribute('data-diario-module-tab') : 'inicio';
+    var sub = state.erCur || state.crmSel || state.vsPracSel || '';
+    var key = state.diarioSubtab + '|' + view + '|' + sub;
+    var fresh = key!==tdLastKey; tdLastKey = key;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    page.querySelectorAll('.vs-line').forEach(function(p){ p.setAttribute('pathLength', '1'); });
+    if(!fresh || reduce){ page.classList.add('td-static'); return; }
+    page.classList.add('td-anim');
+    var cards = page.querySelectorAll(':scope > .card, :scope > details.card, :scope > .vs-steps, :scope > .cv-today, :scope > .er-two, :scope > .vs-seg');
+    cards.forEach(function(c, i){ c.style.setProperty('--td-i', Math.min(i, 8)); });
+    /* Lo que está fuera de pantalla se anima al llegar a ello */
+    var targets = page.querySelectorAll('.vs-bar, .cv-ring, .vs-chart, .er-bars, .cv-amb-l, .cv-cmp-l, .er-split, .vs-kpis, .val-hero-stats, .cv-bank-n, .vs-avg');
+    if(!('IntersectionObserver' in window)){ targets.forEach(function(t){ t.classList.add('is-in'); }); return; }
+    var io = new IntersectionObserver(function(es){ es.forEach(function(en){
+      if(!en.isIntersecting) return; var t = en.target; io.unobserve(t); t.classList.add('is-in');
+      if(t.matches('.vs-kpis, .val-hero-stats')) t.querySelectorAll('b').forEach(tdCount);
+      if(t.matches('.cv-bank-n')) tdCount(t);
+      if(t.matches('.vs-avg')){ var b = t.querySelector('b'); if(b) tdCount(b); }
+      if(t.matches('.cv-ring')){ var r = t.querySelector('b'); if(r) tdCount(r); }
+    }); }, {rootMargin:'0px 0px -6% 0px'});
+    targets.forEach(function(t){ io.observe(t); });
+  }catch(e){ console.error('td', e); }
+  finally{ tdBusy = false; }
+}
+(function(){
+  if(!window.MutationObserver) return;
+  function start(){ var main = document.getElementById('main'); if(!main) return setTimeout(start, 300);
+    new MutationObserver(function(){ tdApply(); }).observe(main, {childList:true}); tdApply(); }
+  if(document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+})();
+/* ==== 16 dic · Interfaz lavanda (según la maqueta) ====
+   - Activa el aspecto lavanda solo en modo claro (body.lv-on).
+   - Marca el módulo de Tareas diarias activo en <body data-td="…"> para las pestañas.
+   - Añade a Creencias, Valores y Emociones: iconos en las pestañas, insignia e imagen animada en la
+     tarjeta principal y un icono por ámbito en los acordeones del test de Creencias.
+   Todo se hace en el mismo ciclo en que se pinta la vista, sin parpadeo. */
+
+var LV_TAB_IC = {test:"chart", mis:"edit", registro:"edit", hoy:"calendar", ejercicios:"dumbbell", resultados:"star", evaluacion:"star", practicas:"target", evolucion:"activity"};
+var LV_MOD = {
+  creencias:{ic:"brain",   img:"dev/Assets/NivelConciencia.webp"},
+  valores:  {ic:"compass", img:"dev/Assets/inicio/valores.webp"},
+  emociones:{ic:"heart",   img:"dev/Assets/inicio/emociones.webp"},
+  abundancia:{ic:"sparkles", img:"dev/Assets/Abundancia.jpg"}
+};
+function lvAmbIcon(name){
+  var n = String(name || "").toLowerCase();
+  if(/mismo|yo\b/.test(n)) return "user";
+  if(/éxito|exito|logro|trabajo/.test(n)) return "trophy";
+  if(/dinero|abundancia|econom/.test(n)) return "crown";
+  if(/amor|relaci|pareja|familia/.test(n)) return "heart";
+  if(/mundo|vida|sociedad/.test(n)) return "globe";
+  if(/salud|cuerpo/.test(n)) return "leaf";
+  return "sparkles";
+}
+function lvTheme(){
+  var a = document.documentElement.getAttribute('data-theme');
+  var dark = a ? a==="dark" : !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  document.body.classList.toggle('lv-on', !dark);
+}
+function lvDecorate(){
+  var main = document.getElementById('main'); if(!main) return;
+  main.querySelectorAll('.icp-greeting-title').forEach(function(t){ t.classList.toggle('lv-hi', /^\s*(hola|buen)/i.test(t.textContent)); });
+  var mod = state.activeTab==="diario" && LV_MOD[state.diarioSubtab] ? state.diarioSubtab : "";
+  if(mod) document.body.setAttribute('data-td', mod); else document.body.removeAttribute('data-td');
+  if(!mod) return;
+  var M = LV_MOD[mod];
+  /* Iconos en las pestañas de texto */
+  main.querySelectorAll('.tv-sticky-tabs .text-tab[data-diario-module-tab]:not(.is-icon)').forEach(function(b){
+    var ic = LV_TAB_IC[b.getAttribute('data-diario-module-tab')]; if(!ic || b.querySelector('.lv-ti')) return;
+    var s = document.createElement('span'); s.className = 'lv-ti'; s.setAttribute('aria-hidden', 'true'); s.innerHTML = iconSVG(ic, 17);
+    b.insertBefore(s, b.firstChild);
+  });
+  var page = main.querySelector('.td-page'); if(!page) return;
+  /* Tarjeta principal: insignia + imagen con órbitas (la de Creencias › Tareas diarias ya lleva su anillo) */
+  page.querySelectorAll(':scope > .vs-hero, :scope > .cv-hero').forEach(function(h){
+    if(h.classList.contains('lv-hero')) return;
+    h.classList.add('lv-hero');
+    var art = !h.classList.contains('cv-hero') && !h.querySelector('.cv-ring');
+    if(art){
+      h.classList.add('has-art');
+      var a = document.createElement('div'); a.className = 'lv-art'; a.setAttribute('aria-hidden', 'true');
+      a.innerHTML = '<img src="'+M.img+'" alt="" decoding="async">'+
+        '<svg class="lv-orbit" viewBox="0 0 400 120" preserveAspectRatio="none"><ellipse cx="200" cy="60" rx="196" ry="52"/></svg>'+
+        '<i class="lv-orb o1"></i><i class="lv-orb o2"></i><i class="lv-orb o3"></i>';
+      h.insertBefore(a, h.firstChild);
+    }
+    var bd = document.createElement('span'); bd.className = 'lv-badge'; bd.setAttribute('aria-hidden', 'true'); bd.innerHTML = iconSVG(M.ic, 40);
+    h.insertBefore(bd, art ? h.children[1] : h.firstChild);
+  });
+  /* Un icono por ámbito en los acordeones del test de Creencias */
+  page.querySelectorAll('.cv-amb > summary').forEach(function(s){
+    if(s.querySelector('.lv-amb-ic')) return;
+    var t = s.querySelector('.cv-amb-t b'), i = document.createElement('span');
+    i.className = 'lv-amb-ic'; i.setAttribute('aria-hidden', 'true'); i.innerHTML = iconSVG(lvAmbIcon(t && t.textContent), 22);
+    s.insertBefore(i, s.firstChild);
+  });
+}
+(function(){
+  function start(){
+    var main = document.getElementById('main'); if(!main || !document.body) return setTimeout(start, 300);
+    lvTheme();
+    new MutationObserver(lvTheme).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
+    if(window.matchMedia){ var mq = window.matchMedia('(prefers-color-scheme: dark)'); if(mq.addEventListener) mq.addEventListener('change', lvTheme); }
+    new MutationObserver(function(){ try{ lvDecorate(); }catch(e){ console.error('lv', e); } }).observe(main, {childList:true});
+    lvDecorate();
+    var tk = 0;
+    window.addEventListener('scroll', function(){ if(tk) return; tk = requestAnimationFrame(function(){ tk = 0;
+      document.querySelectorAll('#main .tv-sticky-tabs, #main .diario-cat-menu').forEach(function(st){
+        var top = parseFloat(getComputedStyle(st).top) || 0;
+        st.classList.toggle('lv-stuck', window.pageYOffset > 0 && st.getBoundingClientRect().top <= top + 1);
+      });
+    }); }, {passive:true});
+  }
+  if(document.readyState==="loading") document.addEventListener('DOMContentLoaded', start); else start();
+})();
+/* ==== 16 dic · Tareas diarias › Abundancia (paquete «the-value-abundancia») ====
+   Menú: Inicio · Meditaciones · Cómo usar la app · Test · Registro · Tareas diarias · Ejercicios · Evaluación.
+   - Test: 25 preguntas de 0 a 100 % (barra de 1 en 1 y casilla numérica), 5 por dimensión.
+     D_i = media de sus 5 respuestas; ICA = media de las 5 dimensiones. Cada test se guarda aparte.
+   - Registro: índice, dimensiones, más fuerte, principal oportunidad, 5 más altas, 5 más bajas, detalle e historial.
+   - Tareas diarias: cada pregunta es un tema; máximo 5 en curso; 21 preguntas en 7 etapas, sin días;
+     Continuar · Pausar · Borrar (con doble confirmación); «Pregunta anterior» para revisar y editar;
+     control de avance (0-10) en las preguntas 4, 10, 16 y 21; campos especiales (frase, origen, nueva, plan, recreer, retest);
+     «Lo que sé hacer» en la pregunta 1 de q8, q11 y q15; seguridad (024 / 112); IA opcional para personalizar la siguiente pregunta.
+   - Ejercicios (8) y Evaluación (primer frente a último test, y cada tema con sus criterios de consolidación).
+   Datos en config/abundancia.v2 = {tests, borrador_test, temas, temas_activos, habilidades, ejercicios}.
+   Lo anterior del módulo (ámbitos y resultados) sigue en Biblioteca si la persona tiene datos. */
+var AB2_CAT = {"dimensiones":[{"id":"D1","n":"Mentalidad de abundancia","m":"Cómo interpretas tus posibilidades, afrontas la escasez y te relacionas con el éxito y las oportunidades."},{"id":"D2","n":"Creación de oportunidades y valor","m":"Tu habilidad para transformar ideas, conocimientos y capacidades en oportunidades y resultados."},{"id":"D3","n":"Inteligencia y autonomía financiera","m":"Tu capacidad de generar, administrar, proteger y multiplicar los recursos económicos."},{"id":"D4","n":"Abundancia en relaciones y experiencias","m":"Tu capacidad de construir relaciones enriquecedoras y disfrutar de las experiencias de la vida."},{"id":"D5","n":"Gestión, crecimiento y multiplicación de recursos","m":"Tu capacidad de aprovechar tus recursos, desarrollar tu potencial y construir una vida sostenible."}],"escala":{"min":0,"max":100,"paso":1},"preguntas":[{"id":"q1","dimension":"D1","pregunta":"¿Soy capaz de identificar oportunidades incluso cuando las circunstancias son difíciles?","tema":"Ver oportunidades en lo difícil","creencia_tipica":"Cuando las cosas van mal, no hay salida","situacion":"las circunstancias se pusieron difíciles","accion":"Escribe tres alternativas para un problema actual antes de decidir nada"},{"id":"q2","dimension":"D1","pregunta":"¿Creo que puedo mejorar mi situación independientemente de las circunstancias actuales?","tema":"Creer que puedo mejorar","creencia_tipica":"Mi situación depende de cosas que no controlo","situacion":"pensaste en mejorar tu situación","accion":"Da un paso de 15 minutos hacia una mejora concreta de tu situación"},{"id":"q3","dimension":"D1","pregunta":"¿Evito compararme constantemente con los demás y concentrarme en mi propio crecimiento?","tema":"Dejar de compararme","creencia_tipica":"Voy por detrás de los demás","situacion":"te comparaste con alguien","accion":"Cada vez que notes una comparación hoy, anota un avance tuyo del último mes"},{"id":"q4","dimension":"D1","pregunta":"¿Soy capaz de celebrar el éxito de otras personas sin sentir que amenaza mis propias posibilidades?","tema":"Celebrar el éxito ajeno","creencia_tipica":"Si a otro le va bien, a mí me queda menos","situacion":"alguien cercano consiguió algo que tú deseas","accion":"Felicita sinceramente a alguien y pregúntale qué aprendió por el camino"},{"id":"q5","dimension":"D1","pregunta":"¿Cuando enfrento una limitación, busco alternativas en lugar de concentrarme en lo que me falta?","tema":"Buscar alternativas ante los límites","creencia_tipica":"No tengo lo necesario","situacion":"te faltó dinero, tiempo o algún recurso","accion":"Haz una lista de 10 recursos que sí tienes para un objetivo actual"},{"id":"q6","dimension":"D2","pregunta":"¿Soy capaz de identificar necesidades de otras personas que podría ayudar a resolver?","tema":"Detectar necesidades de otros","creencia_tipica":"No sé qué podría ofrecer yo","situacion":"alguien se quejó de un problema delante de ti","accion":"Anota tres problemas que escuches hoy y quién los tiene"},{"id":"q7","dimension":"D2","pregunta":"¿Convierto mis ideas en acciones concretas que pueden generar resultados?","tema":"De la idea a la acción","creencia_tipica":"Empezaré cuando esté listo","situacion":"tuviste una idea y no la pusiste en marcha","accion":"Da el primer paso de una idea pendiente en menos de 20 minutos"},{"id":"q8","dimension":"D2","pregunta":"¿Desarrollo constantemente habilidades que aumentan mi capacidad de generar valor?","tema":"Desarrollar habilidades de valor","creencia_tipica":"Ya es tarde para aprender algo así","situacion":"pensaste en aprender algo nuevo","accion":"Dedica 20 minutos a una habilidad que otras personas valoren"},{"id":"q9","dimension":"D2","pregunta":"¿Soy capaz de crear oportunidades en lugar de esperar a que aparezcan?","tema":"Crear oportunidades","creencia_tipica":"Las oportunidades son cuestión de suerte","situacion":"esperaste a que algo llegara solo","accion":"Contacta hoy con una persona que pueda abrirte una puerta"},{"id":"q10","dimension":"D2","pregunta":"¿Me atrevo a asumir riesgos calculados cuando identifico una oportunidad de crecimiento?","tema":"Asumir riesgos calculados","creencia_tipica":"Si fallo, demuestro que no valgo","situacion":"dejaste pasar algo por miedo a fallar","accion":"Diseña una prueba pequeña, con un coste máximo que aceptes perder"},{"id":"q11","dimension":"D3","pregunta":"¿Tengo la capacidad de generar ingresos a partir de mis conocimientos, habilidades o actividades?","tema":"Generar ingresos con lo que sé","creencia_tipica":"No sé hacer nada que valga dinero","situacion":"pensaste en cobrar por algo que sabes hacer","accion":"Pon precio a algo que podrías ofrecer y cuéntaselo a una persona"},{"id":"q12","dimension":"D3","pregunta":"¿Sé administrar mis ingresos para cubrir mis necesidades y construir estabilidad económica?","tema":"Administrar mis ingresos","creencia_tipica":"Prefiero no mirar mis cuentas","situacion":"revisaste, o evitaste revisar, tu dinero","accion":"Anota todos tus gastos de hoy, sin juzgarlos"},{"id":"q13","dimension":"D3","pregunta":"¿Mantengo el control de mis gastos y evito decisiones financieras impulsivas?","tema":"Controlar el gasto impulsivo","creencia_tipica":"Me lo merezco, ya lo arreglaré después","situacion":"compraste algo por impulso","accion":"Aplica la regla de las 24 horas a cualquier compra no planificada"},{"id":"q14","dimension":"D3","pregunta":"¿Tengo una estrategia para ahorrar, invertir o construir patrimonio a largo plazo?","tema":"Construir patrimonio a largo plazo","creencia_tipica":"Invertir es para ricos o es como apostar","situacion":"pensaste en tu futuro económico","accion":"Escribe un objetivo económico a cinco años, con una cifra y una fecha"},{"id":"q15","dimension":"D3","pregunta":"¿Estoy desarrollando fuentes de ingresos que no dependan exclusivamente de mi tiempo de trabajo?","tema":"Ingresos que no dependan de mi tiempo","creencia_tipica":"Solo se gana dinero cambiando horas por dinero","situacion":"sentiste que no te alcanzan las horas","accion":"Anota una idea de ingreso que no dependa de tus horas y qué haría falta para probarla"},{"id":"q16","dimension":"D4","pregunta":"¿Construyo relaciones basadas en la confianza, el respeto y el beneficio mutuo?","tema":"Relaciones de beneficio mutuo","creencia_tipica":"En un trato siempre pierde alguien","situacion":"negociaste o llegaste a un acuerdo con alguien","accion":"Pregunta a alguien con quien colaboras qué necesita de ti"},{"id":"q17","dimension":"D4","pregunta":"¿Soy capaz de pedir ayuda, aceptar apoyo y aprovechar la colaboración de otras personas?","tema":"Pedir y aceptar ayuda","creencia_tipica":"Tengo que hacerlo todo solo","situacion":"necesitaste ayuda y no la pediste","accion":"Pide una ayuda concreta a una persona"},{"id":"q18","dimension":"D4","pregunta":"¿Dedico tiempo de calidad a las personas que realmente son importantes en mi vida?","tema":"Tiempo con quien importa","creencia_tipica":"Ya habrá tiempo más adelante","situacion":"pospusiste a alguien importante por otras cosas","accion":"Reserva 30 minutos sin pantallas con alguien importante para ti"},{"id":"q19","dimension":"D4","pregunta":"¿Busco activamente experiencias que enriquecen mi vida y amplían mi perspectiva?","tema":"Experiencias que enriquecen","creencia_tipica":"Disfrutar es perder tiempo o dinero","situacion":"renunciaste a una experiencia que te apetecía","accion":"Planifica una experiencia nueva de bajo coste para esta semana"},{"id":"q20","dimension":"D4","pregunta":"¿Soy capaz de disfrutar lo que tengo sin sentir que siempre necesito conseguir algo más para ser feliz?","tema":"Disfrutar lo que tengo","creencia_tipica":"Seré feliz cuando consiga lo siguiente","situacion":"sentiste que te faltaba algo para estar bien","accion":"Escribe tres cosas que ya tienes y que hace años deseabas"},{"id":"q21","dimension":"D5","pregunta":"¿Gestiono mi tiempo de manera que pueda dedicarlo a las cosas que realmente importan?","tema":"Tiempo para lo importante","creencia_tipica":"No tengo tiempo","situacion":"el día se te fue sin hacer lo importante","accion":"Bloquea 30 minutos para lo importante antes de atender lo urgente"},{"id":"q22","dimension":"D5","pregunta":"¿Cuido mi cuerpo, mi energía y mi bienestar para mantener mi capacidad de crecimiento?","tema":"Cuidar mi energía","creencia_tipica":"Descansar es un lujo que no me puedo permitir","situacion":"sacrificaste descanso o salud por trabajo","accion":"Elige un hábito de energía (sueño, paseo, agua) y cúmplelo hoy"},{"id":"q23","dimension":"D5","pregunta":"¿Aprendo de mis errores y soy capaz de recuperarme después de una dificultad?","tema":"Aprender de los errores","creencia_tipica":"Si me equivoco, es que no sirvo","situacion":"algo te salió mal","accion":"Escribe qué aprendiste de un error reciente y qué harás distinto"},{"id":"q24","dimension":"D5","pregunta":"¿Tengo objetivos claros y un plan de acción para construir la vida que deseo?","tema":"Objetivos y plan de acción","creencia_tipica":"Planificar no sirve, la vida cambia","situacion":"pensaste en lo que quieres para tu vida","accion":"Escribe un objetivo a 90 días y su primer paso con fecha"},{"id":"q25","dimension":"D5","pregunta":"¿Utilizo mis recursos, conocimientos y capacidades para generar un impacto positivo en otras personas?","tema":"Impacto en otras personas","creencia_tipica":"Primero tengo que tener mucho para poder aportar","situacion":"pudiste ayudar a alguien","accion":"Comparte hoy un conocimiento o recurso con alguien que lo necesite"}],"fases":["Qué pienso","Cómo actúo","De dónde viene","¿Es verdad?","Una idea nueva","Paso a la acción","Qué he logrado"],"preguntas_tema":[{"numero":1,"fase":1,"pregunta":"Piensa en una vez reciente en la que {s}. ¿Qué pasó?","ayuda":"Cuéntalo en dos o tres frases, como si se lo explicaras a un amigo: dónde estabas y qué ocurrió.","campo_especial":null,"ejemplo":"El mes pasado una vecina me pidió ayuda con su web. Lo hice gratis y luego pensé que podría haberle cobrado."},{"numero":2,"fase":1,"pregunta":"En ese momento, ¿qué te dijiste por dentro?","ayuda":"Escribe la frase tal como sonó en tu cabeza, aunque te parezca exagerada.","campo_especial":null,"ejemplo":"«No te van a pagar por eso, no eres profesional»."},{"numero":3,"fase":1,"pregunta":"Mucha gente piensa: «{f}». ¿Y tú? Escribe en una sola frase lo que piensas de verdad sobre este tema.","ayuda":"Esta frase te acompañará los próximos días. No tiene que ser bonita, tiene que ser sincera.","campo_especial":"frase","ejemplo":"«Lo que yo sé hacer no vale tanto como para cobrarlo»."},{"numero":4,"fase":2,"pregunta":"Cuando piensas «{F}», ¿qué haces normalmente?","ayuda":"Fíjate en lo que haces, no en lo que piensas. Por ejemplo: lo dejas para después, no lo intentas, pides menos de lo que quieres…","campo_especial":null,"ejemplo":"Digo que sí a todo sin cobrar y luego me quejo de que no me llega el dinero."},{"numero":5,"fase":2,"pregunta":"¿Cómo te sientes cuando aparece esa idea?","ayuda":"Puedes elegir más de una: miedo, vergüenza, enfado, tristeza, cansancio, inseguridad… ¿Lo notas en alguna parte del cuerpo?","campo_especial":null,"ejemplo":"Vergüenza y un poco de miedo. Lo noto en el estómago."},{"numero":6,"fase":2,"pregunta":"¿Qué te has perdido por pensar así?","ayuda":"Piensa en algo concreto del último año: una oportunidad, dinero, tiempo, una relación…","campo_especial":null,"ejemplo":"Dejé pasar dos encargos pagados porque pensé que no estaba a la altura."},{"numero":7,"fase":3,"pregunta":"¿Dónde aprendiste a pensar así?","ayuda":"Piensa en tu familia, en el colegio, en tus primeros trabajos o en alguien que te marcó.","campo_especial":null,"ejemplo":"En casa siempre se decía que el dinero se gana con esfuerzo físico, no con ideas."},{"numero":8,"fase":3,"pregunta":"¿Recuerdas alguna frase que se repetía en casa sobre este tema?","ayuda":"Escríbela tal cual la recuerdas y quién la decía.","campo_especial":null,"ejemplo":"Mi madre decía: «Más vale pájaro en mano que ciento volando»."},{"numero":9,"fase":3,"pregunta":"Esta forma de pensar seguramente te protegió en algún momento. ¿De qué te protegió?","ayuda":"Por ejemplo: de arriesgarte, de que te criticaran, de fracasar o de pasarlo mal. Reconocerlo ayuda a soltarla sin culparte.","campo_especial":"origen","ejemplo":"Me protegió de perder lo poco que teníamos cuando era joven."},{"numero":10,"fase":4,"pregunta":"¿La frase «{F}» se cumple siempre? Escribe una vez en la que no se cumplió.","ayuda":"Busca un hecho real, aunque sea pequeño.","campo_especial":null,"ejemplo":"Una vez vendí unos cuadros en un mercadillo y la gente pagó sin regatear."},{"numero":11,"fase":4,"pregunta":"Piensa en alguien que conoces al que esta idea no le frena. ¿Qué hace diferente?","ayuda":"No hace falta que sea famoso: un familiar, un compañero, un vecino.","campo_especial":null,"ejemplo":"Mi primo cobra por arreglar ordenadores. Pone un precio y no pide perdón por ello."},{"numero":12,"fase":4,"pregunta":"Si un buen amigo te dijera «{F}», ¿qué le contestarías?","ayuda":"Contéstale con cariño y con la verdad, como harías con alguien a quien quieres.","campo_especial":null,"ejemplo":"Le diría que lo que sabe hacer tiene valor y que se lo demuestran quienes le piden ayuda."},{"numero":13,"fase":5,"pregunta":"Ahora cambia tu frase. Escríbela de una forma más justa y realista, que te puedas creer.","ayuda":"No se trata de decir algo positivo, sino algo cierto. Tu frase era: «{F}».","campo_especial":"nueva","ejemplo":"«Sé hacer algunas cosas que a otros les sirven, y puedo aprender a cobrarlas»."},{"numero":14,"fase":5,"pregunta":"Lee tu nueva frase: «{N}». ¿Qué cambiaría en tu día a día si te la creyeras?","ayuda":"Piensa en tu trabajo, tu dinero o tus relaciones.","campo_especial":null,"ejemplo":"Me atrevería a decir un precio cuando alguien me pide algo."},{"numero":15,"fase":5,"pregunta":"Escribe tres cosas pequeñas que haría una persona que piensa así.","ayuda":"Tienen que ser cosas que se puedan ver y hacer, no ideas.","campo_especial":null,"ejemplo":"1. Decir un precio. 2. Enseñar un trabajo que hice. 3. Preguntar a un cliente si quedó contento."},{"numero":16,"fase":6,"pregunta":"Tu reto: {a}. ¿Cuándo y dónde lo vas a hacer?","ayuda":"Elige un momento concreto.","campo_especial":"plan","ejemplo":"Esta tarde a las 7, después de cenar."},{"numero":17,"fase":6,"pregunta":"¿Hiciste el reto? Cuenta qué pasó y cómo te sentiste.","ayuda":"Si no lo hiciste, también vale: cuenta qué te frenó. Eso también es aprender.","campo_especial":null,"ejemplo":"Lo hice. Me temblaba la voz al decir el precio, pero me dijeron que sí."},{"numero":18,"fase":6,"pregunta":"Elige un reto un poco más grande que el anterior. ¿Cuál es y cuándo lo harás?","ayuda":"Un poco más grande es lo mismo con algo más de dificultad o más a menudo.","campo_especial":null,"ejemplo":"Esta semana voy a ofrecer mi servicio a dos personas más."},{"numero":19,"fase":7,"pregunta":"Lee lo que escribiste en la primera pregunta (lo tienes arriba). ¿Qué ves distinto ahora?","ayuda":"Fíjate en cómo pensabas entonces y en cómo piensas ahora.","campo_especial":"recreer","ejemplo":"Antes ni me planteaba cobrar. Ahora lo veo posible, aunque todavía me cuesta."},{"numero":20,"fase":7,"pregunta":"¿Qué es lo más importante que has aprendido de ti en este tema?","ayuda":"Escríbelo en una o dos frases. Es lo que te llevas de este tema.","campo_especial":null,"ejemplo":"Que mi miedo venía de casa y que puedo probar poco a poco."},{"numero":21,"fase":7,"pregunta":"¿Qué vas a seguir haciendo a partir de ahora? Elige una sola cosa y cuándo la harás.","ayuda":"Algo pequeño que puedas repetir cada semana.","campo_especial":"retest","ejemplo":"Cada lunes revisaré si he puesto precio a lo que hago."}],"niveles":[{"desde":0,"hasta":20,"nivel":"Muy bajo","interpretacion":"Existen limitaciones importantes que trabajar."},{"desde":21,"hasta":40,"nivel":"En desarrollo","interpretacion":"Hay capacidades que todavía no se han consolidado."},{"desde":41,"hasta":60,"nivel":"Intermedio","interpretacion":"Existen fortalezas, pero también oportunidades importantes."},{"desde":61,"hasta":80,"nivel":"Alto","interpretacion":"Hay una buena capacidad para generar y gestionar abundancia."},{"desde":81,"hasta":100,"nivel":"Muy alto","interpretacion":"Existe un desarrollo elevado y consistente de estas capacidades."}],"ejercicios":[{"id":"historia","n":"Mi historia con el dinero","d":"Descubre los mensajes sobre el dinero que aprendiste en casa.","f":["Tres frases sobre el dinero que oías de pequeño","Qué hacían con el dinero las personas que te criaron","Una experiencia con el dinero que te marcó","Qué quieres conservar y qué quieres soltar"]},{"id":"inventario","n":"Inventario de recursos","d":"Haz visible todo lo que ya tienes para avanzar.","f":["Capacidades y conocimientos","Personas que pueden ayudarte o abrir puertas","Recursos materiales y económicos","Tiempo disponible a la semana y en qué momentos"]},{"id":"pruebas","n":"Pruebas a favor y en contra","d":"Pon a prueba una creencia con hechos, como en terapia cognitiva.","f":["La creencia que quieres revisar","Pruebas de que es cierta","Pruebas de que no siempre lo es","Una versión más justa con los hechos"]},{"id":"woop","n":"WOOP: deseo, resultado, obstáculo, plan","d":"Método de Gabriele Oettingen para pasar del deseo a la acción.","f":["Deseo: qué quieres conseguir en las próximas semanas","Resultado: cómo te sentirás y qué cambiará","Obstáculo interno principal: qué en ti puede frenarte","Plan: si aparece el obstáculo, entonces haré…"]},{"id":"necesidades","n":"Mapa de necesidades","d":"Detecta problemas de otros que podrías ayudar a resolver.","f":["Problemas o quejas que has escuchado esta semana","Quién los tiene","Qué sabes o tienes que podría ayudar","Una forma pequeña de probarlo"]},{"id":"gastos","n":"Mis gastos de 7 días","d":"Registra tus gastos sin juzgarlos para saber dónde va tu dinero.","f":["Gastos fijos de este mes","Gastos variables de esta semana","Gastos que te dieron valor de verdad","Gastos que repetirías menos"]},{"id":"riesgo","n":"Escalera de riesgo","d":"Divide una oportunidad en pruebas pequeñas con una pérdida aceptable.","f":["La oportunidad que te atrae","Lo máximo que aceptas perder (tiempo o dinero)","Prueba 1, la más pequeña","Qué señal te diría que sigas o pares"]},{"id":"gratitud","n":"Abundancia en relaciones","d":"Reconoce y cuida a las personas que suman a tu vida.","f":["Tres personas que han sumado a tu vida este año","Qué te aportó cada una","Qué podrías aportarles tú","Mensaje que vas a enviar a una de ellas"]}],"meditaciones":[{"orden":1,"titulo":"Abrir la mente a nuevas posibilidades","categoria":"Posibilidades","minutos":13,"color":"#6b3fd1","video_url":null},{"orden":2,"titulo":"Permitirte imaginar","categoria":"Diseñar","minutos":11,"color":"#b8641c","video_url":null},{"orden":3,"titulo":"Dar dirección a tus deseos","categoria":"Crear","minutos":12,"color":"#b82a55","video_url":null},{"orden":4,"titulo":"La vida no siempre ocurre como esperamos","categoria":"Responder","minutos":12,"color":"#1f8a5b","video_url":null}],"biblioteca":[{"autor":"Stephen R. Covey","idea":"Mentalidad de abundancia frente a escasez; acuerdos ganar-ganar.","nivel_evidencia":"Marco divulgativo"},{"autor":"Carol Dweck","idea":"Mentalidad de crecimiento: las capacidades se desarrollan. Los estudios muestran efectos pequeños.","nivel_evidencia":"Evidencia parcial"},{"autor":"Martin Seligman","idea":"Optimismo aprendido: cómo explicas tus fracasos cambia lo que haces después.","nivel_evidencia":"Evidencia sólida"},{"autor":"Viktor Frankl","idea":"Elegir la actitud ante lo que no controlas y dar sentido a lo que haces.","nivel_evidencia":"Marco filosófico"},{"autor":"Napoleon Hill","idea":"Deseo definido, plan y persistencia. Su idea de que el pensamiento atrae riqueza no tiene base científica.","nivel_evidencia":"Divulgativo"},{"autor":"Wallace D. Wattles","idea":"Crear en lugar de competir. Útil como inspiración, no como explicación.","nivel_evidencia":"Propuesta espiritual"},{"autor":"Tony Robbins","idea":"Creencias limitantes, decisiones y estándares personales.","nivel_evidencia":"Marco divulgativo"},{"autor":"Bob Proctor","idea":"Paradigmas: hábitos mentales heredados que guían la conducta.","nivel_evidencia":"Divulgativo"},{"autor":"T. Harv Eker","idea":"El plano financiero que se forma en la infancia. Coincide con la investigación sobre guiones del dinero.","nivel_evidencia":"Marco divulgativo"},{"autor":"Joe Dispenza","idea":"Observar los pensamientos automáticos. Sus explicaciones científicas no están respaldadas.","nivel_evidencia":"Propuesta espiritual"},{"autor":"Vishen Lakhiani","idea":"Cuestionar las reglas heredadas que nadie revisa.","nivel_evidencia":"Marco divulgativo"},{"autor":"Gabriele Oettingen","idea":"Fantasear con el éxito baja la energía; contrastarlo con los obstáculos la aumenta (WOOP).","nivel_evidencia":"Evidencia sólida"},{"autor":"Gollwitzer y Sheeran","idea":"Los planes «si… entonces…» mejoran claramente el logro de metas.","nivel_evidencia":"Evidencia sólida"},{"autor":"Mullainathan y Shafir","idea":"La escasez real consume atención y empeora las decisiones. No es culpa de la persona.","nivel_evidencia":"Evidencia parcial"},{"autor":"Brad Klontz","idea":"Guiones del dinero aprendidos en la infancia: evitación, adoración, estatus y vigilancia.","nivel_evidencia":"Evidencia parcial"},{"autor":"Dunn, Aknin y Norton","idea":"Gastar en otros aumenta la felicidad más que gastar en uno mismo.","nivel_evidencia":"Evidencia parcial"}]};
+
+/* ---------- Constantes del motor (las mismas de motor.js) ---------- */
+var AB2_MAX = 5, AB2_TERMO = [4, 10, 16, 21], AB2_DIAS_TEST = 90, AB2_HAB = ["q8", "q11", "q15"];
+var AB2_RIESGO = /suicid|quitarme la vida|no quiero vivir|hacerme da(ñ|n)o|matarme|apuestas|casino|ludopat|no puedo pagar|embargo|desahucio/i;
+var AB2_APOYO = "Gracias por contarlo. Lo que describes merece más apoyo que un ejercicio. Si estás pasando un momento muy difícil, llama al 024 (atención a la conducta suicida, gratuito, 24 horas) o al 112 si hay peligro inmediato. Para deudas o juego, los servicios sociales de tu ayuntamiento y las asociaciones de consumidores pueden orientarte.";
+var AB2_DIM_IC = {D1:"sparkles", D2:"bolt", D3:"crown", D4:"heart", D5:"leaf"};
+var AB2_IMG = "dev/Assets/Abundancia.jpg";
+
+/* ---------- Datos: config/abundancia.v2 (mismos nombres que el LEEME del paquete) ---------- */
+function ab2M(){
+  var m = abmMem(), v = m.v2 = (m.v2 && typeof m.v2==="object") ? m.v2 : {};
+  if(!Array.isArray(v.tests)) v.tests = [];
+  if(!Array.isArray(v.borrador_test) || v.borrador_test.length!==25){ v.borrador_test = []; for(var i=0; i<25; i++) v.borrador_test.push(null); }
+  if(!v.temas || typeof v.temas!=="object") v.temas = {};
+  if(!Array.isArray(v.temas_activos)) v.temas_activos = [];
+  if(!Array.isArray(v.habilidades)) v.habilidades = [];
+  if(!v.ejercicios || typeof v.ejercicios!=="object") v.ejercicios = {};
+  return v;
+}
+function ab2Persist(){ abmPersist(); }
+var ab2PT = 0;
+function ab2PersistSoon(){ clearTimeout(ab2PT); ab2PT = setTimeout(ab2Persist, 700); }
+function ab2Tests(){ return ab2M().tests; }
+function ab2Last(){ var T = ab2Tests(); return T.length ? T[T.length-1] : null; }
+function ab2Q(id){ for(var i=0; i<AB2_CAT.preguntas.length; i++) if(AB2_CAT.preguntas[i].id===id) return AB2_CAT.preguntas[i]; return null; }
+function ab2QIdx(id){ for(var i=0; i<AB2_CAT.preguntas.length; i++) if(AB2_CAT.preguntas[i].id===id) return i; return -1; }
+function ab2DimN(id){ for(var i=0; i<AB2_CAT.dimensiones.length; i++) if(AB2_CAT.dimensiones[i].id===id) return AB2_CAT.dimensiones[i].n; return ""; }
+function ab2Fecha(iso){ return iso ? fzFDate(String(iso).slice(0, 10)) : "—"; }
+function ab2P(x){ return Math.round(x); }
+
+/* ---------- Motor (traducción directa de motor.js) ---------- */
+function ab2Clamp(v){ return Math.max(0, Math.min(100, Math.round(Number(v)))); }
+function ab2Media(a){ return a.reduce(function(x, y){ return x+y; }, 0)/a.length; }
+function ab2Nivel(p){
+  var L = AB2_CAT.niveles, n = null;
+  for(var i=0; i<L.length; i++) if(p<=L[i].hasta){ n = L[i]; break; }
+  n = n || L[L.length-1];
+  return {nivel:n.nivel, interpretacion:n.interpretacion};
+}
+function ab2Calc(resp){
+  if(!Array.isArray(resp) || resp.length!==25 || resp.some(function(r){ return r==null || isNaN(r); })) return null;
+  var items = resp.map(ab2Clamp);
+  var dims = AB2_CAT.dimensiones.map(function(d, i){ var p = ab2Media(items.slice(i*5, i*5+5)); return {id:d.id, nombre:d.n, porcentaje:p, nivel:ab2Nivel(p)}; });
+  var ica = ab2Media(dims.map(function(d){ return d.porcentaje; }));
+  return {items:items, dimensiones:dims, ica:ica, nivel:ab2Nivel(ica)};
+}
+function ab2Perfil(R){
+  var ord = R.items.map(function(v, i){ return {id:AB2_CAT.preguntas[i].id, tema:AB2_CAT.preguntas[i].tema, porcentaje:v}; }).sort(function(a, b){ return b.porcentaje-a.porcentaje; });
+  var D = R.dimensiones, mejor = D.reduce(function(a, b){ return b.porcentaje>a.porcentaje ? b : a; }), peor = D.reduce(function(a, b){ return b.porcentaje<a.porcentaje ? b : a; });
+  return {mayor_capacidad:mejor, principal_oportunidad:peor, diferencia:mejor.porcentaje-peor.porcentaje, fortalezas:ord.slice(0, 5), a_desarrollar:ord.slice(-5).reverse()};
+}
+function ab2Recomendar(R){
+  return R.items.map(function(v, i){ var p = AB2_CAT.preguntas[i]; return {id:p.id, tema:p.tema, dimension:p.dimension, porcentaje:v, dim_pct:R.dimensiones[Math.floor(i/5)].porcentaje}; })
+    .sort(function(a, b){ return a.porcentaje-b.porcentaje || a.dim_pct-b.dim_pct; })
+    .map(function(t, k){ t.recomendado = k<3; return t; });
+}
+function ab2Iniciar(id, R, hoy){
+  var i = ab2QIdx(id);
+  return {id:id, inicio:hoy, dia:1, ultimo:null, memoria:{frase:null, origen:null, nueva:null, plan:null, cree0:null, cree1:null, creeN:null},
+    sesiones:[], puntuacion_inicial:R ? R.items[i] : null, puntuacion_final:null, siguiente:null};
+}
+function ab2Fase(dia){ var n = Math.floor((dia-1)/3); return {numero:n+1, nombre:AB2_CAT.fases[n]}; }
+function ab2Fill(texto, t){
+  var p = ab2Q(t.id), m = t.memoria;
+  function minus(s){ return s.charAt(0).toLowerCase()+s.slice(1); }
+  return String(texto).replace('{s}', p.situacion).replace('{t}', p.tema.toLowerCase()).replace('{f}', p.creencia_tipica)
+    .replace(/\{F\}/g, m.frase || p.creencia_tipica).replace('{N}', m.nueva || 'tu nueva frase')
+    .replace('{a}', minus(p.accion)).replace('{P}', m.plan || 'tu plan');
+}
+function ab2Ses(t, k){ for(var i=0; i<t.sesiones.length; i++) if(t.sesiones[i].dia===k) return t.sesiones[i]; return null; }
+/* Lo que muestra la pregunta k (por defecto, la actual) */
+function ab2Sesion(t, k){
+  k = k || t.dia; if(k>21) return {terminado:true};
+  var d = AB2_CAT.preguntas_tema[k-1], p = ab2Q(t.id), hecha = ab2Ses(t, k);
+  var ia = !hecha && t.siguiente && t.siguiente.dia===k ? t.siguiente : null;
+  var prev = null; for(var j=t.sesiones.length-1; j>=0; j--) if(t.sesiones[j].dia<k){ prev = t.sesiones[j]; break; }
+  var ctx = k===19 ? (ab2Ses(t, 1) || prev) : prev;
+  return {terminado:false, numero:k, fase:ab2Fase(k), contexto:ctx ? {dia:ctx.dia, respuesta:ctx.respuesta} : null,
+    pregunta:hecha ? hecha.pregunta : ia ? ia.q : ab2Fill(d.pregunta, t), ayuda:ia ? ia.deep : ab2Fill(d.ayuda, t), ejemplo:d.ejemplo,
+    linea:d.campo_especial==="frase" || d.campo_especial==="nueva",
+    termometro:AB2_TERMO.indexOf(k)>=0 ? 'Control de avance: ahora mismo, ¿cuánto pesa en ti tu frase «'+(t.memoria.frase || p.creencia_tipica)+'»? (0 = nada, 10 = muchísimo)' : null,
+    personalizada:!!ia, especial:d.campo_especial, pregunta_test:d.campo_especial==="retest" ? p.pregunta : null,
+    habilidades:AB2_HAB.indexOf(t.id)>=0 && k===1, hecha:hecha};
+}
+function ab2Riesgo(txt){ return AB2_RIESGO.test(txt || "") ? AB2_APOYO : null; }
+/* Guarda la pregunta k. Si es una ya respondida, la edita (y la memoria del tema). */
+function ab2Registrar(t, k, D, hoy){
+  var d = AB2_CAT.preguntas_tema[k-1], esp = d.campo_especial, m = t.memoria, resp = String(D.respuesta || "").trim();
+  if(resp.length<3) return {error:"Escribe tu respuesta (al menos unas palabras)."};
+  if(esp==="plan" && !String(D.especial || "").trim()) return {error:"Completa tu plan: «Si me pasa…, entonces voy a…»."};
+  if(AB2_TERMO.indexOf(k)>=0 && D.termometro==null) return {error:"Marca el control de avance de 0 a 10."};
+  if(esp==="frase" && D.cree==null) return {error:"Marca de 0 a 10 cuánto te crees tu frase."};
+  if(esp==="recreer" && (D.cree==null || D.creeN==null)) return {error:"Marca de 0 a 10 cuánto te crees cada frase."};
+  if(esp==="retest" && D.especial==null) return {error:"Marca de 0 a 100 % tu respuesta a la pregunta del test."};
+  if(esp==="frase"){ m.frase = resp; m.cree0 = D.cree; }
+  if(esp==="origen") m.origen = resp.slice(0, 240);
+  if(esp==="nueva") m.nueva = resp;
+  if(esp==="plan") m.plan = String(D.especial).trim();
+  if(esp==="recreer"){ m.cree1 = D.cree; m.creeN = D.creeN; }
+  if(esp==="retest") t.puntuacion_final = ab2Clamp(D.especial);
+  var s = ab2Ses(t, k), nueva = !s;
+  var ia = nueva && t.siguiente && t.siguiente.dia===k ? t.siguiente : null;
+  if(nueva){ s = {dia:k, fecha:hoy, pregunta:ia ? ia.q : ab2Fill(d.pregunta, t)}; t.sesiones.push(s); t.sesiones.sort(function(a, b){ return a.dia-b.dia; }); }
+  else s.editada = hoy;
+  s.respuesta = resp;
+  s.termometro = AB2_TERMO.indexOf(k)>=0 ? Number(D.termometro) : null;
+  s.especial = esp==="plan" ? String(D.especial).trim() : esp==="retest" ? ab2Clamp(D.especial) : null;
+  if(esp==="frase" || esp==="recreer") s.cree = D.cree;
+  if(esp==="recreer") s.creeN = D.creeN;
+  if(nueva && k===t.dia){ t.dia = k+1; t.ultimo = hoy; t.siguiente = null; }
+  return {ok:true, nueva:nueva, alerta:ab2Riesgo(resp+" "+(typeof s.especial==="string" ? s.especial : ""))};
+}
+function ab2Evaluar(t){
+  var conT = t.sesiones.filter(function(s){ return s.termometro!=null; });
+  var fin = conT.length ? conT[conT.length-1].termometro : null;
+  var sube = t.puntuacion_final!=null && t.puntuacion_inicial!=null ? t.puntuacion_final - t.puntuacion_inicial : null;
+  var crit = {mejora_20:sube!=null && sube>=20, termometro_4:fin!=null && fin<=4, habito_4_semanas:!!t.habito};
+  return {respondidas:t.sesiones.length, terminado:t.dia>21, inicial:t.puntuacion_inicial, final:t.puntuacion_final, mejora:sube,
+    termometro:conT.map(function(s){ return {dia:s.dia, valor:s.termometro}; }), fin:fin, criterios:crit, consolidado:crit.mejora_20 && crit.termometro_4 && crit.habito_4_semanas};
+}
+function ab2Historial(){
+  var prev = null;
+  return ab2Tests().map(function(t, k){
+    var R = ab2Calc(t.respuestas); if(!R) return null;
+    var f = {n:t.n || k+1, fecha:t.fecha, hora:t.hora || null, ica:R.ica, nivel:R.nivel.nivel, dims:R.dimensiones.map(function(d){ return d.porcentaje; }), cambio:prev==null ? null : R.ica-prev};
+    prev = R.ica; return f;
+  }).filter(Boolean);
+}
+/* La siguiente pregunta, a la medida (opcional; si no hay IA se usan las del catálogo) */
+function ab2Prompt(t){
+  if(t.dia>21) return null;
+  var p = ab2Q(t.id), d = AB2_CAT.preguntas_tema[t.dia-1], m = t.memoria;
+  var hist = t.sesiones.slice(-5).map(function(s){ return 'Pregunta '+s.dia+': P: '+s.pregunta+' R: '+s.respuesta+(typeof s.especial==="string" ? ' / '+s.especial : ''); }).join('\n');
+  var hab = ab2M().habilidades.filter(function(h){ return h.n; }).map(function(h){ return h.n+(h.p!=null ? ' '+h.p+'%' : ''); }).join(', ');
+  return 'Eres el motor diario del programa Mentalidad de abundancia de la app The Value. Ayudas a la persona a comprender cómo piensa; nunca uses afirmaciones positivas, no des consejos financieros ni prometas resultados económicos.\n'+
+    'Tema: '+p.tema+' (pregunta del test: '+p.pregunta+'). Ahora toca la pregunta '+t.dia+' de 21, etapa '+ab2Fase(t.dia).nombre+'.\n'+
+    'Pregunta base: '+ab2Fill(d.pregunta, t)+'\nAyuda base: '+ab2Fill(d.ayuda, t)+'\n'+
+    'Memoria: frase: '+(m.frase || '(aún no)')+'; origen: '+(m.origen || '(aún no)')+'; nueva frase: '+(m.nueva || '(aún no)')+'; plan: '+(m.plan || '(aún no)')+'.'+
+    (hab ? ' Cosas que sabe hacer (nivel): '+hab+'.' : '')+'\nÚltimas respuestas:\n'+hist+'\n'+
+    'La persona no tiene experiencia en desarrollo personal: usa palabras sencillas del día a día, sin términos de psicología (nada de «creencia limitante», «patrón», «paradigma»), frases cortas y una sola pregunta concreta que se pueda responder con un ejemplo real. No repitas ninguna de las preguntas ya hechas. Reescribe la pregunta base para que conecte con lo que la persona ha escrito, usando sus palabras y manteniendo el objetivo de la pregunta. Si la última respuesta fue muy corta, haz la pregunta más concreta. Si ves una contradicción con algo anterior, menciónala con amabilidad en la ayuda. Tono cercano, tuteo, español de España, máximo 30 palabras en la pregunta y 30 en la ayuda.\n'+
+    'Preguntas ya hechas: '+t.sesiones.map(function(s){ return s.pregunta; }).join(' | ')+'\n'+
+    'Devuelve JSON: {"q":"pregunta del día","deep":"una ayuda breve para responderla"}';
+}
+function ab2PedirSiguiente(t){
+  var pr = ab2Prompt(t); if(!pr || typeof tvConceptSampler!=="function") return;
+  var dia = t.dia;
+  tvConceptSampler().then(function(sample){
+    if(!sample) return;
+    return Promise.resolve(sample([{role:"user", content:pr}], {cache:false, max_tokens:300})).then(function(res){
+      var o = null; try{ o = typeof tvMxParseJSON==="function" ? tvMxParseJSON(res && res.text) : JSON.parse(res && res.text); }catch(e){ o = null; }
+      if(!o || !o.q || t.dia!==dia || ab2Ses(t, dia)) return;
+      t.siguiente = {dia:dia, q:String(o.q).slice(0, 300), deep:String(o.deep || "").slice(0, 300)}; ab2PersistSoon();
+      /* Si la persona ya está en esa pregunta y aún no ha escrito, se cambia el texto en su sitio */
+      var U = state.ab2Ses, box = document.getElementById('ab2-q');
+      if(U && U.id===t.id && (U.k || t.dia)===dia && box){
+        var ta = document.querySelector('#main .ab2-r');
+        if(!ta || !ta.value.trim()){ box.textContent = t.siguiente.q; var h = document.getElementById('ab2-help'); if(h && t.siguiente.deep) h.textContent = t.siguiente.deep;
+          var tag = document.getElementById('ab2-ia'); if(tag) tag.hidden = false; }
+      }
+    });
+  }).catch(function(){});
+}
+
+/* ---------- Piezas ---------- */
+function ab2Bar(p, cls){ return '<span class="vs-bar '+(cls || '')+'" aria-hidden="true"><i style="width:'+Math.max(0, Math.min(100, p || 0))+'%"></i></span>'; }
+function ab2Pasos(view){
+  var P = [["test","Test"],["registro","Registro"],["hoy","Tareas diarias"],["ejercicios","Ejercicios"],["evaluacion","Evaluación"]];
+  return '<ol class="vs-steps cv-steps ab2-steps" aria-label="Cómo funciona">'+P.map(function(p, i){ return '<li class="'+(p[0]===view ? 'is-cur' : '')+'"><button type="button" data-diario-module-tab="'+p[0]+'"><span>'+(i+1)+'</span>'+p[1]+'</button></li>'; }).join('')+'</ol>';
+}
+function ab2S10(attr, sel, lo, hi){
+  var b = '';
+  for(var n=0; n<=10; n++) b += '<button type="button" class="abm-s10-b'+(sel===n ? ' is-on' : '')+'" data-ab2-s10="'+attr+':'+n+'" aria-pressed="'+(sel===n)+'">'+n+'</button>';
+  return '<div class="abm-s10 ab2-s10" role="group">'+b+'</div><div class="abm-s10l"><span>0 · '+esc(lo || 'Nada')+'</span><span>10 · '+esc(hi || 'Muchísimo')+'</span></div>';
+}
+function ab2Ring(p){ return typeof cvRing==="function" ? cvRing(p, 124, "#B45309", '<b>'+ab2P(p)+' %</b>') : '<b>'+ab2P(p)+' %</b>'; }
+function ab2NivelCls(p){ return p>80 ? 'is-5' : p>60 ? 'is-4' : p>40 ? 'is-3' : p>20 ? 'is-2' : 'is-1'; }
+
+/* ---------- Inicio ---------- */
+abmInicioCardsHTML = function(){
+  var v = ab2M(), T = ab2Last(), R = T ? ab2Calc(T.respuestas) : null, act = v.temas_activos.length;
+  var nEj = Object.keys(v.ejercicios).filter(function(k){ return v.ejercicios[k] && v.ejercicios[k].fecha; }).length;
+  var M = abundanciaIcpMeds(), nMed = ab2MedsHechas();
+  var t0 = act ? v.temas[v.temas_activos[0]] : null;
+  return dccNavCardsHTML([
+    {id:"descripcion", title:"Cómo usar la app", cover:"Hay suficiente", img:AB2_IMG, pos:"40% 40%", bg:"#F7B98A", meta:"Cómo funciona el sistema", pct:null, k:"Paso 1", t:"Entiende la mentalidad de abundancia", s:"5 min de lectura", foot:"Empieza aquí si es tu primera vez"},
+    {id:"actividades", title:"Meditaciones", cover:"Medita y abre", img:AB2_IMG, pos:"55% 30%", bg:"#F5A66E", meta:nMed ? (nMed+" de "+M.length+" hechas") : "Meditaciones guiadas", pct:M.length ? Math.round(nMed*100/M.length) : 0, k:"Paso 2", t:"Escucha una meditación", s:M.length+" meditaciones · "+M.reduce(function(a, g){ return a+(g.minutes || 0); }, 0)+" min", foot:"Te ayuda a mirar lo que sí tienes"},
+    {id:"test", title:"Test", cover:"Mídete", img:AB2_IMG, pos:"50% 60%", bg:"#F09A5B", meta:T ? ("Hecho "+ab2Tests().length+(ab2Tests().length===1 ? " vez" : " veces")) : "Mide tu abundancia", pct:T ? 100 : 0, k:"Paso 3", t:T ? "Repite el test" : "Haz el test de abundancia", s:"25 preguntas · 8 min", foot:"Repítelo cada 90 días para ver tu avance"},
+    {id:"registro", title:"Registro", cover:"Tu mapa", img:AB2_IMG, pos:"30% 70%", bg:"#EC8A45", meta:R ? ("Índice "+ab2P(R.ica)+" % · "+R.nivel.nivel) : "Sin resultados todavía", pct:R ? ab2P(R.ica) : 0, k:"Paso 4", t:"Revisa tus resultados", s:"Fortalezas y qué desarrollar", foot:"Aquí se guarda cada test que haces"},
+    {id:"hoy", title:"Tareas diarias", cover:"Paso a paso", img:AB2_IMG, pos:"65% 50%", bg:"#E57B30", meta:act ? (act+(act===1 ? " tema en curso" : " temas en curso")) : "Sin temas todavía", pct:t0 ? Math.round(Math.min(21, t0.sesiones.length)*100/21) : 0, k:"Paso 5", t:t0 ? "Sigue con «"+ab2Q(t0.id).tema+"»" : "Trabaja un tema", s:"21 preguntas, a tu ritmo", foot:"Hasta 5 temas a la vez"},
+    {id:"ejercicios", title:"Ejercicios", cover:"Practica", img:AB2_IMG, pos:"45% 80%", bg:"#E0701F", meta:nEj+" de "+AB2_CAT.ejercicios.length+" hechos", pct:Math.round(nEj*100/AB2_CAT.ejercicios.length), k:"Paso 6", t:"Haz un ejercicio", s:AB2_CAT.ejercicios.length+" ejercicios prácticos", foot:"Con lo que ya tienes"},
+    {id:"evaluacion", title:"Evaluación", cover:"Mira tu avance", img:AB2_IMG, pos:"70% 30%", bg:"#C45A12", meta:ab2Tests().length>1 ? (ab2Tests().length+" tests para comparar") : "Necesita 2 tests", pct:null, k:"Paso 7", t:"Compara tu primer y último test", s:"Y la evolución de cada tema", foot:"Sin compararte con nadie más"}
+  ]);
+};
+function ab2MedsHechas(){
+  var C = state.icpMeditationCounts || {};
+  try{ return abundanciaIcpMeds().filter(function(g){ return (C[g.id] || {}).count; }).length; }catch(e){ return 0; }
+}
+abmInicioHTML = function(){
+  var v = ab2M(), T = ab2Last(), act = v.temas_activos.map(function(id){ return v.temas[id]; }).filter(Boolean);
+  var next = !T ? {t:"Empieza por el test", d:"25 preguntas, cada una de 0 a 100 %. Sabrás de dónde partes en cada una de las 5 dimensiones.", go:"test", b:"Hacer el test"}
+    : !act.length ? {t:"Elige un tema para trabajar", d:"Te recomendamos empezar por las tres preguntas en las que has puntuado más bajo.", go:"hoy", b:"Elegir tema"}
+    : {t:"Sigue con «"+ab2Q(act[0].id).tema+"»", d:"Vas por la pregunta "+Math.min(21, act[0].dia)+" de 21. Avanza a tu ritmo.", go:"hoy", b:"Continuar"};
+  return diarioInicioCarouselHTML(abmInicioCardsHTML(), "abundancia")+
+    '<div class="val-page fz-page vs-page ab2-page"><section class="card fz-next"><div class="fz-next-t"><h3>'+esc(next.t)+'</h3><p class="sub">'+esc(next.d)+'</p></div>'+
+    '<button type="button" class="btn primary" data-diario-module-tab="'+next.go+'">'+esc(next.b)+'</button></section>'+ab2Pasos('')+'</div>';
+};
+
+/* ---------- Cómo usar la app ---------- */
+function ab2DescripcionHTML(){
+  function paso(n, t, d, go){ return '<li class="fz-step"><span class="val-step-n">'+n+'</span><div><b>'+esc(t)+'</b><p class="sub">'+esc(d)+'</p><button type="button" class="fz-link" data-diario-module-tab="'+go+'">Ir a '+esc(t)+' '+iconSVG('chevronRight',13)+'</button></div></li>'; }
+  return '<section class="card vs-hero"><span class="fz-stepk">Cómo usar la app</span><h2 class="val-hero-t">De «no hay suficiente» a «puedo crear más»</h2>'+
+      '<p>Este módulo te ayuda a ver cómo piensas sobre el dinero, las oportunidades, tus relaciones y tu tiempo, y a cambiar poco a poco lo que te frena. No se trata de pensar en positivo, sino de mirar con más justicia lo que sí tienes y actuar.</p>'+
+      '<button type="button" class="btn primary" data-diario-module-tab="'+(ab2Last() ? 'hoy' : 'test')+'">'+iconSVG('play',14)+'<span>'+(ab2Last() ? 'Seguir' : 'Empezar por el test')+'</span></button></section>'+
+    '<section class="card"><h3>Paso a paso</h3><ol class="fz-steps">'+
+      paso(1, "Meditaciones", "Cuatro meditaciones en vídeo que se hacen en orden. Al terminar un vídeo se marca como hecha.", "actividades")+
+      paso(2, "Test", "25 preguntas, 5 por cada dimensión. Respondes de 0 a 100 % cuánto se parece a ti cada frase. Repítelo cada 90 días: cada test se guarda aparte.", "test")+
+      paso(3, "Registro", "Tu índice, tus 5 dimensiones, lo más fuerte y lo que más conviene trabajar, y el historial de todos tus tests.", "registro")+
+      paso(4, "Tareas diarias", "Cada pregunta del test es un tema. Eliges hasta 5 a la vez y respondes 21 preguntas por tema, a tu ritmo, sin días fijos.", "hoy")+
+      paso(5, "Ejercicios", "Ocho ejercicios prácticos: tu historia con el dinero, tus recursos, tus gastos, un plan WOOP…", "ejercicios")+
+      paso(6, "Evaluación", "Compara tu primer y tu último test y mira cómo ha cambiado cada tema.", "evaluacion")+
+    '</ol></section>'+
+    '<section class="card"><h3>Consejos</h3><ul class="val-list">'+
+      '<li>Responde con lo que haces de verdad, no con lo que te gustaría hacer.</li>'+
+      '<li>Mejor una respuesta corta y sincera que una larga y bonita.</li>'+
+      '<li>Usa ejemplos reales de tu vida: de esta semana, de este mes.</li>'+
+      '<li>Lo que escribes aquí se conecta con tus otras áreas (emociones, creencias, valores…) para que veas el cuadro completo.</li>'+
+    '</ul></section>'+
+    '<section class="card ab2-aviso"><h3>'+iconSVG('alert',16)+' Ten en cuenta</h3><ul class="val-list is-muted">'+
+      '<li>Este módulo trabaja creencias y hábitos. No es terapia ni asesoramiento financiero.</li>'+
+      '<li>Los niveles del test son orientativos: no son baremos validados.</li>'+
+      '<li>Solo te comparas contigo. Tus respuestas son privadas.</li>'+
+      '<li>Si en algún momento piensas en hacerte daño, llama al <b>024</b> (gratuito, 24 horas). En una emergencia, al <b>112</b>.</li>'+
+    '</ul></section>'+
+    '<details class="card ab2-base"><summary><b>En qué se basa el programa</b>'+iconSVG('chevronDown',16)+'</summary>'+ab2BiblioListHTML()+'</details>';
+}
+function ab2BiblioListHTML(){
+  return '<ul class="ab2-bib">'+AB2_CAT.biblioteca.map(function(b){ return '<li><b>'+esc(b.autor)+'</b><span>'+esc(b.idea)+'</span><em class="ab2-ev">'+esc(b.nivel_evidencia)+'</em></li>'; }).join('')+'</ul>';
+}
+
+/* ---------- Test ---------- */
+function ab2TestFormHTML(){
+  var v = ab2M(), D = v.borrador_test, n = D.filter(function(x){ return x!=null; }).length, T = ab2Last();
+  var h = '<section class="card vs-hero"><span class="fz-stepk">Test · 25 preguntas en 5 dimensiones</span><h2 class="val-hero-t">¿Cuánto se parece a ti cada frase?</h2>'+
+    '<p>Mueve cada barra de 0 a 100 % (o escribe el número) según lo que haces hoy, no lo que te gustaría hacer. Una pregunta sin tocar cuenta como sin responder.</p>'+
+    '<p class="sub">'+(ab2Tests().length ? 'Has hecho el test '+ab2Tests().length+(ab2Tests().length===1 ? ' vez' : ' veces')+'. El último, el '+ab2Fecha(T.fecha)+'. ' : '')+'Te lleva unos 8 minutos. Lo ideal es repetirlo cada 90 días.</p>'+
+    '<div class="cv-legend"><span><b>0 %</b> Nada</span><span><b>100 %</b> Totalmente</span></div></section>';
+  AB2_CAT.dimensiones.forEach(function(d, di){
+    var n5 = 0; for(var i=di*5; i<di*5+5; i++) if(D[i]!=null) n5++;
+    h += '<details class="card cv-amb ab2-dim" data-ab2-dim="'+di+'"'+(di===0 || n5 ? ' open' : '')+'><summary><span class="cv-amb-t"><b>'+esc(d.n)+'</b><small class="ab2-dim-n">'+n5+' de 5 respondidas</small></span>'+iconSVG('chevronDown',16)+'</summary>'+
+      '<div class="cv-amb-b"><p class="sub ab2-dim-m">'+esc(d.m)+'</p>'+
+      AB2_CAT.preguntas.slice(di*5, di*5+5).map(function(q, j){
+        var i = di*5+j, prev = T && T.respuestas ? T.respuestas[i] : null;
+        return '<div class="cv-ti ab2-ti'+(D[i]!=null ? ' is-done' : '')+'" id="ab2-ti-'+i+'"><div class="cv-ti-h"><b>'+esc(q.pregunta)+'</b>'+
+          '<label class="ab2-num"><input type="number" min="0" max="100" step="1" inputmode="numeric" data-ab2-n="'+i+'" value="'+(D[i]!=null ? D[i] : '')+'" aria-label="Porcentaje de la pregunta '+(i+1)+'"><span>%</span></label></div>'+
+          tvPctHTML('data-ab2-t="'+i+'"', D[i], 'Nada', 'Totalmente', q.pregunta)+
+          (prev!=null ? '<p class="vs-prev">La última vez: '+prev+' %</p>' : '')+'</div>';
+      }).join('')+'</div></details>';
+  });
+  h += '<div class="vs-savebar cv-savebar"><div class="cv-sb-p"><b id="ab2-tn">'+n+' de 25 respondidas</b>'+ab2Bar(n*4)+'</div><p class="vs-err" id="ab2-terr" role="alert"></p>'+
+    (ab2Tests().length ? '<button type="button" class="btn" data-ab2="testcancel">Cancelar</button>' : '')+
+    '<button type="button" class="btn primary" data-ab2="testsave">'+iconSVG('check',15)+'<span>Guardar test</span></button></div>';
+  return h;
+}
+function ab2TestHTML(){
+  if(state.ab2TestOpen || !ab2Tests().length) return ab2Pasos('test')+ab2TestFormHTML();
+  var T = ab2Last(), R = ab2Calc(T.respuestas), n = ab2Tests().length, prox = addDaysISO(String(T.fecha).slice(0, 10), AB2_DIAS_TEST);
+  return ab2Pasos('test')+
+    '<section class="card vs-hero"><span class="fz-stepk">Test de abundancia</span><h2 class="val-hero-t">Has hecho el test '+n+(n===1 ? ' vez' : ' veces')+'</h2>'+
+      '<p>El último, el '+ab2Fecha(T.fecha)+(T.hora ? ' a las '+esc(T.hora) : '')+'. Tu índice fue del '+ab2P(R.ica)+' % ('+esc(R.nivel.nivel.toLowerCase())+'). Cada test se guarda aparte: nunca se sobrescribe.</p>'+
+      '<p class="sub">'+(prox<=fzToday() ? 'Ya han pasado 90 días: es buen momento para repetirlo.' : 'Te recomendamos repetirlo a partir del '+ab2Fecha(prox)+'.')+'</p>'+
+      '<div class="vs-actions"><button type="button" class="btn primary" data-ab2="testnew">'+iconSVG('refresh',14)+'<span>Hacer el test otra vez</span></button>'+
+      '<button type="button" class="btn" data-diario-module-tab="registro">Ver mis resultados</button></div></section>';
+}
+
+/* ---------- Registro ---------- */
+function ab2RegistroHTML(){
+  var T = ab2Tests();
+  if(!T.length) return ab2Pasos('registro')+'<section class="card p12-lock"><span class="p12-lock-ic">'+iconSVG('chart',22)+'</span><h2>Aún no hay resultados</h2><p class="sub">Haz el test y aquí verás tu índice, tus dimensiones, tus fortalezas y lo que más conviene trabajar.</p><button type="button" class="btn primary" data-diario-module-tab="test">Hacer el test</button></section>';
+  var sel = state.ab2RegSel!=null && T[state.ab2RegSel] ? state.ab2RegSel : T.length-1, t = T[sel], R = ab2Calc(t.respuestas), P = ab2Perfil(R);
+  var h = ab2Pasos('registro');
+  if(T.length>1) h += '<div class="vs-chips ab2-tsel" role="group" aria-label="Elige un test">'+T.map(function(x, i){ var on = i===sel;
+    return '<button type="button" class="vs-chip'+(on ? ' is-on' : '')+'" aria-pressed="'+on+'" data-ab2="regsel:'+i+'">Test '+(x.n || i+1)+' · '+esc(ab2Fecha(x.fecha))+'</button>'; }).join('')+'</div>';
+  h += '<section class="card vs-hero ab2-reg-hero"><span class="fz-stepk">Test '+(t.n || sel+1)+' · '+esc(ab2Fecha(t.fecha))+'</span>'+
+    '<div class="ab2-ica">'+ab2Ring(R.ica)+'<div><h2 class="val-hero-t">Índice de abundancia: '+ab2P(R.ica)+' %</h2><p><b>'+esc(R.nivel.nivel)+'.</b> '+esc(R.nivel.interpretacion)+'</p>'+
+    '<p class="sub">Es la media de tus 5 dimensiones. Los niveles son orientativos.</p></div></div></section>';
+  h += '<section class="card"><h3>Tus 5 dimensiones</h3><ul class="ab2-dims">'+R.dimensiones.map(function(d){
+    return '<li><div class="ab2-dl"><span class="ab2-dic">'+iconSVG(AB2_DIM_IC[d.id], 16)+'</span><b>'+esc(d.nombre)+'</b><em class="ab2-lv '+ab2NivelCls(d.porcentaje)+'">'+esc(d.nivel.nivel)+'</em><span class="ab2-pc">'+ab2P(d.porcentaje)+' %</span></div>'+ab2Bar(d.porcentaje)+'</li>'; }).join('')+'</ul></section>';
+  h += '<div class="er-two ab2-two"><section class="card ab2-hl is-up"><span class="ab2-hl-ic">'+iconSVG('trophy',18)+'</span><span class="sub">Tu dimensión más fuerte</span><h3>'+esc(P.mayor_capacidad.nombre)+'</h3><b class="ab2-big">'+ab2P(P.mayor_capacidad.porcentaje)+' %</b></section>'+
+    '<section class="card ab2-hl is-down"><span class="ab2-hl-ic">'+iconSVG('target',18)+'</span><span class="sub">Tu principal oportunidad</span><h3>'+esc(P.principal_oportunidad.nombre)+'</h3><b class="ab2-big">'+ab2P(P.principal_oportunidad.porcentaje)+' %</b><p class="sub">'+ab2P(P.diferencia)+' puntos por debajo de la más fuerte.</p></section></div>';
+  function lista(L, down){ return '<ol class="ab2-top">'+L.map(function(x){ var act = !!ab2M().temas[x.id];
+    return '<li><div class="ab2-dl"><b>'+esc(x.tema)+'</b><span class="ab2-pc">'+x.porcentaje+' %</span></div>'+ab2Bar(x.porcentaje)+
+      (down ? '<button type="button" class="fz-link" data-ab2="'+(act ? 'abrir:' : 'empezar:')+x.id+'">'+(act ? 'Ver en Tareas diarias' : 'Trabajar este tema')+' '+iconSVG('chevronRight',13)+'</button>' : '')+'</li>'; }).join('')+'</ol>'; }
+  h += '<div class="er-two ab2-two"><section class="card"><h3>'+iconSVG('star',16)+' Dónde está tu capacidad</h3><p class="sub">Tus 5 preguntas más altas.</p>'+lista(P.fortalezas, false)+'</section>'+
+    '<section class="card"><h3>'+iconSVG('leaf',16)+' Qué necesitas desarrollar</h3><p class="sub">Tus 5 preguntas más bajas. Son los mejores temas para empezar.</p>'+lista(P.a_desarrollar, true)+'</section></div>';
+  h += '<section class="card"><h3>Detalle por dimensión</h3>'+AB2_CAT.dimensiones.map(function(d, di){
+    return '<details class="ab2-det"><summary><b>'+esc(d.n)+'</b><span class="ab2-pc">'+ab2P(R.dimensiones[di].porcentaje)+' %</span>'+iconSVG('chevronDown',14)+'</summary><ul class="ab2-top">'+
+      AB2_CAT.preguntas.slice(di*5, di*5+5).map(function(q, j){ var x = R.items[di*5+j]; return '<li><div class="ab2-dl"><span>'+esc(q.pregunta)+'</span><span class="ab2-pc">'+x+' %</span></div>'+ab2Bar(x)+'</li>'; }).join('')+'</ul></details>';
+  }).join('')+'</section>';
+  var H = ab2Historial();
+  h += '<section class="card"><h3>Historial de tests</h3><p class="sub">Cada vez que terminas el test se guarda como un intento nuevo.</p><div class="ab2-tablewrap"><table class="ab2-table"><thead><tr><th>N.º</th><th>Fecha</th><th>Índice</th>'+
+    AB2_CAT.dimensiones.map(function(d){ return '<th title="'+esc(d.n)+'">'+d.id+'</th>'; }).join('')+'<th>Cambio</th><th></th></tr></thead><tbody>'+
+    H.map(function(r, i){ return '<tr'+(i===sel ? ' class="is-sel"' : '')+'><td>'+r.n+'</td><td>'+esc(ab2Fecha(r.fecha))+(r.hora ? ' <small>'+esc(r.hora)+'</small>' : '')+'</td><td><b>'+ab2P(r.ica)+' %</b></td>'+
+      r.dims.map(function(x){ return '<td>'+ab2P(x)+'</td>'; }).join('')+'<td>'+(r.cambio==null ? '—' : '<span class="ab2-ch '+(r.cambio>=0 ? 'is-up' : 'is-down')+'">'+(r.cambio>=0 ? '+' : '')+ab2P(r.cambio)+'</span>')+'</td>'+
+      '<td><button type="button" class="fz-link" data-ab2="regsel:'+i+'">Ver informe</button></td></tr>'; }).join('')+'</tbody></table></div></section>';
+  return h;
+}
+
+/* ---------- Tareas diarias ---------- */
+function ab2Estado(t){ return t.dia>21 ? "hecho" : ab2M().temas_activos.indexOf(t.id)>=0 ? "activo" : "pausa"; }
+function ab2Etapas(t){
+  var h = '<ol class="ab2-etapas" aria-label="Etapas">';
+  for(var e=1; e<=7; e++){ var done = t.sesiones.filter(function(s){ return Math.floor((s.dia-1)/3)+1===e; }).length;
+    h += '<li class="'+(done===3 ? 'is-ok' : done ? 'is-half' : '')+(ab2Fase(Math.min(21, t.dia)).numero===e && t.dia<=21 ? ' is-cur' : '')+'" title="'+esc(e+'. '+AB2_CAT.fases[e-1]+' · '+done+' de 3')+'"><i></i></li>'; }
+  return h+'</ol>';
+}
+function ab2TemaCardHTML(t){
+  var p = ab2Q(t.id), st = ab2Estado(t), del = state.ab2Del && state.ab2Del.id===t.id ? state.ab2Del.step : 0, k = Math.min(21, t.dia);
+  var h = '<article class="card ab2-tema is-'+st+'" id="ab2-tema-'+t.id+'"><div class="ab2-tema-h"><span class="ab2-dic">'+iconSVG(AB2_DIM_IC[p.dimension], 16)+'</span><div><b>'+esc(p.tema)+'</b><span class="sub">'+esc(ab2DimN(p.dimension))+'</span></div>'+
+    (st==="hecho" ? '<em class="ab2-badge is-ok">Terminado</em>' : st==="pausa" ? '<em class="ab2-badge">En pausa</em>' : '')+'</div>'+
+    (st!=="hecho" ? '<p class="ab2-tema-k">Pregunta '+k+' de 21 · <span>'+esc(ab2Fase(k).nombre)+'</span></p>' : '<p class="ab2-tema-k">21 de 21 preguntas · '+esc(ab2Fecha(t.ultimo))+'</p>')+
+    ab2Bar(Math.min(21, t.sesiones.length)*100/21)+ab2Etapas(t);
+  if(del===1) h += '<div class="ab2-confirm" role="alert"><p>¿Quieres borrar el tema «'+esc(p.tema)+'»?</p><div class="vs-actions"><button type="button" class="btn ab2-danger" data-ab2="del2:'+t.id+'">Sí, borrar</button><button type="button" class="btn" data-ab2="delno:'+t.id+'">Cancelar</button></div></div>';
+  else if(del===2) h += '<div class="ab2-confirm is-2" role="alert"><p>¿Seguro? Esta acción no se puede deshacer: se borrarán también todas sus respuestas.</p><div class="vs-actions"><button type="button" class="btn ab2-danger" data-ab2="delok:'+t.id+'">'+iconSVG('trash',14)+'<span>Borrar definitivamente</span></button><button type="button" class="btn" data-ab2="delno:'+t.id+'">Cancelar</button></div></div>';
+  else h += '<div class="vs-actions ab2-tema-acts">'+
+    (st==="activo" ? '<button type="button" class="btn primary ab2-go" data-ab2="abrir:'+t.id+'">'+iconSVG('play',14)+'<span>Continuar</span></button><button type="button" class="btn ab2-ic" data-ab2="pausa:'+t.id+'" title="Pausar" aria-label="Pausar el tema">'+iconSVG('pause',15)+'</button>'
+      : st==="pausa" ? '<button type="button" class="btn primary" data-ab2="retomar:'+t.id+'">'+iconSVG('play',14)+'<span>Retomar en la pregunta '+k+'</span></button>'
+      : '<button type="button" class="btn" data-ab2="abrir:'+t.id+'">Ver respuestas</button><button type="button" class="btn" data-diario-module-tab="evaluacion">Ver evaluación</button>')+
+    '<button type="button" class="btn ab2-ic" data-ab2="del1:'+t.id+'" title="Borrar" aria-label="Borrar el tema">'+iconSVG('trash',15)+'</button></div>';
+  return h+'</article>';
+}
+function ab2HoyListHTML(){
+  var v = ab2M(), T = ab2Last(), R = T ? ab2Calc(T.respuestas) : null, all = Object.keys(v.temas).map(function(id){ return v.temas[id]; });
+  var act = v.temas_activos.map(function(id){ return v.temas[id]; }).filter(Boolean), pau = all.filter(function(t){ return ab2Estado(t)==="pausa"; }), fin = all.filter(function(t){ return ab2Estado(t)==="hecho"; });
+  var h = ab2Pasos('hoy')+'<section class="card vs-hero"><span class="fz-stepk">Tareas diarias · '+act.length+' de '+AB2_MAX+' temas en curso</span><h2 class="val-hero-t">Un tema, 21 preguntas, a tu ritmo</h2>'+
+    '<p>Cada pregunta del test es un tema. En cada tema respondes 21 preguntas en 7 etapas: qué piensas, cómo actúas, de dónde viene, si es verdad, una idea nueva, el paso a la acción y lo que has logrado. Sin días fijos: puedes responder varias seguidas.</p>'+
+    '<div class="vs-flow">'+AB2_CAT.fases.map(function(f){ return '<span>'+esc(f)+'</span>'; }).join('')+'</div></section>';
+  if(act.length) h += '<h3 class="ab2-h">En curso</h3><div class="ab2-temas">'+act.map(ab2TemaCardHTML).join('')+'</div>';
+  if(pau.length) h += '<h3 class="ab2-h">En pausa</h3><div class="ab2-temas">'+pau.map(ab2TemaCardHTML).join('')+'</div>';
+  if(R){
+    var rec = ab2Recomendar(R), libre = act.length<AB2_MAX;
+    h += '<section class="card ab2-elegir"><h3>'+(act.length ? 'Añadir otro tema' : 'Elige tu primer tema')+'</h3><p class="sub">Ordenados de menor a mayor puntuación en tu último test. Te recomendamos los tres primeros.'+(libre ? '' : ' Ya tienes '+AB2_MAX+' temas en curso: termina o pausa uno para empezar otro.')+'</p><ul class="ab2-rec">'+
+      rec.filter(function(r){ return !v.temas[r.id]; }).map(function(r){
+        return '<li class="'+(r.recomendado ? 'is-rec' : '')+'"><div class="ab2-dl"><span class="ab2-dic">'+iconSVG(AB2_DIM_IC[r.dimension], 14)+'</span><b>'+esc(r.tema)+'</b>'+(r.recomendado ? '<em class="ab2-badge is-rec">Recomendado</em>' : '')+'<span class="ab2-pc">'+r.porcentaje+' %</span></div>'+ab2Bar(r.porcentaje)+
+          '<button type="button" class="btn'+(r.recomendado ? ' primary' : '')+'" data-ab2="empezar:'+r.id+'"'+(libre ? '' : ' disabled')+'>'+iconSVG('plus',14)+'<span>Empezar</span></button></li>'; }).join('')+'</ul></section>';
+  }
+  if(fin.length) h += '<h3 class="ab2-h">Terminados</h3><div class="ab2-temas">'+fin.map(ab2TemaCardHTML).join('')+'</div>';
+  return h;
+}
+function ab2Draft(t, k){ var D = state.ab2Dr = state.ab2Dr || {}, key = t.id+':'+k; if(!D[key]){ var s = ab2Ses(t, k); D[key] = s ? {respuesta:s.respuesta, termometro:s.termometro, especial:s.especial, cree:s.cree!=null ? s.cree : null, creeN:s.creeN!=null ? s.creeN : null} : {respuesta:"", termometro:null, especial:null, cree:null, creeN:null}; } return D[key]; }
+function ab2SesionHTML(){
+  var U = state.ab2Ses, v = ab2M(), t = v.temas[U.id]; if(!t){ state.ab2Ses = null; return ab2HoyListHTML(); }
+  var p = ab2Q(t.id), k = U.k || t.dia;
+  if(U.alerta) return '<button type="button" class="fz-link ab2-back" data-ab2="lista">'+iconSVG('chevronLeft',13)+' Tus temas</button><section class="card ab2-apoyo" role="alert"><span class="ab2-hl-ic">'+iconSVG('heart',20)+'</span><h2>Antes de seguir</h2><p>'+esc(U.alerta)+'</p><p class="sub">Tu respuesta se ha guardado. Puedes volver al tema cuando quieras.</p><div class="vs-actions"><button type="button" class="btn primary" data-ab2="lista">Volver a mis temas</button></div></section>';
+  if(k>21) return '<button type="button" class="fz-link ab2-back" data-ab2="lista">'+iconSVG('chevronLeft',13)+' Tus temas</button>'+ab2TemaFinHTML(t);
+  var S = ab2Sesion(t, k), D = ab2Draft(t, k), m = t.memoria, viendo = k<t.dia;
+  var h = '<button type="button" class="fz-link ab2-back" data-ab2="lista">'+iconSVG('chevronLeft',13)+' Tus temas</button>'+
+    '<section class="card vs-hero ab2-ses-hero"><span class="fz-stepk">'+esc(ab2DimN(p.dimension))+'</span><h2 class="val-hero-t">'+esc(p.tema)+'</h2>'+
+    '<div class="ab2-ses-k"><b>Pregunta '+k+' de 21</b><span>Etapa '+S.fase.numero+' de 7 · '+esc(S.fase.nombre)+'</span></div>'+ab2Bar(Math.min(21, t.sesiones.length)*100/21)+ab2Etapas(t)+
+    (m.frase ? '<p class="ab2-mem"><span>Tu frase</span>«'+esc(m.frase)+'»'+(m.nueva ? '<span>Tu frase nueva</span>«'+esc(m.nueva)+'»' : '')+'</p>' : '')+'</section>';
+  h += '<section class="card ab2-q">';
+  if(viendo) h += '<p class="ab2-editing">'+iconSVG('edit',14)+' Estás viendo una pregunta ya respondida. Puedes cambiar tu respuesta.</p>';
+  if(S.contexto) h += '<blockquote class="ab2-ctx"><span>'+(k===19 && S.contexto.dia===1 ? 'Lo que escribiste en la primera pregunta' : 'Tu respuesta anterior (pregunta '+S.contexto.dia+')')+'</span>'+esc(S.contexto.respuesta)+'</blockquote>';
+  h += '<span class="ab2-ia" id="ab2-ia"'+(S.personalizada ? '' : ' hidden')+'>'+iconSVG('sparkles',12)+' Pensada a partir de tus respuestas</span>'+
+    '<h3 class="ab2-qt" id="ab2-q">'+esc(S.pregunta)+'</h3><p class="sub" id="ab2-help">'+esc(S.ayuda)+'</p>'+
+    (S.ejemplo ? '<details class="ab2-ej"><summary>Ver un ejemplo</summary><p>'+esc(S.ejemplo)+'</p></details>' : '');
+  if(S.habilidades) h += ab2HabHTML();
+  h += S.linea ? '<input type="text" class="fz-input ab2-r" id="ab2-r-'+t.id+'-'+k+'" data-ab2-f="respuesta" maxlength="180" placeholder="Escribe tu frase" value="'+esc(D.respuesta || '')+'" aria-label="Tu respuesta">'
+               : '<textarea class="fz-input vd-ta ab2-r" id="ab2-r-'+t.id+'-'+k+'" data-ab2-f="respuesta" rows="4" placeholder="Escribe tu respuesta" aria-label="Tu respuesta">'+esc(D.respuesta || '')+'</textarea>';
+  if(S.especial==="frase") h += '<div class="ab2-extra"><b>¿Cuánto te crees esta frase ahora mismo?</b>'+ab2S10('cree', D.cree, 'Nada', 'Totalmente')+'</div>';
+  if(S.especial==="plan") h += '<div class="ab2-extra"><b>Tu plan</b><p class="sub">Escríbelo así: «Si me pasa…, entonces voy a…».</p><input type="text" class="fz-input" data-ab2-f="especial" maxlength="240" placeholder="Si me pasa…, entonces voy a…" value="'+esc(typeof D.especial==="string" ? D.especial : '')+'"></div>';
+  if(S.especial==="recreer") h += '<div class="ab2-extra"><b>Tu frase de antes: «'+esc(m.frase || p.creencia_tipica)+'»</b><p class="sub">¿Cuánto te la crees hoy?'+(m.cree0!=null ? ' Al principio: '+m.cree0+' de 10.' : '')+'</p>'+ab2S10('cree', D.cree, 'Nada', 'Totalmente')+
+    '<b>Tu frase nueva: «'+esc(m.nueva || 'tu nueva frase')+'»</b><p class="sub">¿Cuánto te la crees hoy?</p>'+ab2S10('creeN', D.creeN, 'Nada', 'Totalmente')+'</div>';
+  if(S.especial==="retest") h += '<div class="ab2-extra"><b>Vuelve a responder la pregunta del test</b><p class="sub">'+esc(S.pregunta_test)+(t.puntuacion_inicial!=null ? ' Al empezar respondiste '+t.puntuacion_inicial+' %.' : '')+'</p>'+tvPctHTML('data-ab2-ret="1"', typeof D.especial==="number" ? D.especial : null, 'Nada', 'Totalmente', S.pregunta_test)+'</div>';
+  if(S.termometro) h += '<div class="ab2-extra ab2-termo"><b>'+iconSVG('activity',15)+' '+esc(S.termometro)+'</b>'+ab2S10('termometro', D.termometro, 'Nada', 'Muchísimo')+'</div>';
+  h += '<p class="vs-err" id="ab2-serr" role="alert"></p><div class="vs-actions ab2-nav">'+
+    (k>1 ? '<button type="button" class="btn" data-ab2="prev">'+iconSVG('chevronLeft',14)+'<span>Pregunta anterior</span></button>' : '')+
+    (viendo ? '<button type="button" class="btn" data-ab2="next">Siguiente pregunta '+iconSVG('chevronRight',14)+'</button><button type="button" class="fz-link" data-ab2="actual">Volver a la pregunta actual '+iconSVG('chevronRight',13)+'</button>' : '')+
+    '<button type="button" class="btn primary" data-ab2="guardar">'+iconSVG('check',15)+'<span>'+(viendo ? 'Guardar cambios' : 'Guardar y continuar')+'</span></button></div></section>';
+  return h;
+}
+function ab2HabHTML(){
+  var H = ab2M().habilidades;
+  if(!H.length) H.push({n:"", p:null});
+  return '<div class="ab2-extra ab2-hab"><b>'+iconSVG('star',15)+' Lo que sé hacer</b><p class="sub">Escribe cosas que sabes hacer y tu nivel de 0 a 100 %. Esta lista es tuya y se usa en todos los temas.</p>'+
+    H.map(function(x, i){ return '<div class="ab2-hab-r"><input type="text" class="fz-input" data-ab2-hn="'+i+'" maxlength="60" placeholder="Por ejemplo: cocinar" value="'+esc(x.n || '')+'">'+tvPctHTML('data-ab2-hp="'+i+'"', x.p, 'Empiezo', 'Experto', 'Nivel de '+(x.n || 'esta habilidad'))+'</div>'; }).join('')+
+    '<button type="button" class="fz-link" data-ab2="habadd">'+iconSVG('plus',13)+' Añadir otra</button></div>';
+}
+function ab2TemaFinHTML(t){
+  var p = ab2Q(t.id), E = ab2Evaluar(t), m = t.memoria;
+  return '<section class="card vs-hero"><span class="fz-stepk">Tema terminado</span><h2 class="val-hero-t">'+esc(p.tema)+'</h2>'+
+    '<p>Has respondido las 21 preguntas. '+(E.mejora!=null ? 'En la pregunta del test pasaste de '+E.inicial+' % a '+E.final+' % ('+(E.mejora>=0 ? '+' : '')+E.mejora+' puntos).' : '')+'</p>'+
+    (m.frase ? '<p class="ab2-mem"><span>Tu frase de antes</span>«'+esc(m.frase)+'»'+(m.nueva ? '<span>Tu frase nueva</span>«'+esc(m.nueva)+'»' : '')+'</p>' : '')+
+    '<div class="vs-actions"><button type="button" class="btn primary" data-diario-module-tab="evaluacion">Ver la evaluación del tema</button><button type="button" class="btn" data-ab2="ver:1">Repasar mis respuestas</button></div></section>';
+}
+function ab2HoyHTML(){ return state.ab2Ses ? ab2SesionHTML() : ab2HoyListHTML(); }
+
+/* ---------- Ejercicios ---------- */
+function ab2EjerciciosHTML(){
+  var v = ab2M(), n = AB2_CAT.ejercicios.filter(function(e){ return v.ejercicios[e.id] && v.ejercicios[e.id].fecha; }).length;
+  var h = ab2Pasos('ejercicios')+'<section class="card vs-hero"><span class="fz-stepk">Ejercicios · '+n+' de '+AB2_CAT.ejercicios.length+' hechos</span><h2 class="val-hero-t">Practica con lo que ya tienes</h2>'+
+    '<p>Ocho ejercicios cortos para mirar tu historia con el dinero, tus recursos, tus gastos y tus relaciones. Puedes repetirlos cuando quieras: se guarda la última vez.</p>'+ab2Bar(n*100/AB2_CAT.ejercicios.length)+'</section><div class="ab2-ejs">';
+  AB2_CAT.ejercicios.forEach(function(e, i){
+    var x = v.ejercicios[e.id] || {}, done = !!x.fecha, open = state.ab2EjOpen===e.id, D = (state.ab2EjDr || {})[e.id] || x;
+    h += '<article class="card ab2-ej'+(done ? ' is-done' : '')+(open ? ' is-open' : '')+'" id="ab2-ej-'+e.id+'"><div class="ab2-ej-h"><span class="ab2-ej-n">'+(i+1)+'</span><div><b>'+esc(e.n)+'</b><span class="sub">'+esc(e.d)+'</span></div>'+
+      (done ? '<em class="ab2-badge is-ok">'+iconSVG('check',12)+' '+esc(ab2Fecha(x.fecha))+'</em>' : '')+'</div>';
+    if(open) h += '<div class="ab2-ej-f">'+e.f.map(function(f, j){ return '<label><b>'+esc(f)+'</b><textarea class="fz-input vd-ta" rows="3" data-ab2-ej="'+e.id+':'+j+'">'+esc(D[j] || '')+'</textarea></label>'; }).join('')+
+      '<p class="vs-err" id="ab2-ejerr-'+e.id+'" role="alert"></p><div class="vs-actions"><button type="button" class="btn primary" data-ab2="ejsave:'+e.id+'">'+iconSVG('check',14)+'<span>Guardar</span></button><button type="button" class="btn" data-ab2="ejclose:'+e.id+'">Cerrar</button></div></div>';
+    else h += '<div class="vs-actions"><button type="button" class="btn'+(done ? '' : ' primary')+'" data-ab2="ejopen:'+e.id+'">'+(done ? 'Ver o rehacer' : 'Hacer el ejercicio')+'</button></div>';
+    h += '</article>';
+  });
+  return h+'</div>';
+}
+
+/* ---------- Evaluación ---------- */
+function ab2EvaluacionHTML(){
+  var v = ab2M(), T = ab2Tests(), h = ab2Pasos('evaluacion');
+  var temas = Object.keys(v.temas).map(function(id){ return v.temas[id]; });
+  var resp = temas.reduce(function(a, t){ return a+t.sesiones.length; }, 0), fin = temas.filter(function(t){ return t.dia>21; }).length;
+  h += '<section class="card vs-hero"><span class="fz-stepk">Evaluación</span><h2 class="val-hero-t">Cómo has cambiado</h2><p>Te comparas solo contigo: tu primer test frente al último, y cómo ha ido cada tema.</p>'+
+    '<div class="vs-kpis"><div><b>'+T.length+'</b><span>tests</span></div><div><b>'+resp+'</b><span>preguntas respondidas</span></div><div><b>'+fin+'</b><span>temas completados</span></div><div><b>'+ab2MedsHechas()+'</b><span>meditaciones</span></div></div></section>';
+  if(T.length<2) h += '<section class="card p12-lock"><span class="p12-lock-ic">'+iconSVG('chart',22)+'</span><h2>Necesitas dos tests para comparar</h2><p class="sub">'+(T.length ? 'Hiciste tu primer test el '+ab2Fecha(T[0].fecha)+'. Repítelo a partir del '+ab2Fecha(addDaysISO(String(T[0].fecha).slice(0, 10), AB2_DIAS_TEST))+' para ver tu avance.' : 'Empieza por el test.')+'</p><button type="button" class="btn primary" data-ab2="testnew">'+(T.length ? 'Repetir el test' : 'Hacer el test')+'</button></section>';
+  else {
+    var a = ab2Calc(T[0].respuestas), b = ab2Calc(T[T.length-1].respuestas), d = b.ica-a.ica;
+    h += '<section class="card"><h3>Tu primer test frente al último</h3><p class="sub">'+esc(ab2Fecha(T[0].fecha))+' → '+esc(ab2Fecha(T[T.length-1].fecha))+'</p>'+
+      '<div class="ab2-cmp"><div><span class="sub">Antes</span><b>'+ab2P(a.ica)+' %</b></div><span class="ab2-ch '+(d>=0 ? 'is-up' : 'is-down')+'">'+(d>=0 ? '+' : '')+ab2P(d)+'</span><div><span class="sub">Ahora</span><b>'+ab2P(b.ica)+' %</b></div></div>'+
+      '<ul class="ab2-dims is-cmp">'+a.dimensiones.map(function(x, i){ var y = b.dimensiones[i], c = y.porcentaje-x.porcentaje;
+        return '<li><div class="ab2-dl"><b>'+esc(x.nombre)+'</b><span class="ab2-pc">'+ab2P(x.porcentaje)+' → '+ab2P(y.porcentaje)+' %</span><span class="ab2-ch '+(c>=0 ? 'is-up' : 'is-down')+'">'+(c>=0 ? '+' : '')+ab2P(c)+'</span></div>'+
+          '<span class="ab2-dual">'+ab2Bar(x.porcentaje, 'is-a')+ab2Bar(y.porcentaje, 'is-b')+'</span></li>'; }).join('')+'</ul>'+
+      '<div class="pp-legend ab2-leg"><span><i class="is-a"></i>Primer test</span><span><i class="is-b"></i>Último test</span></div></section>'+
+      '<section class="card"><h3>Tu índice en cada test</h3>'+vsLineSVG(ab2Historial().map(function(r){ return {l:'Test '+r.n+' · '+ab2Fecha(r.fecha), y:ab2P(r.ica)}; }), 0)+'</section>';
+  }
+  if(temas.length){
+    h += '<h3 class="ab2-h">Cada tema, pregunta a pregunta</h3>';
+    temas.forEach(function(t){
+      var p = ab2Q(t.id), E = ab2Evaluar(t), hoy = fzToday(), puede = t.dia>21 && t.ultimo && addDaysISO(t.ultimo, 28)<=hoy;
+      h += '<section class="card ab2-evt"><div class="ab2-tema-h"><span class="ab2-dic">'+iconSVG(AB2_DIM_IC[p.dimension], 16)+'</span><div><b>'+esc(p.tema)+'</b><span class="sub">'+E.respondidas+' de 21 preguntas</span></div>'+
+        (E.consolidado ? '<em class="ab2-badge is-ok">'+iconSVG('check',12)+' Consolidado</em>' : '')+'</div>'+
+        (E.termometro.length ? '<p class="sub">Cuánto pesa tu frase (control de avance, de 0 a 10)</p>'+vsLineSVG(E.termometro.map(function(x){ return {l:'Pregunta '+x.dia, y:x.valor*10}; }), 40) : '<p class="sub">El control de avance aparece en las preguntas 4, 10, 16 y 21.</p>')+
+        '<ul class="ab2-crit">'+
+          '<li class="'+(E.criterios.mejora_20 ? 'is-ok' : '')+'">'+iconSVG(E.criterios.mejora_20 ? 'check' : 'circle',14)+'<span>Sube 20 puntos o más en la pregunta del test'+(E.mejora!=null ? ' ('+E.inicial+' → '+E.final+' %)' : E.inicial!=null ? ' (empezaste en '+E.inicial+' %)' : '')+'</span></li>'+
+          '<li class="'+(E.criterios.termometro_4 ? 'is-ok' : '')+'">'+iconSVG(E.criterios.termometro_4 ? 'check' : 'circle',14)+'<span>El control de avance termina en 4 o menos'+(E.fin!=null ? ' (ahora '+E.fin+')' : '')+'</span></li>'+
+          '<li class="'+(E.criterios.habito_4_semanas ? 'is-ok' : '')+'">'+iconSVG(E.criterios.habito_4_semanas ? 'check' : 'circle',14)+'<span>Mantienes el hábito 4 semanas después'+(t.habito ? ' (confirmado el '+esc(ab2Fecha(t.habito))+')' : '')+'</span>'+
+            (!t.habito && puede ? '<button type="button" class="btn" data-ab2="habito:'+t.id+'">Lo confirmo</button>' : (!t.habito && t.dia>21 ? '<small class="sub">Podrás confirmarlo a partir del '+esc(ab2Fecha(addDaysISO(t.ultimo, 28)))+'.</small>' : ''))+'</li>'+
+        '</ul></section>';
+    });
+  }
+  return h;
+}
+
+/* ---------- Pestañas, bloqueo y pintado ---------- */
+ABM_TABS = [{id:"inicio", label:"Inicio"}, {id:"actividades", label:"Meditaciones"}, {id:"descripcion", label:"Cómo usar la app"},
+  {id:"test", label:"Test"}, {id:"registro", label:"Registro"}, {id:"hoy", label:"Tareas diarias"}, {id:"ejercicios", label:"Ejercicios"}, {id:"evaluacion", label:"Evaluación"},
+  {id:"biblio", label:"En qué se basa"}, {id:"ambitos", label:"Mis ámbitos (anterior)"}, {id:"resultados", label:"Resultados anteriores"}];
+ABM_ANALISIS = ["biblio", "ambitos", "resultados"];
+if(typeof P12_MOD==="object") P12_MOD.abundancia = {n:"Abundancia", task:"hoy", test:"test", done:function(){ return ab2Tests().length>0; }};
+var AB2_VIEWS = ["inicio", "descripcion", "test", "registro", "hoy", "ejercicios", "evaluacion", "biblio"];
+(function(prev){
+  renderAbundancia = function(){
+    var view = abmView();
+    if(AB2_VIEWS.indexOf(view)<0 || (!state.abundanciaModLoaded && view!=="descripcion")) return prev.apply(this, arguments);
+    var head = abmHeadHTML(view);
+    if(view==="inicio"){ $("#main").innerHTML = head + abmInicioHTML(); }
+    else {
+      var body = view==="descripcion" ? ab2DescripcionHTML() : view==="test" ? ab2TestHTML() : view==="registro" ? ab2RegistroHTML() : view==="hoy" ? ab2HoyHTML()
+        : view==="ejercicios" ? ab2EjerciciosHTML() : view==="evaluacion" ? ab2EvaluacionHTML() : '<section class="card vs-hero"><span class="fz-stepk">Biblioteca</span><h2 class="val-hero-t">En qué se basa el programa</h2><p>Autores e ideas en los que se apoya el módulo, con el nivel de evidencia de cada una.</p></section><section class="card">'+ab2BiblioListHTML()+'</section>';
+      $("#main").innerHTML = head + '<div class="val-page fz-page vs-page ab2-page is-'+view+'">'+body+'</div>';
+    }
+    wireSubnavDropdowns(); wireDiarioModuleTabs(renderAbundancia); wireFzDropdown();
+    if(view==="inicio"){ try{ wireDiarioInicioCarousels(); }catch(e){} }
+    try{ p12Apply("abundancia"); }catch(e){ console.error(e); }
+    if(state.ab2ScrollTo){ var s = state.ab2ScrollTo; state.ab2ScrollTo = null; setTimeout(function(){ var a = document.getElementById(s); if(a) a.scrollIntoView({block:'center', behavior:TV_MOTION && TV_MOTION.reduce ? 'auto' : 'smooth'}); }, 60); }
+  };
+})(renderAbundancia);
+/* Sin datos antiguos, la Biblioteca solo muestra «En qué se basa» */
+(function(prev){
+  abmHeadHTML = function(view){
+    var keep = ABM_TABS, keepA = ABM_ANALISIS;
+    if(!abmHasData()){ ABM_TABS = keep.filter(function(t){ return t.id!=="ambitos" && t.id!=="resultados"; }); ABM_ANALISIS = ["biblio"]; }
+    try{ return prev(view); } finally { ABM_TABS = keep; ABM_ANALISIS = keepA; }
+  };
+})(abmHeadHTML);
+function ab2Here(){ return state.activeTab==="diario" && state.diarioSubtab==="abundancia" && !!document.querySelector('#main .ab2-page'); }
+function ab2Go(view){ state.diarioModuleViewBySubtab["diarioSubtab:abundancia"] = view; renderAbundancia(); window.scrollTo(0, 0); }
+function ab2Re(){ var y = window.scrollY; renderAbundancia(); if(typeof tvScrollNow==="function") tvScrollNow(y); else window.scrollTo(0, y); }
+
+/* ---------- Acciones ---------- */
+document.addEventListener('click', function(e){
+  var b = e.target && e.target.closest ? e.target.closest('[data-ab2], [data-ab2-s10]') : null;
+  if(!b || !document.getElementById('main') || !document.getElementById('main').contains(b)) return;
+  var v = ab2M(), hoy = fzToday();
+  if(b.hasAttribute('data-ab2-s10')){
+    var q = b.getAttribute('data-ab2-s10').split(':'), U0 = state.ab2Ses, t0 = U0 && v.temas[U0.id]; if(!t0) return;
+    var D0 = ab2Draft(t0, U0.k || t0.dia); D0[q[0]] = +q[1];
+    b.parentNode.querySelectorAll('.abm-s10-b').forEach(function(x){ var on = x===b; x.classList.toggle('is-on', on); x.setAttribute('aria-pressed', on); });
+    var er0 = document.getElementById('ab2-serr'); if(er0) er0.textContent = '';
+    return;
+  }
+  var a = b.getAttribute('data-ab2').split(':'), id = a[1], t = id ? v.temas[id] : null, U = state.ab2Ses;
+  switch(a[0]){
+    case "testnew": state.ab2TestOpen = true; ab2Go("test"); return;
+    case "testcancel": state.ab2TestOpen = false; ab2Go("test"); return;
+    case "testsave":
+      var D = v.borrador_test, falta = []; D.forEach(function(x, i){ if(x==null) falta.push(i); });
+      if(falta.length){ var er = document.getElementById('ab2-terr'); if(er) er.textContent = 'Te '+(falta.length===1 ? 'falta 1 pregunta' : 'faltan '+falta.length+' preguntas')+'. Empieza por la '+(falta[0]+1)+'.';
+        var dd = document.querySelector('[data-ab2-dim="'+Math.floor(falta[0]/5)+'"]'); if(dd) dd.open = true;
+        var row = document.getElementById('ab2-ti-'+falta[0]); if(row) row.scrollIntoView({block:'center', behavior:'smooth'}); return; }
+      var now = new Date(), hh = ('0'+now.getHours()).slice(-2)+':'+('0'+now.getMinutes()).slice(-2);
+      v.tests.push({n:v.tests.length+1, fecha:hoy, hora:hh, respuestas:D.map(ab2Clamp)});
+      v.borrador_test = null; ab2M(); state.ab2TestOpen = false; state.ab2RegSel = null; ab2Persist();
+      tvToast("Test guardado. Estos son tus resultados.", "ok"); ab2Go("registro"); return;
+    case "regsel": state.ab2RegSel = +id; ab2Re(); return;
+    case "empezar":
+      if(v.temas[id]){ state.ab2Ses = {id:id}; ab2Go("hoy"); return; }
+      if(v.temas_activos.length>=AB2_MAX){ tvToast("Ya tienes "+AB2_MAX+" temas en curso. Termina o pausa uno para empezar otro.", "warn"); return; }
+      var L = ab2Last(), R = L ? ab2Calc(L.respuestas) : null;
+      v.temas[id] = ab2Iniciar(id, R, hoy); v.temas_activos.push(id); ab2Persist();
+      state.ab2Ses = {id:id}; tvToast("Empezamos «"+ab2Q(id).tema+"»", "ok"); ab2Go("hoy"); ab2PedirSiguiente(v.temas[id]); return;
+    case "abrir": if(!t) return; state.ab2Ses = {id:id}; ab2Go("hoy"); return;
+    case "ver": if(U){ U.k = 1; ab2Re(); } return;
+    case "pausa": if(!t) return; v.temas_activos = v.temas_activos.filter(function(x){ return x!==id; }); ab2Persist(); tvToast("Tema en pausa. Lo retomas en la misma pregunta.", "ok"); ab2Re(); return;
+    case "retomar":
+      if(!t) return;
+      if(v.temas_activos.length>=AB2_MAX){ tvToast("Ya tienes "+AB2_MAX+" temas en curso. Pausa uno para retomar este.", "warn"); return; }
+      v.temas_activos.push(id); ab2Persist(); state.ab2Ses = {id:id}; ab2Go("hoy"); return;
+    case "del1": state.ab2Del = {id:id, step:1}; ab2Re(); return;
+    case "del2": state.ab2Del = {id:id, step:2}; ab2Re(); return;
+    case "delno": state.ab2Del = null; ab2Re(); return;
+    case "delok":
+      delete v.temas[id]; v.temas_activos = v.temas_activos.filter(function(x){ return x!==id; }); state.ab2Del = null;
+      Object.keys(state.ab2Dr || {}).forEach(function(k){ if(k.indexOf(id+':')===0) delete state.ab2Dr[k]; });
+      ab2Persist(); tvToast("Tema borrado", "ok"); ab2Re(); return;
+    case "lista": state.ab2Ses = null; ab2Go("hoy"); return;
+    case "prev": if(!U) return; var tp = v.temas[U.id]; U.k = Math.max(1, (U.k || tp.dia)-1); U.alerta = null; ab2Re(); return;
+    case "next": if(!U) return; var tn = v.temas[U.id]; U.k = (U.k || tn.dia)+1; if(U.k>=tn.dia) U.k = null; ab2Re(); return;
+    case "actual": if(U){ U.k = null; ab2Re(); } return;
+    case "habadd": v.habilidades.push({n:"", p:null}); ab2PersistSoon(); ab2Re(); return;
+    case "guardar":
+      if(!U) return; var ts = v.temas[U.id]; if(!ts) return;
+      var k = U.k || ts.dia, Dr = ab2Draft(ts, k), r = ab2Registrar(ts, k, Dr, hoy);
+      if(r.error){ var se = document.getElementById('ab2-serr'); if(se) se.textContent = r.error; return; }
+      delete state.ab2Dr[ts.id+':'+k];
+      try{ if(typeof p22DraftKey==="function") window.localStorage.removeItem(p22DraftKey('ab2-r-'+ts.id+'-'+k)); }catch(x){}
+      if(ts.dia>21) v.temas_activos = v.temas_activos.filter(function(x){ return x!==ts.id; });
+      v.habilidades = v.habilidades.filter(function(h){ return String(h.n || '').trim(); });
+      ab2Persist();
+      if(r.alerta){ U.alerta = r.alerta; U.k = null; ab2Re(); window.scrollTo(0, 0); return; }
+      if(U.k){ tvToast("Cambios guardados", "ok"); U.k = U.k+1>=ts.dia ? null : U.k+1; ab2Re(); return; }
+      tvToast(ts.dia>21 ? "¡Tema terminado! Has respondido las 21 preguntas." : "Guardado. Pregunta "+ts.dia+" de 21.", "ok");
+      ab2Re(); var top = document.querySelector('#main .ab2-q'); if(top) top.scrollIntoView({block:'start', behavior:'smooth'});
+      if(ts.dia<=21) ab2PedirSiguiente(ts);
+      return;
+    case "ejopen": state.ab2EjOpen = id; state.ab2ScrollTo = 'ab2-ej-'+id; ab2Re(); return;
+    case "ejclose": state.ab2EjOpen = null; ab2Re(); return;
+    case "ejsave":
+      var ej = null; AB2_CAT.ejercicios.forEach(function(x){ if(x.id===id) ej = x; }); if(!ej) return;
+      var dr = (state.ab2EjDr || {})[id] || v.ejercicios[id] || {}, o = {fecha:hoy}, nFill = 0;
+      ej.f.forEach(function(f, j){ var s = String(dr[j] || '').trim(); o[j] = s; if(s) nFill++; });
+      if(nFill<ej.f.length){ var ee = document.getElementById('ab2-ejerr-'+id); if(ee) ee.textContent = 'Completa los '+ej.f.length+' apartados (te '+(ej.f.length-nFill===1 ? 'falta 1' : 'faltan '+(ej.f.length-nFill))+').'; return; }
+      v.ejercicios[id] = o; if(state.ab2EjDr) delete state.ab2EjDr[id]; state.ab2EjOpen = null; ab2Persist(); tvToast("Ejercicio guardado", "ok"); ab2Re(); return;
+    case "habito": if(!t) return; t.habito = hoy; ab2Persist(); tvToast("Hábito confirmado", "ok"); ab2Re(); return;
+  }
+});
+document.addEventListener('input', function(e){
+  var el = e.target; if(!el || !el.getAttribute || !ab2Here()) return;
+  var v = ab2M(), ti = el.getAttribute('data-ab2-t'), tn = el.getAttribute('data-ab2-n');
+  if(ti!=null || tn!=null){
+    var i = +(ti!=null ? ti : tn), val = el.value==='' ? null : ab2Clamp(el.value);
+    if(tn!=null && el.value!=='' && isNaN(+el.value)) return;
+    v.borrador_test[i] = val; ab2PersistSoon();
+    var row = document.getElementById('ab2-ti-'+i);
+    if(row){ row.classList.toggle('is-done', val!=null);
+      if(ti!=null){ var nb = row.querySelector('[data-ab2-n]'); if(nb) nb.value = val; }
+      else { var rg = row.querySelector('[data-ab2-t]'); if(rg && val!=null){ rg.value = val; if(typeof tvPctShow==="function") tvPctShow(rg); } } }
+    var n = v.borrador_test.filter(function(x){ return x!=null; }).length, lab = document.getElementById('ab2-tn');
+    if(lab){ lab.textContent = n+' de 25 respondidas'; var bar = lab.parentNode.querySelector('.vs-bar i'); if(bar) bar.style.width = (n*4)+'%'; }
+    var dd = document.querySelector('[data-ab2-dim="'+Math.floor(i/5)+'"] .ab2-dim-n'); if(dd){ var c = 0, b0 = Math.floor(i/5)*5; for(var j=b0; j<b0+5; j++) if(v.borrador_test[j]!=null) c++; dd.textContent = c+' de 5 respondidas'; }
+    var er = document.getElementById('ab2-terr'); if(er) er.textContent = '';
+    return;
+  }
+  var U = state.ab2Ses, t = U && v.temas[U.id];
+  var f = el.getAttribute('data-ab2-f');
+  if(f && t){ ab2Draft(t, U.k || t.dia)[f] = el.value; var se = document.getElementById('ab2-serr'); if(se) se.textContent = ''; return; }
+  if(el.hasAttribute('data-ab2-ret') && t){ ab2Draft(t, U.k || t.dia).especial = +el.value; return; }
+  var hn = el.getAttribute('data-ab2-hn'), hp = el.getAttribute('data-ab2-hp');
+  if(hn!=null){ (v.habilidades[+hn] = v.habilidades[+hn] || {n:"", p:null}).n = el.value; ab2PersistSoon(); return; }
+  if(hp!=null){ (v.habilidades[+hp] = v.habilidades[+hp] || {n:"", p:null}).p = +el.value; ab2PersistSoon(); return; }
+  var ej = el.getAttribute('data-ab2-ej');
+  if(ej){ var p = ej.split(':'), S = state.ab2EjDr = state.ab2EjDr || {}; S[p[0]] = S[p[0]] || Object.assign({}, v.ejercicios[p[0]] || {}); S[p[0]][+p[1]] = el.value; var ee = document.getElementById('ab2-ejerr-'+p[0]); if(ee) ee.textContent = ''; }
+}, true);
+/* Un toque en la barra (sin arrastrar) también cuenta como respuesta */
+document.addEventListener('click', function(e){ var r = e.target; if(r && r.type==="range" && r.closest && r.closest('.ab2-page')) r.dispatchEvent(new Event('input', {bubbles:true})); }, true);
+/* ==== 16 dic · Conexiones entre áreas: «Tu verdadero yo» ====
+   El secreto de la app es ver dónde te contradices. Este motor lo hace solo, sin IA y en tu dispositivo:
+   1. Lee lo que escribes en todos los módulos (los registros de «Mi análisis» + Abundancia, Emociones RAÍZ y Valores nuevos).
+   2. En cada respuesta busca emociones (y el objeto del miedo: «miedo a que me digan que no»), creencias que limitan,
+      valores en juego, dinero y heridas, y las manda a su área: si en Abundancia aparece un miedo, sale en Emociones.
+   3. Compara lo que dices en los tests con lo que muestras al escribir, y los tests entre sí, y marca las contradicciones.
+   Se ve: en cada módulo («Desde tus otras áreas»), en un aviso al guardar, en «Mi análisis › Tu verdadero yo»
+   y en «Contradicciones» (junto a las de la IA). Las respuestas se citan con su registro, que se puede abrir. */
+
+var TVCX = {sig:"", res:null, seen:null, lastToast:0};
+var CX_AREAS = {emo:"Emociones", cre:"Creencias", val:"Valores", din:"Abundancia", per:"Perdón"};
+var CX_AREA_GO = {"Emociones":"diario:emociones", "Creencias":"diario:creencias", "Valores":"diario:valores", "Abundancia":"diario:abundancia", "Perdón":"diario:perdon"};
+var CX_SUB_AREA = {emociones:"Emociones", creencias:"Creencias", valores:"Valores", abundancia:"Abundancia", perdon:"Perdón"};
+var CX_AREA_IC = {"Emociones":"activity", "Creencias":"bolt", "Valores":"shield", "Abundancia":"sparkles", "Perdón":"leaf"};
+
+/* ---------- Texto: normalizado para buscar, original para mostrar ---------- */
+function cxPrep(s){
+  s = String(s || ""); var n = "", map = [];
+  for(var i=0; i<s.length; i++){ var c = s.charAt(i).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); for(var j=0; j<c.length; j++){ n += c.charAt(j); map.push(i); } }
+  map.push(s.length);
+  return {s:s, n:n, map:map};
+}
+function cxOrig(P, a, b){ return P.s.slice(P.map[a], P.map[Math.min(b, P.map.length-1)]); }
+function cxNegado(P, idx){ return /(^|\s)(no|nunca|sin|ya no|nada de|jamas)\s+((?!(y|o|pero|que|e|ni)\s)\S+\s+){0,2}$/.test(P.n.slice(Math.max(0, idx-22), idx)) && !/(^|\s)no\s+(y|o|pero|e|ni)\s/.test(P.n.slice(Math.max(0, idx-22), idx)); }
+/* La frase (entre puntos) en la que está la coincidencia */
+function cxFrase(P, idx, len){
+  var a = idx, b = idx+len;
+  while(a>0 && !/[.!?;\n]/.test(P.n.charAt(a-1))) a--;
+  while(b<P.n.length && !/[.!?;\n]/.test(P.n.charAt(b))) b++;
+  var t = cxOrig(P, a, b).replace(/^[\s,«»"]+|[\s,«»"]+$/g, "");
+  if(t.length>160){ var c0 = Math.max(0, P.map[idx]-P.map[a]-60); t = (c0 ? "…" : "")+t.slice(c0, c0+150).trim()+"…"; }
+  return t;
+}
+function cxObj(t){
+  t = String(t || "").replace(/^\s+|\s+$/g, "").replace(/\s+(y|pero|porque|aunque|cuando)\s.*$/i, "");
+  var w = t.split(/\s+/); if(w.length>9) t = w.slice(0, 9).join(" ")+"…";
+  return t;
+}
+
+/* ---------- Léxicos ---------- */
+var CX_EMO = [
+  ["miedo", /\b(miedo|temor|panico|terror|me asusta|me asustan|asustad[oa]|aterrad[oa]|me aterra)/g],
+  ["ansiedad", /\b(ansiedad|ansios[oa]|me preocupa|me preocupan|preocupad[oa]|preocupacion|nervios[oa]|intranquil)/g],
+  ["inseguridad", /\b(insegur[oa]|inseguridad|no me siento capaz|dudo de mi)/g],
+  ["verguenza", /\b(verguenza|avergonzad[oa]|me averguenz|humillad[oa]|ridicul[oa])/g],
+  ["culpa", /\b(me siento culpable|siento culpa|tengo la culpa|me culpo|culpa mia|me arrepiento)/g],
+  ["tristeza", /\b(triste|tristeza|llore|lloro|llorar|me dio pena|me da pena|siento pena)/g],
+  ["enfado", /\b(enfad\w*|rabia|ira|furios[oa]|cabread[oa]|indignad[oa])\b/g],
+  ["frustracion", /\b(frustr\w*|impotencia|impotente)/g],
+  ["soledad", /\b(soledad|me siento sol[oa]|estoy sol[oa]|nadie me (apoya|ayuda|entiende|escucha))/g],
+  ["envidia", /\b(envidia|envidio|envidios[oa])/g],
+  ["celos", /\b(celos|celos[oa])\b/g],
+  ["resentimiento", /\b(rencor|resentid[oa]|resentimiento|no (le|les|te) perdono|no puedo perdonar)/g],
+  ["agobio", /\b(agobi\w*|estres|estresad[oa]|saturad[oa]|desbordad[oa]|no llego a todo|abrumad[oa])/g],
+  ["desanimo", /\b(desanim\w*|sin ganas|desmotivad[oa]|tirar la toalla|me rindo)/g],
+  ["decepcion", /\b(decepcion\w*|defraud\w*)/g],
+  ["alegria", /\b(feliz|felicidad|alegria|alegre|content[oa])\b/g],
+  ["orgullo", /\b(orgullos[oa]|me enorgullece)/g],
+  ["gratitud", /\b(agradecid[oa]|gratitud|doy gracias)/g],
+  ["serenidad", /\b(tranquil[oa]|en paz|calma|seren[oa])\b/g],
+  ["esperanza", /\b(esperanza|ilusion|ilusionad[oa])\b/g]
+];
+var CX_OBJ = [
+  ["miedo", /(?:miedo|temor|panico|terror)\s+(a|de|al|del)\s+((?:que\s+)?[^.,;:!?\n]{3,90})/g],
+  ["miedo", /me (?:da|dan|daba|daban) miedo\s+()([^.,;:!?\n]{3,90})/g],
+  ["miedo", /me (?:asusta|asustan|aterra)\s+()([^.,;:!?\n]{3,90})/g],
+  ["ansiedad", /me preocupan?\s+()([^.,;:!?\n]{3,90})/g],
+  ["verguenza", /verguenza\s+(de|a|al)\s+([^.,;:!?\n]{3,90})/g],
+  ["culpa", /me siento culpable\s+(de|por)\s+([^.,;:!?\n]{3,90})/g]
+];
+/* Creencias que limitan; el id enlaza con el test de Creencias (lim1…lim37). Las más concretas, primero. */
+var CX_CRE = [
+  ["lim20", /\bno (me )?merezco (prosperar|ganar|cobrar|tener dinero|ser ric[oa]|tanto)\w*/g],
+  ["lim18", /\b(nadie me va a pagar\w*|no me van a pagar|no se (ganar|hacer) dinero|no soy capaz de (ganar|generar)\w*)/g],
+  ["lim17", /\b(nunca (hay|tengo|tendre|habra) (suficiente|bastante|dinero)|no (me )?(alcanza|llega) (el dinero|para nada)|no llego a fin de mes|no hay (suficiente|para todos))/g],
+  ["lim15", /\bel dinero (es (malo|sucio)|corrompe)/g],
+  ["lim16", /\b(los ricos|la gente con dinero|tener dinero) (son|es|te hace) (egoistas?|mal[oa]s?|avar[oa]s?)/g],
+  ["lim19", /\bpara ganar dinero hay que (trabajar|sacrificar|matarse)\w*/g],
+  ["lim1", /\b(no soy suficiente|no soy (lo )?bastante \w+|no doy la talla|no valgo( nada| lo suficiente| para \w+)?)/g],
+  ["lim2", /\b(no soy capaz|no (voy a )?poder hacerlo|no puedo con (esto|todo|ello)|no lo voy a conseguir)/g],
+  ["lim3", /\bno tengo talento/g],
+  ["lim4", /\bno (me )?merezco\b/g],
+  ["lim6", /\b(no puedo cambiar|siempre he sido asi|soy asi y punto)/g],
+  ["lim7", /\bno tengo nada (que ofrecer|especial|que aportar)/g],
+  ["lim8", /\bsiempre (me equivoco|cometo errores|lo hago mal|me sale mal)/g],
+  ["lim9", /\bel exito es (solo )?para (unos pocos|otros)/g],
+  ["lim12", /\b(soy un fracaso|soy una fracasada|si fracaso no valgo)/g],
+  ["lim13", /\b(ya es|es) (demasiado )?tarde para \w+/g],
+  ["lim21", /\b(nadie me (va a )?querer|no encontrare a nadie)/g],
+  ["lim23", /\b(no (puedo )?confiar en nadie|no se puede confiar|no me fio de nadie)/g],
+  ["lim24", /\btengo que cambiar para que me quieran/g],
+  ["lim29", /\bno hay (oportunidades|salida|trabajo|nada que hacer)/g],
+  ["lim30", /\b(todo es una competencia|o ganas o pierdes)/g],
+  ["lim32", /\b(soy|ya soy|estoy) (demasiado|muy) (mayor|viej[oa])/g],
+  ["lim33", /\bno (puedo|se) aprender/g],
+  ["lim36", /\bno tengo (disciplina|constancia|fuerza de voluntad)/g],
+  ["lim37", /\bnunca (voy a )?(cambiar|conseguire cambiar)/g],
+  ["gen", /\b(nunca (voy a|podre|lo lograre|lo conseguire)|no sirvo para \w+)/g]
+];
+/* Valores: lo que muestra que un valor no se está viviendo */
+var CX_VAL = [
+  ["honestidad", /\b(menti|miento|le menti|les menti|oculte|no dije la verdad|engane)\b/g],
+  ["responsabilidad", /\b(lo dejo para (despues|manana|luego)|lo deje para (despues|manana|luego)|procrastin\w*|no cumpli)/g],
+  ["perseverancia", /\b(lo abandone|lo deje a medias|tire la toalla|no termino nada)/g],
+  ["valentia", /\b(no me atrevo|no me atrevi|me da miedo (hablar|pedir|decir|preguntar|arriesgar)|evito (hablar|pedir|decir|conflictos|arriesgar))/g],
+  ["respeto", /\b(le grite|les grite|falte (al|el) respeto|insulte)/g],
+  ["generosidad", /\b(me lo guardo|no comparto|no quiero compartir)/g],
+  ["familia", /\bno (tengo|paso|dedico) tiempo (para|con|a) (mi familia|mis hijos|mi pareja|los mios)/g],
+  ["autocuidado", /\b(no descanso|duermo (muy )?poco|estoy agotad[oa]|no me cuido)/g],
+  ["autenticidad", /\b(finjo|aparento|hago como que|me pongo una mascara)/g]
+];
+var CX_DIN = /\b(dinero|deudas?|sueldo|salario|ingresos|ahorr\w*|gast(o|os|e|ar|amos)|pagar|cobrar|precio|factur\w*|alquiler|hipoteca|fin de mes|no me alcanza|escasez|ganar (mas|dinero))\b/g;
+var CX_PER = /\b(?:(mi|mis|el|la|los|las)\s+(\w+)\s+)?(me hizo dano|me hirio|me traiciono|me fallo|me abandono|me engano|me humillo|no (?:le|les|te) perdono|le guardo rencor)/g;
+
+/* ---------- Registros extra (lo nuevo del 16 dic) ---------- */
+function cxExtra(C){
+  function add(d, m, t, x){
+    t = tvMxTxt(t, 600); if(t.length<4) return;
+    var key = m+"|"+(d || "")+"|"+t, id = tvMxHash(key);
+    while(C.byId[id]){ if(C.byId[id].t===t) return; id = tvMxHash(id+key); }
+    var r = {id:id, d:d || "", m:m, t:t, txt:true}; if(x) Object.keys(x).forEach(function(k){ r[k] = x[k]; });
+    C.list.push(r); C.byId[id] = r;
+  }
+  function day(x){ return tvMxDay(x) || ""; }
+  /* Abundancia */
+  var ab = (state.abundanciaMod || {}).v2;
+  if(ab && typeof AB2_CAT!=="undefined"){
+    Object.keys(ab.temas || {}).forEach(function(id){ var t = ab.temas[id], p = ab2Q(id); if(!t || !p) return;
+      (t.sesiones || []).forEach(function(s){
+        add(s.fecha, "Abundancia", "Tema «"+p.tema+"», pregunta "+s.dia+" ("+s.pregunta+"): «"+s.respuesta+"»"+(typeof s.especial==="string" ? " · su plan: «"+s.especial+"»" : ""),
+          {g:"ab2", resp:s.respuesta+(typeof s.especial==="string" ? ". "+s.especial : ""), src:"Abundancia › "+p.tema+", pregunta "+s.dia, k:s.dia, tema:id});
+      }); });
+    (AB2_CAT.ejercicios || []).forEach(function(e){ var x = (ab.ejercicios || {})[e.id]; if(!x || !x.fecha) return;
+      e.f.forEach(function(f, j){ if(String(x[j] || "").trim()) add(x.fecha, "Abundancia", "Ejercicio «"+e.n+"» · "+f+": «"+x[j]+"»", {g:"ab2", resp:x[j], src:"Abundancia › "+e.n}); }); });
+    var T = (ab.tests || []), L = T[T.length-1];
+    if(L && Array.isArray(L.respuestas)){ var R = ab2Calc(L.respuestas); if(R){ var P = ab2Perfil(R);
+      add(L.fecha, "Abundancia", "Test de abundancia: índice "+Math.round(R.ica)+" %; lo más alto: "+P.fortalezas.slice(0, 3).map(function(x){ return x.tema+" "+x.porcentaje+" %"; }).join(", ")+"; lo más bajo: "+P.a_desarrollar.slice(0, 3).map(function(x){ return x.tema+" "+x.porcentaje+" %"; }).join(", ")+".", {g:"ab2t", txt:false, src:"Abundancia › Test"}); } }
+  }
+  /* Emociones (registro, Método RAÍZ y su práctica) */
+  if(typeof erM==="function" && state.emocionesMem){
+    var E = erM(), EN = function(id){ return (typeof EM_EMO!=="undefined" && EM_EMO[id]) ? EM_EMO[id].n : id; };
+    (E.reg || []).forEach(function(r){ if(!String(r.desc || "").trim()) return;
+      add(r.date, "Emociones", "Registro de emociones ("+(r.emos || []).map(function(x){ return EN(x.id); }).join(", ")+")"+(r.quien ? " con "+r.quien : "")+": «"+r.desc+"»", {g:"emo2", emos:(r.emos || []).map(function(x){ return x.id; }), resp:r.desc, src:"Emociones › Registro"}); });
+    (E.raiz || []).forEach(function(P){ var a = P.a || {};
+      Object.keys(a).forEach(function(k){ var v = a[k]; if(typeof v==="string" && v.trim().length>=3) add(day(P.start), "Emociones", "Método RAÍZ con "+EN(P.emo)+": «"+v+"»", {g:"raiz", emo:P.emo, resp:v, src:"Emociones › Método RAÍZ ("+EN(P.emo)+")"}); });
+      var d = (P.prac || {}).d || {}; Object.keys(d).forEach(function(f){ var x = d[f] || {}; ["apar","senal","mirada","resp","txt"].forEach(function(k){ if(typeof x[k]==="string" && x[k].trim().length>=3) add(f, "Emociones", "Práctica con "+EN(P.emo)+": «"+x[k]+"»", {g:"raiz", emo:P.emo, resp:x[k], src:"Emociones › Práctica ("+EN(P.emo)+")"}); }); });
+    });
+    var t2 = E.t2 || [], u = t2[t2.length-1];
+    if(u && u.v){ var ks = Object.keys(u.v).sort(function(a, b){ return u.v[b]-u.v[a]; });
+      add(day(u.at), "Emociones", "Test de emociones: las más presentes: "+ks.slice(0, 4).map(function(k){ return EN(k)+" "+u.v[k]+" %"; }).join(", ")+"; las menos: "+ks.slice(-3).map(function(k){ return EN(k)+" "+u.v[k]+" %"; }).join(", ")+".", {g:"emo2t", txt:false, src:"Emociones › Test"}); }
+  }
+  /* Valores (sistema nuevo) */
+  if(typeof vsM==="function" && state.valoresDiario){
+    var V = vsM();
+    (V.trab || []).forEach(function(t){ var n = vsNombre(t.id);
+      Object.keys(t.f || {}).forEach(function(i){ var v = t.f[i]; if(String(v || "").trim().length>=3) add(t.start, "Valores", "Sobre el valor «"+n+"» ("+((VS_FASES[i] || {}).t || "")+"): «"+v+"»", {g:"val2", val:t.id, resp:v, src:"Valores › "+n}); });
+      Object.keys(t.p || {}).forEach(function(f){ ((t.p[f] || {}).r || []).forEach(function(v, j){ if(String(v || "").trim().length>=3) add(f, "Valores", "Práctica de «"+n+"» ("+((VS_PRAC[j] || {}).t || "")+"): «"+v+"»", {g:"val2", val:t.id, resp:v, src:"Valores › Práctica de "+n}); }); });
+    });
+    var VT = vsLast();
+    if(VT && VT.v){ var vk = Object.keys(VT.v).sort(function(a, b){ return VT.v[b]-VT.v[a]; });
+      add(day(VT.at), "Valores", "Test de valores: los que más vive: "+vk.slice(0, 4).map(function(k){ return vsNombre(k)+" "+VT.v[k]+" %"; }).join(", ")+"; los que menos: "+vk.slice(-3).map(function(k){ return vsNombre(k)+" "+VT.v[k]+" %"; }).join(", ")+".", {g:"val2t", txt:false, src:"Valores › Test"}); }
+  }
+  /* Creencias: el test */
+  if(typeof crmTestScores==="function" && state.creenciasMod){
+    var S = crmTestScores(), sk = Object.keys(S);
+    if(sk.length){ var pos = function(k){ return Math.round(100 - S[k]*10); }, so = sk.slice().sort(function(a, b){ return pos(b)-pos(a); });
+      add(day((crmMem().test || {}).date), "Creencias", "Test de creencias: con lo que más se identifica: "+so.slice(0, 4).map(function(k){ return "«"+p17Pos({id:k})+"» "+pos(k)+" %"; }).join(", ")+"; con lo que menos: "+so.slice(-3).map(function(k){ return "«"+p17Pos({id:k})+"» "+pos(k)+" %"; }).join(", ")+".", {g:"cret", txt:false, src:"Creencias › Test"}); }
+  }
+  C.list.sort(function(a, b){ return a.d<b.d ? 1 : a.d>b.d ? -1 : 0; });
+}
+(function(prev){
+  tvMxRecords = function(){
+    var C = prev.apply(this, arguments);
+    if(C && !C._cx){ C._cx = true; try{ cxExtra(C); }catch(e){ console.error("conexiones: registros", e); } }
+    return C;
+  };
+})(tvMxRecords);
+
+/* ---------- Qué dice cada respuesta ---------- */
+function cxTextoDe(r){
+  if(r.resp) return String(r.resp);
+  if(!r.txt) return "";
+  var t = String(r.t || ""), seg = t.match(/«[^»]+»/g);
+  return seg ? seg.map(function(x){ return x.slice(1, -1); }).join(". ") : t;
+}
+function cxDetect(r){
+  var txt = cxTextoDe(r); if(txt.length<3) return [];
+  var P = cxPrep(txt), out = [], m, used = {};
+  function hit(o){ out.push(o); }
+  /* Objetos: «miedo a…», «me preocupa…» */
+  CX_OBJ.forEach(function(x){ x[1].lastIndex = 0;
+    while((m = x[1].exec(P.n))){ if(cxNegado(P, m.index)) continue;
+      var g2 = m[2], st = m.index + m[0].length - g2.length, obj = cxObj(cxOrig(P, st, st+g2.length)), prep = m[1] || "";
+      if(!obj) continue; used[x[0]] = true;
+      var tit = x[0]==="miedo" ? "Miedo "+(prep || "a")+" «"+obj+"»" : x[0]==="ansiedad" ? "Te preocupa «"+obj+"»" : x[0]==="verguenza" ? "Vergüenza "+(prep || "de")+" «"+obj+"»" : "Culpa "+(prep || "por")+" «"+obj+"»";
+      hit({k:"emo", id:x[0], t:tit, obj:obj, f:cxFrase(P, m.index, m[0].length)}); } });
+  CX_EMO.forEach(function(x){ if(used[x[0]]) return; x[1].lastIndex = 0;
+    while((m = x[1].exec(P.n))){ if(cxNegado(P, m.index)) continue;
+      var en = (typeof EM_EMO!=="undefined" && EM_EMO[x[0]]) ? EM_EMO[x[0]].n : x[0];
+      hit({k:"emo", id:x[0], t:en, f:cxFrase(P, m.index, m[0].length)}); break; } });
+  var fr = {};
+  CX_CRE.forEach(function(x){ x[1].lastIndex = 0;
+    while((m = x[1].exec(P.n))){ var f = cxFrase(P, m.index, m[0].length); if(fr[f]) continue; fr[f] = 1;
+      hit({k:"cre", id:x[0], t:"«"+f+"»", f:f}); } });
+  CX_VAL.forEach(function(x){ x[1].lastIndex = 0;
+    if((m = x[1].exec(P.n))){ var vn = typeof vsNombre==="function" ? vsNombre(x[0]) : x[0];
+      hit({k:"val", id:x[0], t:vn+": "+cxOrig(P, m.index, m.index+m[0].length), f:cxFrase(P, m.index, m[0].length)}); } });
+  CX_DIN.lastIndex = 0;
+  if((m = CX_DIN.exec(P.n))){ var esc0 = /no me alcanza|fin de mes|escasez|deuda/.test(P.n);
+    hit({k:"din", id:/deuda/.test(P.n) ? "deudas" : esc0 ? "escasez" : "dinero", t:/deuda/.test(P.n) ? "Deudas" : esc0 ? "Sensación de escasez" : "Dinero", f:cxFrase(P, m.index, m[0].length)}); }
+  CX_PER.lastIndex = 0;
+  if((m = CX_PER.exec(P.n)) && !cxNegado(P, m.index)){ var quien = m[2] ? cxOrig(P, m.index, m.index+(m[1] ? m[1].length+1 : 0)+m[2].length).trim() : "";
+    hit({k:"per", id:"herida", t:quien ? "Herida con «"+quien+"»" : "Algo que te hirió", f:cxFrase(P, m.index, m[0].length)}); }
+  return out;
+}
+/* Áreas de origen: el módulo del registro (los cursos de ICP cuentan como su área) */
+function cxAreaDe(m){
+  m = String(m || "");
+  if(/Emoci/.test(m)) return "Emociones"; if(/Creencia|Pensamiento/.test(m)) return "Creencias"; if(/Valor/.test(m)) return "Valores";
+  if(/Abundancia/.test(m)) return "Abundancia"; if(/Perd/.test(m)) return "Perdón"; return m;
+}
+
+/* ---------- Resultado: hallazgos por área, contradicciones y patrones ---------- */
+function cxRun(){
+  var C = tvMxRecords(), sig = TVMX.sig+"|"+C.list.length;
+  if(TVCX.res && TVCX.sig===sig) return TVCX.res;
+  var list = tvMxIncluded(C.list), H = [], by = {}, emoN = {}, emoReg = {}, creBy = {}, valBy = {}, edges = {};
+  Object.keys(CX_AREAS).forEach(function(k){ by[CX_AREAS[k]] = []; });
+  list.forEach(function(r){
+    if(r.g==="emo" && r.emo) emoReg[r.emo] = (emoReg[r.emo] || 0)+1;
+    if(r.g==="emo2") (r.emos || []).forEach(function(e){ emoReg[e] = (emoReg[e] || 0)+1; });
+    var src = cxAreaDe(r.m);
+    cxDetect(r).forEach(function(h){
+      var dest = CX_AREAS[h.k], o = {id:r.id+":"+h.k+":"+h.id+":"+tvMxHash(h.t), k:h.k, key:h.id, t:h.t, f:h.f, obj:h.obj || null, dest:dest, src:src, m:r.m, label:r.src || r.m, d:r.d, rid:r.id, cross:src!==dest};
+      H.push(o); by[dest].push(o);
+      if(h.k==="emo") emoN[h.id] = (emoN[h.id] || []).concat([o]);
+      if(h.k==="cre") creBy[h.id] = (creBy[h.id] || []).concat([o]);
+      if(h.k==="val") valBy[h.id] = (valBy[h.id] || []).concat([o]);
+      if(o.cross){ var ek = src+"→"+dest; (edges[ek] = edges[ek] || {a:src, b:dest, n:0, t:{}}).n++; edges[ek].t[h.k==="emo" ? (EM_EMO[h.id] ? EM_EMO[h.id].n : h.id) : h.k==="cre" ? "creencias" : h.k==="val" ? "valores" : h.k==="din" ? "dinero" : "heridas"] = 1; }
+    });
+  });
+  var res = {H:H, by:by, emoN:emoN, emoReg:emoReg, creBy:creBy, valBy:valBy, edges:Object.keys(edges).map(function(k){ return edges[k]; }).sort(function(a, b){ return b.n-a.n; }), n:list.filter(function(r){ return r.txt; }).length};
+  res.contra = cxContras(res, C); res.patrones = cxPatrones(res);
+  TVCX.res = res; TVCX.sig = sig;
+  return res;
+}
+function cxEv(arr, n){ var s = {}, o = []; (arr || []).forEach(function(h){ if(!s[h.rid]){ s[h.rid] = 1; o.push(h.rid); } }); return o.slice(0, n || 4); }
+function cxDonde(arr){ var s = {}; (arr || []).forEach(function(h){ s[h.src] = 1; }); var k = Object.keys(s); return k.length>1 ? k.slice(0, -1).join(", ")+" y "+k[k.length-1] : k[0] || ""; }
+function cxRidOf(C, g){ for(var i=0; i<C.list.length; i++) if(C.list[i].g===g) return C.list[i].id; return null; }
+function cxContras(R, C){
+  var out = [];
+  function add(o){ o.tipo = "contra"; o.auto = true; out.push(o); }
+  /* Test de Creencias frente a lo que escribes */
+  var S = (typeof crmTestScores==="function" && state.creenciasMod) ? crmTestScores() : {}, tCre = cxRidOf(C, "cret");
+  Object.keys(R.creBy).forEach(function(lim){
+    if(S[lim]==null) return; var pos = Math.round(100 - S[lim]*10); if(pos<70) return;
+    var H = R.creBy[lim];
+    add({key:"cx:cre:"+lim, titulo:"«"+p17Pos({id:lim})+"»: lo afirmas en el test, pero no en lo que escribes", dice:"En el test de Creencias te identificas un "+pos+" % con «"+p17Pos({id:lim})+"».",
+      hace:"En "+cxDonde(H)+" escribiste: «"+H[0].f+"».", pregunta:"¿Cuál de las dos frases se parece más a lo que haces cuando nadie te ve?", ev:[tCre].concat(cxEv(H, 3)).filter(Boolean), conf:H.length>1 ? "alta" : "media", areas:["Creencias", H[0].src]});
+  });
+  /* Test de Emociones frente a lo que escribes */
+  var ET = (typeof erTests==="function" && state.emocionesMem) ? erTests() : [], EL = ET[ET.length-1], tEmo = cxRidOf(C, "emo2t");
+  if(EL && EL.v) Object.keys(R.emoN).forEach(function(id){
+    var v = EL.v[id], H = R.emoN[id].filter(function(h){ return h.src!=="Emociones"; }); if(v==null || v>30 || H.length<2 || !EM_EMO[id] || EM_EMO[id].v!=="-") return;
+    add({key:"cx:emo:"+id, titulo:"Dices que casi no sientes "+tvMxLow(EM_EMO[id].n)+", pero aparece en lo que escribes", dice:"En el test de Emociones la marcaste en un "+v+" %.",
+      hace:"Aparece en "+H.length+" de tus respuestas, en "+cxDonde(H)+". Por ejemplo: «"+H[0].f+"».", pregunta:"¿Puede que la sientas más de lo que crees y la estés tapando?", ev:[tEmo].concat(cxEv(H, 3)).filter(Boolean), conf:H.length>2 ? "alta" : "media", areas:["Emociones", H[0].src]});
+  });
+  /* Test de Valores frente a lo que haces */
+  var VT = (typeof vsLast==="function" && state.valoresDiario) ? vsLast() : null, tVal = cxRidOf(C, "val2t");
+  if(VT && VT.v) Object.keys(R.valBy).forEach(function(id){
+    var v = VT.v[id], H = R.valBy[id]; if(v==null || v<80) return;
+    add({key:"cx:val:"+id, titulo:"«"+vsNombre(id)+"»: dices que lo vives, pero tus respuestas muestran otra cosa", dice:"En el test de Valores te identificas un "+v+" % con «"+vsNombre(id)+"».",
+      hace:"En "+cxDonde(H)+": «"+H[0].f+"».", pregunta:"¿Qué tendría que cambiar esta semana para que tu respuesta y tu test digan lo mismo?", ev:[tVal].concat(cxEv(H, 3)).filter(Boolean), conf:H.length>1 ? "alta" : "media", areas:["Valores", H[0].src]});
+  });
+  /* Test de Abundancia frente a lo que escribes */
+  var ab = (state.abundanciaMod || {}).v2, AT = ab && ab.tests && ab.tests.length ? ab.tests[ab.tests.length-1] : null, tAb = cxRidOf(C, "ab2t");
+  if(AT && typeof ab2QIdx==="function"){
+    var A = function(q){ var i = ab2QIdx(q); return i>=0 ? AT.respuestas[i] : null; };
+    var AB_OPP = [
+      ["q3", function(h){ return h.k==="emo" && h.key==="envidia" || /\b(los demas|otros) (tienen|ganan|viven) (mas|mejor)|me comparo|voy por detras/.test(cxPrep(h.f).n); }, "Dejar de compararme"],
+      ["q4", function(h){ return h.k==="emo" && h.key==="envidia"; }, "Celebrar el éxito ajeno"],
+      ["q2", function(h){ return h.k==="cre" && /lim2|lim6|lim37|gen/.test(h.key); }, "Creer que puedo mejorar"],
+      ["q7", function(h){ return h.k==="val" && h.key==="responsabilidad"; }, "De la idea a la acción"],
+      ["q10", function(h){ return h.k==="val" && h.key==="valentia" || h.k==="emo" && h.key==="miedo" && /arriesg|riesgo|perder/.test(cxPrep(h.t).n); }, "Asumir riesgos calculados"],
+      ["q11", function(h){ return h.k==="cre" && h.key==="lim18"; }, "Generar ingresos con lo que sé"],
+      ["q13", function(h){ return /compre sin pensar|gaste de mas|gasto impulsiv|me lo gaste todo/.test(cxPrep(h.f).n); }, "Controlar el gasto impulsivo"],
+      ["q17", function(h){ return /no pido ayuda|me cuesta pedir|no me gusta pedir|verguenza (de|a) pedir/.test(cxPrep(h.f).n); }, "Pedir y aceptar ayuda"],
+      ["q18", function(h){ return h.k==="val" && h.key==="familia"; }, "Tiempo con quien importa"],
+      ["q22", function(h){ return h.k==="val" && h.key==="autocuidado" || h.k==="emo" && h.key==="agobio"; }, "Cuidar mi energía"]
+    ];
+    AB_OPP.forEach(function(x){
+      var v = A(x[0]); if(v==null || v<70) return;
+      var H = R.H.filter(x[1]); if(!H.length) return;
+      add({key:"cx:ab:"+x[0], titulo:"«"+x[2]+"»: te pones un "+v+" %, pero lo que escribes no encaja", dice:"En el test de Abundancia te das un "+v+" % en «"+ab2Q(x[0]).pregunta+"»",
+        hace:"En "+cxDonde(H)+": «"+H[0].f+"».", pregunta:"Si alguien te observara una semana, ¿qué nota te pondría aquí?", ev:[tAb].concat(cxEv(H, 3)).filter(Boolean), conf:H.length>1 ? "alta" : "media", areas:["Abundancia", H[0].src]});
+    });
+  }
+  /* Un test frente a otro */
+  if(AT || VT || Object.keys(S).length){
+    var abv = function(q){ return AT && typeof ab2QIdx==="function" ? AT.respuestas[ab2QIdx(q)] : null; }, vv = function(id){ return VT && VT.v ? VT.v[id] : null; }, cp = function(l){ return S[l]!=null ? Math.round(100 - S[l]*10) : null; };
+    var X = [
+      [vv("familia"), 80, abv("q18"), 40, "Valores", "Abundancia", "La familia es lo que más te importa, pero le dedicas poco tiempo", "En Valores te identificas un "+vv("familia")+" % con «Familia».", "En Abundancia te das un "+abv("q18")+" % en «Tiempo con quien importa»."],
+      [vv("autocuidado"), 80, abv("q22"), 40, "Valores", "Abundancia", "Dices que te cuidas, pero no cuidas tu energía", "En Valores te identificas un "+vv("autocuidado")+" % con «Autocuidado».", "En Abundancia te das un "+abv("q22")+" % en «Cuidar mi energía»."],
+      [vv("prosperidad"), 80, cp("lim15"), 30, "Valores", "Creencias", "Quieres prosperar, pero crees que el dinero es malo", "En Valores te identificas un "+vv("prosperidad")+" % con «Prosperidad».", "En Creencias solo te identificas un "+cp("lim15")+" % con «El dinero es una herramienta que puede hacer bien»."],
+      [cp("lim18"), 70, abv("q11"), 30, "Creencias", "Abundancia", "Te ves capaz de generar riqueza, pero no generas ingresos con lo que sabes", "En Creencias te identificas un "+cp("lim18")+" % con «Soy capaz de generar riqueza».", "En Abundancia te das un "+abv("q11")+" % en «Generar ingresos con lo que sé»."],
+      [vv("perseverancia"), 80, abv("q7"), 35, "Valores", "Abundancia", "Te consideras constante, pero tus ideas no pasan a la acción", "En Valores te identificas un "+vv("perseverancia")+" % con «Perseverancia».", "En Abundancia te das un "+abv("q7")+" % en «De la idea a la acción»."],
+      [vv("valentia"), 80, abv("q10"), 35, "Valores", "Abundancia", "Te ves valiente, pero evitas arriesgarte", "En Valores te identificas un "+vv("valentia")+" % con «Valentía».", "En Abundancia te das un "+abv("q10")+" % en «Asumir riesgos calculados»."],
+      [vv("generosidad"), 80, abv("q16"), 35, "Valores", "Abundancia", "Te ves generoso, pero tus relaciones no son de ida y vuelta", "En Valores te identificas un "+vv("generosidad")+" % con «Generosidad».", "En Abundancia te das un "+abv("q16")+" % en «Relaciones de beneficio mutuo»."]
+    ];
+    var rid = {"Valores":tVal, "Abundancia":tAb, "Creencias":tCre};
+    X.forEach(function(x, i){ if(x[0]==null || x[2]==null || x[0]<x[1] || x[2]>x[3]) return;
+      add({key:"cx:tt:"+i, titulo:x[6], dice:x[7], hace:x[8], pregunta:"¿Cuál de los dos números describe mejor tu última semana?", ev:[rid[x[4]], rid[x[5]]].filter(Boolean), conf:"media", areas:[x[4], x[5]]}); });
+  }
+  return out;
+}
+function cxPatrones(R){
+  var out = [];
+  Object.keys(R.emoN).forEach(function(id){
+    var e = EM_EMO[id]; if(!e || e.v!=="-") return;
+    var H = R.emoN[id].filter(function(h){ return h.src!=="Emociones"; });
+    if(H.length>=2 && !R.emoReg[id]) out.push({key:"cx:pe:"+id, tipo:"patron", titulo:e.n+" aparece en "+cxDonde(H)+", pero nunca lo has registrado en Emociones", texto:H.length+" respuestas lo muestran. Registrarlo te ayuda a entender cuándo aparece y qué haces con ello.", ev:cxEv(H, 4), conf:"media"});
+  });
+  return out;
+}
+/* Las contradicciones automáticas también salen en «Contradicciones» y llegan a la IA */
+(function(prev){
+  tvMxSignals = function(){
+    var s = prev.apply(this, arguments) || [];
+    try{ var R = cxRun(), have = {}; s.forEach(function(x){ have[x.key] = 1; });
+      R.contra.concat(R.patrones).forEach(function(x){ if(!have[x.key]) s.push(x); }); }catch(e){ console.error("conexiones: señales", e); }
+    return s;
+  };
+})(tvMxSignals);
+
+/* ---------- En cada módulo: «Desde tus otras áreas» ---------- */
+function cxFecha(d){ return d ? (typeof tvShortDate==="function" ? tvShortDate(d) : d) : "sin fecha"; }
+function cxY(a){ return a.length>1 ? a.slice(0, -1).join(", ")+" y "+a[a.length-1] : (a[0] || ""); }
+function cxItemHTML(h){
+  return '<li class="cx-item is-'+h.k+'"><div class="cx-item-t"><b>'+esc(h.t)+(h.n>1 ? ' <span class="cx-x">×'+h.n+'</span>' : '')+'</b>'+(h.k!=="cre" ? '<q>'+esc(h.f)+'</q>' : '')+'</div>'+
+    '<span class="cx-src">'+iconSVG(CX_AREA_IC[h.src] || (TVMX_MOD_ICON[h.m] || "book"), 12)+'<span>'+esc(h.label)+' · '+esc(cxFecha(h.d))+'</span></span>'+
+    '<button type="button" class="cx-see" data-mx-ev="'+h.rid+'" aria-label="Ver la respuesta completa">'+iconSVG("eye", 14)+'</button></li>';
+}
+function cxCardHTML(area, open){
+  var R = cxRun(), L = (R.by[area] || []).filter(function(h){ return h.cross; });
+  var C = R.contra.filter(function(c){ return (c.areas || []).indexOf(area)>=0; });
+  if(!L.length && !C.length) return "";
+  /* Lo mismo repetido se agrupa («×3»); primero lo que tiene objeto, luego lo difícil, luego lo demás */
+  var G = {}, U = []; L.forEach(function(h){ var k = h.k+"|"+h.t; if(!G[k]){ G[k] = Object.assign({}, h, {n:0, rids:{}}); U.push(G[k]); } if(!G[k].rids[h.rid]){ G[k].rids[h.rid] = 1; G[k].n++; } });
+  function peso(h){ return (h.obj ? 0 : 2) + (h.k==="emo" && EM_EMO[h.key] && EM_EMO[h.key].v!=="-" ? 2 : 0) + (h.k==="emo" ? 0 : 1); }
+  U.sort(function(a, b){ return peso(a)-peso(b) || b.n-a.n || (a.d<b.d ? 1 : -1); });
+  var srcs = {}; U.forEach(function(h){ srcs[h.src] = 1; });
+  var kinds = {emo:"emociones", cre:"creencias", val:"valores en juego", din:"temas de dinero", per:"heridas"}, kk = {}; U.forEach(function(h){ kk[kinds[h.k]] = 1; });
+  return '<details class="card cx-card"'+(open ? ' open' : '')+'><summary><span class="cx-ic">'+iconSVG("layers", 18)+'</span><div><b>Desde tus otras áreas</b>'+
+      '<span class="sub">'+(U.length ? 'Lo que escribes en '+esc(cxY(Object.keys(srcs)))+' habla de tus '+esc(cxY(Object.keys(kk)))+'.' : '')+
+      (C.length ? ' '+C.length+(C.length===1 ? ' posible contradicción.' : ' posibles contradicciones.') : '')+'</span></div><span class="cx-n">'+(U.length+C.length)+'</span>'+iconSVG("chevronDown", 16)+'</summary>'+
+    '<div class="cx-body">'+(U.length ? '<ul class="cx-list">'+U.slice(0, 8).map(cxItemHTML).join('')+'</ul>' : '')+
+    (C.length ? '<div class="cx-contras">'+C.slice(0, 3).map(function(c){ return '<div class="cx-contra"><span class="cx-neq">≠</span><div><b>'+esc(c.titulo)+'</b><p><span>Dices:</span> '+esc(c.dice)+'</p><p><span>Muestras:</span> '+esc(c.hace)+'</p></div></div>'; }).join('')+'</div>' : '')+
+    '<button type="button" class="fz-link cx-more" data-mx-go="conexiones">Ver tu verdadero yo '+iconSVG("chevronRight", 13)+'</button></div></details>';
+}
+function cxDecorate(){
+  if(state.activeTab!=="diario") return;
+  var area = CX_SUB_AREA[state.diarioSubtab]; if(!area) return;
+  var main = document.getElementById("main"); if(!main || main.querySelector(".cx-card") || main.querySelector(".p12-page")) return;
+  var page = main.querySelector(".val-page"); if(!page) return;
+  var act = main.querySelector(".active[data-diario-module-tab]"), view = act ? act.getAttribute("data-diario-module-tab") : "inicio";
+  /* Solo en las vistas de resumen; nunca en mitad de una pregunta */
+  if(["inicio","descripcion","mis","registro","evolucion","resultados","evaluacion"].indexOf(view)<0) return;
+  var h = ""; try{ h = cxCardHTML(area, view==="inicio" || view==="descripcion"); }catch(e){ console.error("conexiones: tarjeta", e); return; }
+  if(!h) return;
+  var anchor = page.querySelector(":scope > .vs-steps, :scope > .fz-next");
+  if(anchor) anchor.insertAdjacentHTML("afterend", h); else page.insertAdjacentHTML("afterbegin", h);
+}
+/* Aviso al guardar: «Conectado con Emociones: miedo a…» */
+function cxAviso(){
+  if(typeof tvMxReady==="function" && !tvMxReady()) return;
+  var R; try{ R = cxRun(); }catch(e){ return; }
+  var ids = {}; R.H.forEach(function(h){ if(h.cross) ids[h.id] = h; });
+  if(!TVCX.seen){ TVCX.seen = ids; return; }
+  /* Solo avisa de lo que se acaba de escribir (hoy), no de lo que llega al cargar los datos */
+  var hoy = todayISO(), nuevos = [];
+  Object.keys(ids).forEach(function(k){ if(TVCX.seen[k]) return; if(ids[k].d===hoy) nuevos.push(ids[k]); else TVCX.seen[k] = ids[k]; });
+  if(!nuevos.length) return;
+  /* Si acaba de salir otro aviso, espera: así no se pierde ninguno */
+  var wait = 1700 - (Date.now()-TVCX.lastToast);
+  if(wait>0){ clearTimeout(TVCX.t); TVCX.t = setTimeout(cxAviso, wait); return; }
+  nuevos.forEach(function(h){ TVCX.seen[h.id] = h; });
+  var P = {emo:1, cre:2, val:3, per:4, din:5}; nuevos.sort(function(a, b){ return ((a.obj ? 0 : 1)+P[a.k]*2) - ((b.obj ? 0 : 1)+P[b.k]*2); });
+  TVCX.lastToast = Date.now();
+  var h = nuevos[0], dest = {}; nuevos.forEach(function(x){ dest[x.dest] = 1; });
+  tvToast("Conectado con "+cxY(Object.keys(dest))+": "+(h.t.charAt(0)==="«" ? h.t.slice(1, -1) : h.t)+(nuevos.length>1 ? " y "+(nuevos.length-1)+" más" : ""), "ok");
+}
+(function(){
+  function start(){
+    var main = document.getElementById("main"); if(!main) return setTimeout(start, 400);
+    new MutationObserver(function(){ try{ cxDecorate(); }catch(e){ console.error("conexiones", e); } setTimeout(cxAviso, 1400); }).observe(main, {childList:true});
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", start); else start();
+})();
+
+/* ---------- «Mi análisis › Tu verdadero yo» ---------- */
+TVMX_SUBS.splice(1, 0, {id:"conexiones", label:"Tu verdadero yo", icon:"compass", t:"Tu verdadero yo"});
+ANALISIS_SUBTABS.splice(1, 0, {id:"conexiones", label:"Tu verdadero yo"}); ANALISIS_SUBTAB_ICON.conexiones = "compass"; ANALISIS_SUBTAB_TITLE.conexiones = ["Tu verdadero yo", ""];
+function cxGraphHTML(R){
+  var E = R.edges.slice(0, 14); if(!E.length) return '<p class="sub">Aún no hay conexiones entre tus áreas.</p>';
+  var nodes = {}; E.forEach(function(e){ nodes[e.a] = (nodes[e.a] || 0)+e.n; nodes[e.b] = (nodes[e.b] || 0)+e.n; });
+  var N = Object.keys(nodes), W = 360, Hh = 300, cx = W/2, cy = Hh/2, rad = 112, pos = {}, mx = Math.max.apply(null, E.map(function(e){ return e.n; }));
+  N.forEach(function(n, i){ var a = -Math.PI/2 + i*2*Math.PI/N.length; pos[n] = [cx + rad*Math.cos(a), cy + rad*Math.sin(a)]; });
+  var g = '<svg class="cx-graph" viewBox="0 0 '+W+' '+Hh+'" role="img" aria-label="Conexiones entre tus áreas: '+esc(E.map(function(e){ return e.a+' con '+e.b+' ('+e.n+')'; }).join(', '))+'">';
+  E.forEach(function(e, i){ var p = pos[e.a], q = pos[e.b], mxp = (p[0]+q[0])/2 + (cy - (p[1]+q[1])/2)*0.25, myp = (p[1]+q[1])/2 + ((p[0]+q[0])/2 - cx)*0.25;
+    g += '<path d="M'+p[0].toFixed(1)+' '+p[1].toFixed(1)+' Q'+mxp.toFixed(1)+' '+myp.toFixed(1)+' '+q[0].toFixed(1)+' '+q[1].toFixed(1)+'" class="cx-edge" style="--w:'+(1.5+4*e.n/mx).toFixed(1)+';--i:'+i+'"><title>'+esc(e.a+' → '+e.b+': '+e.n)+'</title></path>'; });
+  N.forEach(function(n){ var p = pos[n], r = 16 + Math.min(14, nodes[n]*1.5), dest = !!CX_AREA_IC[n];
+    g += '<g class="cx-node'+(dest ? ' is-area' : '')+'"><circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="'+r.toFixed(1)+'"/><text x="'+p[0].toFixed(1)+'" y="'+(p[1]+r+13).toFixed(1)+'" text-anchor="middle">'+esc(n)+'</text></g>'; });
+  return g+'</svg>';
+}
+function cxDeclaradoHTML(C){
+  var L = [];
+  var S = (typeof crmTestScores==="function" && state.creenciasMod) ? crmTestScores() : {}, sk = Object.keys(S).sort(function(a, b){ return S[a]-S[b]; });
+  if(sk.length) L.push(['bolt', 'Creencias', 'Te identificas con '+sk.slice(0, 3).map(function(k){ return '«'+p17Pos({id:k})+'» ('+Math.round(100-S[k]*10)+' %)'; }).join(', ')+'.']);
+  var VT = (typeof vsLast==="function" && state.valoresDiario) ? vsLast() : null;
+  if(VT && VT.v){ var vk = Object.keys(VT.v).sort(function(a, b){ return VT.v[b]-VT.v[a]; }); L.push(['shield', 'Valores', 'Los que más dices vivir: '+vk.slice(0, 3).map(function(k){ return vsNombre(k)+' ('+VT.v[k]+' %)'; }).join(', ')+'.']); }
+  var ET = (typeof erTests==="function" && state.emocionesMem) ? erTests() : [], EL = ET[ET.length-1];
+  if(EL && EL.v){ var ek = Object.keys(EL.v).sort(function(a, b){ return EL.v[b]-EL.v[a]; }); L.push(['activity', 'Emociones', 'Las que dices sentir más: '+ek.slice(0, 3).map(function(k){ return (EM_EMO[k] ? EM_EMO[k].n : k)+' ('+EL.v[k]+' %)'; }).join(', ')+'.']); }
+  var ab = (state.abundanciaMod || {}).v2, AT = ab && ab.tests && ab.tests.length ? ab.tests[ab.tests.length-1] : null;
+  if(AT && typeof ab2Calc==="function"){ var R = ab2Calc(AT.respuestas); if(R){ var P = ab2Perfil(R); L.push(['sparkles', 'Abundancia', 'Tu punto fuerte: '+P.mayor_capacidad.nombre.toLowerCase()+' ('+Math.round(P.mayor_capacidad.porcentaje)+' %). Índice '+Math.round(R.ica)+' %.']); } }
+  return L.length ? '<ul class="cx-say">'+L.map(function(x){ return '<li>'+iconSVG(x[0], 15)+'<div><b>'+esc(x[1])+'</b><span>'+esc(x[2])+'</span></div></li>'; }).join('')+'</ul>' : '<p class="sub">Haz los tests de Creencias, Valores, Emociones y Abundancia para ver aquí lo que dices de ti.</p>';
+}
+function cxMuestrasHTML(R){
+  var L = [], miedos = R.H.filter(function(h){ return h.k==="emo" && (h.key==="miedo" || h.key==="ansiedad") && h.obj; });
+  if(miedos.length) L.push(['alert', 'Miedos', miedos.slice(0, 3).map(function(h){ return h.t; }).join(' · ')]);
+  var cre = R.H.filter(function(h){ return h.k==="cre"; });
+  if(cre.length) L.push(['bolt', 'Creencias que aparecen', cre.slice(0, 2).map(function(h){ return h.t; }).join(' · ')]);
+  var neg = function(id){ return EM_EMO[id] && EM_EMO[id].v==="-" ? 0 : 1; };
+  var en = Object.keys(R.emoN).sort(function(a, b){ return neg(a)-neg(b) || R.emoN[b].length-R.emoN[a].length; }).slice(0, 4);
+  if(en.length) L.push(['activity', 'Emociones que se repiten', en.map(function(id){ return (EM_EMO[id] ? EM_EMO[id].n : id)+' ×'+R.emoN[id].length; }).join(' · ')]);
+  var vals = Object.keys(R.valBy);
+  if(vals.length) L.push(['shield', 'Valores en juego', vals.slice(0, 3).map(function(id){ return R.valBy[id][0].t; }).join(' · ')]);
+  return L.length ? '<ul class="cx-say is-show">'+L.map(function(x){ return '<li>'+iconSVG(x[0], 15)+'<div><b>'+esc(x[1])+'</b><span>'+esc(x[2])+'</span></div></li>'; }).join('')+'</ul>' : '<p class="sub">Responde en los módulos y aquí verás lo que muestran tus respuestas.</p>';
+}
+function cxVistaHTML(){
+  var R = cxRun(), C = tvMxRecords(), cross = R.H.filter(function(h){ return h.cross; });
+  var areas = {}; cross.forEach(function(h){ areas[h.src] = 1; areas[h.dest] = 1; });
+  var h = '<section class="card cx-hero"><span class="tvmx-kick">'+iconSVG('compass', 14)+'<span>Tu verdadero yo</span></span><h2>Lo que dices y lo que muestras</h2>'+
+    '<p>Cada vez que respondes en un módulo, la app mira si lo que escribes habla de otra área —un miedo, una creencia, un valor, el dinero— y lo lleva allí. Después compara lo que dices en los tests con lo que muestras al escribir. Así aparecen tus contradicciones: ahí empieza el cambio.</p>'+
+    '<div class="vs-kpis"><div><b>'+R.n+'</b><span>respuestas leídas</span></div><div><b>'+cross.length+'</b><span>conexiones entre áreas</span></div><div><b>'+R.contra.length+'</b><span>contradicciones</span></div><div><b>'+Object.keys(areas).length+'</b><span>áreas conectadas</span></div></div>'+
+    '<p class="sub cx-priv">'+iconSVG('lock', 13)+' Se calcula en tu dispositivo, sin IA. Solo lo ves tú.</p></section>';
+  if(!R.H.length) return h+'<section class="card"><h3>Aún hay pocas respuestas</h3><p class="sub">A medida que respondas en Abundancia, Emociones, Creencias, Valores o tu diario, aquí verás cómo se conectan tus áreas y dónde te contradices.</p></section>';
+  h += '<div class="cx-two"><section class="card"><h3>'+iconSVG('message', 16)+' Lo que dices de ti</h3><p class="sub">Según tus tests.</p>'+cxDeclaradoHTML(C)+'</section>'+
+    '<section class="card"><h3>'+iconSVG('eye', 16)+' Lo que muestras</h3><p class="sub">Según lo que escribes.</p>'+cxMuestrasHTML(R)+'</section></div>';
+  h += '<section class="card"><h3>Dónde te contradices</h3>';
+  if(R.contra.length) h += '<div class="tvmx-contra-grid">'+R.contra.map(function(c){ return tvMxContraCardHTML(c, c.key, null, true); }).join('')+'</div>';
+  else h += '<p class="sub">Por ahora tus tests y tus respuestas dicen lo mismo. Cuantas más respuestas, más fino es el espejo.</p>';
+  h += '</section>';
+  h += '<section class="card cx-mapa"><h3>Cómo se conectan tus áreas</h3><p class="sub">Cada línea es algo que dijiste en un área y que pertenece a otra.</p><div class="cx-mapa-g">'+cxGraphHTML(R)+
+    '<ul class="cx-edges">'+R.edges.slice(0, 8).map(function(e){ return '<li><b>'+esc(e.a)+'</b>'+iconSVG('arrowRight', 13)+'<b>'+esc(e.b)+'</b><span>'+e.n+'</span><small>'+esc(Object.keys(e.t).join(', '))+'</small></li>'; }).join('')+'</ul></div></section>';
+  var miedos = R.H.filter(function(h){ return h.k==="emo" && (h.key==="miedo" || h.key==="ansiedad"); });
+  if(miedos.length) h += '<section class="card"><h3>'+iconSVG('alert', 16)+' Tus miedos</h3><ul class="cx-list">'+miedos.slice(0, 10).map(cxItemHTML).join('')+'</ul></section>';
+  var cre = R.H.filter(function(h){ return h.k==="cre"; });
+  if(cre.length) h += '<section class="card"><h3>'+iconSVG('bolt', 16)+' Creencias que aparecen en lo que escribes</h3><ul class="cx-list">'+cre.slice(0, 10).map(cxItemHTML).join('')+'</ul>'+
+    '<button type="button" class="btn" data-tv-go="diario:creencias">Trabajarlas en Creencias</button></section>';
+  var en = Object.keys(R.emoN).sort(function(a, b){ return R.emoN[b].length-R.emoN[a].length; }), mx = en.length ? R.emoN[en[0]].length : 1;
+  if(en.length) h += '<section class="card"><h3>'+iconSVG('activity', 16)+' Emociones que se repiten</h3><ul class="cx-bars">'+en.slice(0, 8).map(function(id){ var n = R.emoN[id].length, e = EM_EMO[id];
+    return '<li><span>'+esc(e ? e.n : id)+'</span><span class="vs-bar'+(e && e.v==="-" ? ' is-neg' : '')+'"><i style="width:'+Math.round(n*100/mx)+'%"></i></span><b>'+n+'</b><small>'+esc(cxDonde(R.emoN[id]))+'</small></li>'; }).join('')+'</ul></section>';
+  if(R.patrones.length) h += '<section class="card"><h3>Patrones</h3><ul class="tvmx-sig">'+R.patrones.map(function(p){ return '<li class="is-patron"><div><b>'+esc(p.titulo)+'</b><p>'+esc(p.texto)+'</p>'+tvMxEvHTML(p.ev)+'</div></li>'; }).join('')+'</ul></section>';
+  return h;
+}
+(function(prev){
+  renderAnalisis = function(){
+    if(state.activeTab==="analisis" && state.analisisSubtab==="conexiones" && tvMxReady()){
+      $("#main").innerHTML = '<div class="tvmx is-conexiones">'+tvMxNavHTML("conexiones")+cxVistaHTML()+'</div>';
+      var main = $("#main"); try{ tvAnimateNewCharts(main); tvCountUps(main); }catch(e){}
+      return;
+    }
+    return prev.apply(this, arguments);
+  };
+})(renderAnalisis);
+/* ==== 17 dic · Iconografía de la app móvil ====
+   Misma línea gráfica que «The Value app» (versión móvil):
+   - Iconos de línea: los trazos de la app (redondeados, grosor 1,9) sustituyen a los equivalentes del panel.
+   - Objetos ilustrados (arcilla 3D) de la app para cada módulo, en las miniaturas de Tareas diarias, ICP e Inicio,
+     la insignia de cada módulo, los ámbitos de Creencias, las dimensiones de Abundancia y las cifras de Inicio.
+   iconSVG("obj:<nombre>", tamaño) pinta un objeto en lugar de un icono de línea. */
+
+var TV_LU = {camino:'<path d="M5 21c0-4 3-5 7-5s7-1 7-5-3-5-7-5"/><circle cx="5" cy="21" r="0"/><circle cx="9" cy="6" r="3"/>',cuerpo:'<circle cx="12" cy="5" r="2.4"/><path d="M5 10.5l7-1.5 7 1.5M12 9v6m0 0l-3.5 6M12 15l3.5 6"/>',gente:'<circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19.5c.5-3.3 2.6-5 5.5-5s5 1.7 5.5 5"/><path d="M15.5 5.8a3 3 0 010 5.6M17 14.9c2 .5 3.200 2 3.500 4.600"/>',yo:'<circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c.8-4 3.600-6 7.500-6s6.700 2 7.500 6"/>',atras:'<path d="M15 5l-7 7 7 7"/>',sigue:'<path d="M9 5l7 7-7 7"/>',cierra:'<path d="M6 6l12 12M18 6L6 18"/>',listo:'<path d="M5 12.500l4.500 4.500L19 7.500"/>',mas:'<path d="M12 5v14M5 12h14"/>',menos:'<path d="M5 12h14"/>',mente:'<path d="M12 4.500c-2-1.500-5-.600-5.500 1.800C4 7 3.500 10 5 11.500c-1 2.300.300 4.700 2.500 5 .7 2.300 3.300 3 4.500 1.500V4.500z"/><path d="M12 4.500c2-1.500 5-.600 5.500 1.800 2.500.700 3 3.700 1.500 5.200 1 2.300-.300 4.700-2.500 5-.700 2.300-3.300 3-4.500 1.500"/>',comer:'<path d="M7 3v8M4.500 3v5a2.500 2.500 0 005 0V3M7 11v10M17 21v-7m0 0c-2 0-3-1.500-3-5s1.500-6 3-6v11z"/>',luna:'<path d="M20 14.500A8.500 8.500 0 119.500 4a7 7 0 0010.500 10.500z"/>',mueve:'<path d="M13 4.500a1.500 1.500 0 103 0 1.500 1.500 0 00-3 0zM7 11l3.500-2.500L14 10l1.500 3H19M11 9l-1.500 5 3.500 2.500V21M9.500 14L7 17.500l-3 .5"/>',test:'<path d="M9 11l2 2 4-4"/><rect x="4" y="4" width="16" height="16" rx="4"/>',practica:'<path d="M4 20l4-1L19 8l-3-3L5 16l-1 4zM14 7l3 3"/>',aprende:'<path d="M12 6.500C10 5 7 4.500 4 5v13c3-.500 6 0 8 1.500 2-1.500 5-2 8-1.500V5c-3-.500-6 0-8 1.500zM12 6.500V19"/>',medita:'<circle cx="12" cy="6" r="2.500"/><path d="M12 9v5M5 19c2-.500 4-1.500 7-5 3 3.500 5 4.500 7 5M5 19h14M7.500 12.500L12 10l4.500 2.500"/>',play:'<path d="M8 5.500v13l11-6.500z" fill="currentColor"/>',pausa:'<path d="M8 5v14M16 5v14" stroke-width="3"/>',fuego:'<path d="M12 21c4 0 6.500-2.600 6.500-6.200 0-3.800-3-5-3.500-8.800-2.500 1-3.500 3-3.300 5C10.500 10.500 10 9 10.200 7.500 7.500 9 5.500 11.500 5.500 14.800 5.500 18.400 8 21 12 21z"/>',corazon:'<path d="M12 20s-7.500-4.500-7.500-10A4.200 4.200 0 0112 7.500 4.200 4.200 0 0119.500 10c0 5.500-7.500 10-7.500 10z"/>',charla:'<path d="M4 6.500A2.500 2.500 0 016.500 4h11A2.500 2.500 0 0120 6.500v7a2.500 2.500 0 01-2.500 2.500H10l-4.500 4V16A1.500 1.500 0 014 14.500z"/>',correo:'<rect x="3.500" y="5.500" width="17" height="13.500" rx="3"/><path d="M4.500 8.200l7.500 5.300 7.500-5.300"/>',foto:'<rect x="3.500" y="6" width="17" height="13" rx="3"/><circle cx="12" cy="12.500" r="3.400"/><path d="M8.500 6L10 4h4l1.500 2"/>',campana:'<path d="M6 16V11a6 6 0 0112 0v5l1.500 2h-15zM10 20.500h4"/>',cuaderno:'<rect x="5" y="3.500" width="14" height="17" rx="2.500"/><path d="M9 3.500v17M12 8h4M12 11.500h4"/>',ayuda:'<circle cx="12" cy="12" r="8.500"/><path d="M9.500 9.500a2.500 2.500 0 115 .200c0 1.800-2.500 2-2.500 3.800M12 16.800v.200"/>',salir:'<path d="M14 4h4a2 2 0 012 2v12a2 2 0 01-2 2h-4M10 8l-4 4 4 4M6 12h9"/>',basura:'<path d="M5 7h14M10 7V4.500h4V7M7 7l1 13h8l1-13M10.500 11v5.500M13.500 11v5.500"/>',escudo:'<path d="M12 3.500l7 2.500v5.500c0 4.500-3 7.500-7 9-4-1.500-7-4.500-7-9V6z"/>',candado:'<rect x="5.500" y="10.500" width="13" height="9.500" rx="2.500"/><path d="M8.500 10.500V8a3.500 3.500 0 017 0v2.500"/>',estrella:'<path d="M12 4l2.400 5 5.400.700-4 3.800 1 5.500-4.800-2.700L7.200 19l1-5.500-4-3.800 5.400-.700z"/>',gota:'<path d="M12 3.500c3 3.700 5.500 6.500 5.500 10a5.500 5.500 0 01-11 0c0-3.500 2.500-6.300 5.500-10z"/>',reloj:'<circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/>',puntos:'<path d="M6 12h.010M12 12h.010M18 12h.010" stroke-width="3"/>',enviar:'<path d="M5 12l15-7-5 15-3.500-6z"/>',sonido:'<path d="M5 10v4h3l4 3.500v-11L8 10zM15.500 9.500a3.500 3.500 0 010 5M18 7a7 7 0 010 10"/>',texto:'<path d="M5 6h14M5 11h14M5 16h9"/>',editar:'<path d="M4 20l4-1L19 8l-3-3L5 16z"/>',pluma:'<path d="M20 4C12.500 4 8 8.500 7 15M4 20l3-5c5.500.300 9.500-1.200 11.500-5.500M20 4c.100 2-.400 4-1.500 5.500M10 15l5.500-6"/>',baja:'<path d="M12 4v11M7.500 10.500L12 15l4.500-4.500M5 19.500h14"/>',nube:'<path d="M7 18a4 4 0 01-.500-8A5.500 5.500 0 0117 9a4.500 4.500 0 01.500 9zM4 4l16 16"/>',info:'<circle cx="12" cy="12" r="8.500"/><path d="M12 11v5M12 7.800v.200"/>',lupa:'<circle cx="11" cy="11" r="6"/><path d="M15.500 15.500L20 20"/>',telefono:'<path d="M6 4h3l1.500 4.500-2 1.500c1 2.500 2.500 4 5 5l1.500-2L19.500 14.500V18a2 2 0 01-2 2C10 20 4 14 4 6.500A2.300 2.300 0 016 4z"/>',libro:'<path d="M5 5.500A2.500 2.500 0 017.500 3H19v15H7.500A2.500 2.500 0 005 20.500zM5 20.500A2.500 2.500 0 017.500 18M19 18v3H7.500"/>',volver:'<path d="M4 11a8 8 0 112 6M4 17v-6h6"/>'};
+(function(){
+  var map = {chevronLeft:"atras", arrowLeft:"atras", chevronRight:"sigue", close:"cierra", check:"listo", plus:"mas", minus:"menos",
+    brain:"mente", utensils:"comer", moon:"luna", meditate:"medita", play:"play", pause:"pausa", flame:"fuego", heart:"corazon",
+    message:"charla", mail:"correo", image:"foto", bell:"campana", edit:"editar", help:"ayuda", logout:"salir", trash:"basura",
+    shield:"escudo", lock:"candado", star:"estrella", drop:"gota", clock:"reloj", send:"enviar", download:"baja", info:"info",
+    search:"lupa", phone:"telefono", book:"libro", bookOpen:"aprende", refresh:"volver", users:"gente", user:"yo"};
+  Object.keys(map).forEach(function(k){ if(TV_LU[map[k]]) ICON_PATHS[k] = TV_LU[map[k]]; });
+  ["camino", "cuerpo", "test", "practica", "cuaderno", "texto", "pluma", "sonido", "puntos", "mueve"].forEach(function(k){ ICON_PATHS[k] = TV_LU[k]; });
+  var tabs = {home:"camino", cuerpo:"cuerpo", journal:"cuaderno"};
+  Object.keys(tabs).forEach(function(k){
+    /* Los menús parten de los iconos base guardados en «Mis módulos»; se actualizan los dos */
+    if(typeof TV_MOD_BASE!=="undefined" && TV_MOD_BASE && TV_MOD_BASE.icons && TAB_ICON[k]===TV_MOD_BASE.icons[k]) TAB_ICON[k] = tabs[k];
+    else if(typeof TV_MOD_BASE==="undefined" || !TV_MOD_BASE) TAB_ICON[k] = tabs[k];
+    if(typeof TV_MOD_BASE!=="undefined" && TV_MOD_BASE && TV_MOD_BASE.icons) TV_MOD_BASE.icons[k] = tabs[k];
+  });
+})();
+
+var TV_OBJ_DIR = "dev/Assets/objetos/";
+/* Objeto de cada módulo: el mismo que usa la app móvil */
+var TV_OBJ_MOD = {creencias:"creencias-8", mapaVida:"mapaVida-7", perdon:"perdon-3", valores:"valores-12", capacidades:"capacidades-11",
+  emociones:"emociones-4", proposito:"proposito-9", principios:"principios-3", conciencia:"principios-3", gratitud:"gratitud-12",
+  abundancia:"abundancia-3", visualizacion:"visualizacion-2"};
+function tvObjMod(id){
+  var k = String(id || "").replace(/Icp$/, "");
+  return TV_OBJ_MOD[k] || "";
+}
+function tvObjImg(name, size, cls){
+  size = size || 24;
+  return '<img class="icon ic-obj'+(cls ? ' '+cls : '')+'" src="'+TV_OBJ_DIR+name+'.webp" width="'+size+'" height="'+size+'" alt="" decoding="async" draggable="false">';
+}
+iconSVG = function(name, size){
+  size = size || 16;
+  if(typeof name==="string" && name.indexOf("obj:")===0) return tvObjImg(name.slice(4), size);
+  var p = ICON_PATHS[name] || ICON_PATHS.sparkles;
+  return '<svg class="icon" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';
+};
+
+/* Donde el icono se elige por nombre, basta con apuntar al objeto */
+if(typeof LV_MOD==="object"){ ["creencias", "valores", "emociones", "abundancia"].forEach(function(m){ if(LV_MOD[m]) LV_MOD[m].ic = "obj:"+tvObjMod(m); }); }
+if(typeof AB2_DIM_IC==="object"){ AB2_DIM_IC.D1 = "obj:principios-3"; AB2_DIM_IC.D2 = "obj:abundancia-8"; AB2_DIM_IC.D3 = "obj:abundancia-11"; AB2_DIM_IC.D4 = "obj:gratitud-1"; AB2_DIM_IC.D5 = "obj:abundancia-12"; }
+if(typeof TV_STEP_ICON!=="undefined"){ TV_STEP_ICON[0] = "obj:principios-1"; TV_STEP_ICON[1] = "obj:ui-llama"; TV_STEP_ICON[2] = "obj:mapaVida-1"; TV_STEP_ICON[3] = "obj:capacidades-5"; }
+if(typeof lvAmbIcon==="function"){
+  lvAmbIcon = function(name){
+    var n = String(name || "").toLowerCase();
+    /* Dimensiones de Abundancia */
+    if(/oportunidad/.test(n)) return "obj:abundancia-8";
+    if(/financier/.test(n)) return "obj:abundancia-11";
+    if(/experiencia/.test(n)) return "obj:gratitud-1";
+    if(/recursos|multiplica/.test(n)) return "obj:abundancia-12";
+    if(/mentalidad de abundancia/.test(n)) return "obj:principios-3";
+    /* Ámbitos de Creencias */
+    if(/mismo|yo\b/.test(n)) return "obj:principios-1";
+    if(/éxito|exito|logro|trabajo/.test(n)) return "obj:capacidades-3";
+    if(/dinero|abundancia|econom/.test(n)) return "obj:abundancia-11";
+    if(/amor|relaci|pareja|familia/.test(n)) return "obj:emociones-7";
+    if(/mundo|vida|sociedad/.test(n)) return "obj:principios-10";
+    if(/aprend|cambio/.test(n)) return "obj:creencias-9";
+    if(/salud|cuerpo/.test(n)) return "obj:ui-mover";
+    return "obj:creencias-1";
+  };
+}
+
+/* Lo que se pinta con nombres fijos se cambia justo después de pintar, antes de mostrarse */
+var TV_OBJ_HEAD = {"is-or":"ui-sol", "is-vi":"ui-mente", "is-gd":"ui-medalla"};
+function tvObjSwap(el, name, size){
+  if(!el || el.getAttribute('data-obj')===name) return;
+  el.setAttribute('data-obj', name); el.classList.add('has-obj');
+  el.innerHTML = tvObjImg(name, size);
+}
+function tvObjDecorate(){
+  var main = document.getElementById('main'); if(!main) return;
+  /* Miniaturas de las tarjetas de Tareas diarias e ICP */
+  main.querySelectorAll('.dcc-head[data-icp-course-go] > .dcc-thumb:not(.is-obj)').forEach(function(t){
+    var o = tvObjMod(t.parentNode.getAttribute('data-icp-course-go')); if(!o) return;
+    t.classList.add('is-obj'); t.innerHTML = tvObjImg(o, 44, 'dcc-thumb-obj');
+  });
+  /* Inicio › Hoy: cada práctica con su objeto */
+  main.querySelectorAll('.tvp-list button[data-tv-habit] .tvp-li-img:not(.is-obj)').forEach(function(s){
+    var i = +s.parentNode.getAttribute('data-tv-habit'), H = null;
+    try{ H = tvDiarioHabitsFor(state.selectedDate || todayISO())[i]; }catch(e){}
+    var o = H && tvObjMod(H.id), img = s.querySelector('img'); if(!o || !img) return;
+    s.classList.add('is-obj'); img.src = TV_OBJ_DIR+o+'.webp'; img.classList.add('ic-obj');
+  });
+  /* Inicio › cifras */
+  main.querySelectorAll('.tvp-ch-head > .tvp-ch-ic').forEach(function(c){
+    var k = Object.keys(TV_OBJ_HEAD).filter(function(x){ return c.classList.contains(x); })[0];
+    if(k) tvObjSwap(c, TV_OBJ_HEAD[k], 30);
+  });
+  main.querySelectorAll('.tvp-st-row > .tvp-ch-ic').forEach(function(c){
+    tvObjSwap(c, c.classList.contains('tvp-flame') ? 'ui-llama' : 'ui-diario', 30);
+  });
+  /* Soportes de los iconos que ya llegan como objeto */
+  main.querySelectorAll('.lv-badge, .lv-amb-ic, .ab2-dic, .tvp-step-n').forEach(function(e){
+    var on = !!e.querySelector(':scope > .ic-obj'); if(e.classList.contains('has-obj')!==on) e.classList.toggle('has-obj', on);
+  });
+  /* Pantallas de bloqueo («Primero el test») y resultados vacíos */
+  main.querySelectorAll('.p12-lock-ic').forEach(function(c){
+    var sec = c.closest('.p12-lock'), empty = sec && /Aún no hay|Necesitas dos/.test(sec.textContent);
+    tvObjSwap(c, empty ? 'capacidades-5' : 'ui-candado', 56);
+  });
+}
+(function(){
+  function start(){
+    var main = document.getElementById('main'); if(!main) return setTimeout(start, 300);
+    new MutationObserver(function(){ try{ tvObjDecorate(); }catch(e){ console.error('obj', e); } }).observe(main, {childList:true, subtree:true});
+    tvObjDecorate();
+  }
+  if(document.readyState==="loading") document.addEventListener('DOMContentLoaded', start); else start();
+})();
 /* ---- Planes: cada módulo comprueba el acceso también cuando se pinta desde dentro
    (botones internos que llaman a su render sin pasar por renderTab). ---- */
 function tvGateWrap(fn, tab){

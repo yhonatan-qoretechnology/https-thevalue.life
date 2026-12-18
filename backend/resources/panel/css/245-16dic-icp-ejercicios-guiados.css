@@ -1,0 +1,128 @@
+/* ==== 16 dic · ICP: ejercicios guiados y barras más fáciles de mover ==== */
+
+/* ── Barras de porcentaje: más grandes y fáciles de arrastrar ── */
+.tv-pct input[type=range]{height:44px;touch-action:pan-y}
+.tv-pct input[type=range]::-webkit-slider-runnable-track{height:10px}
+.tv-pct input[type=range]::-webkit-slider-thumb{width:30px;height:30px;margin-top:-10px;box-shadow:0 1px 4px rgba(23,18,31,.22)}
+.tv-pct input[type=range]::-moz-range-track{height:10px}
+.tv-pct input[type=range]::-moz-range-progress{height:10px}
+.tv-pct input[type=range]::-moz-range-thumb{width:26px;height:26px}
+/* Sin responder: la bola se ve hueca en el centro, para que se entienda que se puede arrastrar */
+.tv-pct:not(.is-set) input[type=range]::-webkit-slider-thumb{opacity:1;background:var(--surface,#fff);border:2px dashed var(--muted,#8a8494);box-shadow:none}
+.tv-pct:not(.is-set) input[type=range]::-moz-range-thumb{opacity:1;background:var(--surface,#fff);border:2px dashed var(--muted,#8a8494)}
+.tv-pct output{flex:none;width:104px;min-width:0;white-space:nowrap}
+.tv-pct-ends{margin-right:118px}
+@media (max-width:600px){.tv-pct output{width:92px}.tv-pct-ends{margin-right:106px}}
+/* Las filas de la escala no cambian de alto al marcarse */
+.p21-pct{min-height:72px}
+.ivl .res .tv-pct,.iem .res .tv-pct{margin-bottom:0}
+
+/* ── Formulario del ejercicio ── */
+.ejg{margin:12px 0 10px;padding:16px;border:1px solid var(--border,#E6E3EC);border-radius:16px;background:var(--surface,#fff)}
+.ejg-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-bottom:12px;margin-bottom:4px;border-bottom:1px solid var(--border,#E6E3EC)}
+.ejg-top b{font-size:16px}
+.ejg-top span{font-size:12.5px;color:var(--muted,#6e6878)}
+.ejg-blk{padding:14px 0;border-bottom:1px solid var(--border,#EFECF3)}
+.ejg-blk:last-child{border-bottom:0;padding-bottom:0}
+.ejg-t{margin:0 0 4px;font-size:15px;font-weight:700}
+.ejg-sub{margin:0 0 10px;font-size:13.5px;line-height:1.45;color:var(--muted,#6e6878)}
+.ejg-in{width:100%;min-height:42px;padding:9px 11px;border:1px solid var(--border,#DAD6E1);border-radius:10px;background:var(--surface,#fff);font:inherit;font-size:14.5px;color:inherit;transition:border-color .15s ease}
+textarea.ejg-in{min-height:64px;resize:vertical;line-height:1.45}
+select.ejg-in{cursor:pointer;padding-right:30px;-webkit-appearance:none;appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236e6878' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 10px center}
+.ejg-in:focus{outline:none;border-color:var(--accent,#5B2E91);box-shadow:0 0 0 3px rgba(91,46,145,.12)}
+.ejg-in.ejg-n{max-width:110px}
+
+/* Filas */
+.ejg-rows{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.ejg-row{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;padding:12px;border-radius:12px;background:var(--surface-2,#F7F5FA)}
+.ejg-row-n{min-width:26px;padding-top:24px;font-size:13px;font-weight:700;color:var(--muted,#6e6878);font-variant-numeric:tabular-nums}
+.ejg-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 10px}
+.ejg-c{display:grid;gap:4px;min-width:0}
+.ejg-c > span{font-size:12.5px;font-weight:600;color:var(--muted,#6e6878)}
+.ejg-calc{grid-column:1 / -1;font-size:13.5px;color:var(--muted,#6e6878)}
+.ejg-calc b{font-variant-numeric:tabular-nums}
+.ejg-calc .is-neg{color:#B23A3A}
+.ejg-calc .is-pos{color:#1F7A55}
+.ejg-more{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:8px 12px;border:1px dashed var(--border,#CFC9D8);border-radius:10px;background:none;font:inherit;font-size:14px;font-weight:600;color:var(--accent,#5B2E91);cursor:pointer}
+@media (hover:hover) and (pointer:fine){.ejg-more:hover{background:var(--surface-2,#F7F5FA)}}
+
+/* Varios desplegables seguidos */
+.ejg-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+
+/* Tres casillas por pregunta */
+.ejg-q + .ejg-q{margin-top:12px}
+.ejg-q > b{display:block;margin-bottom:6px;font-size:14.5px}
+.ejg-q3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+
+/* Glosario */
+.ejg-glos{margin:12px 0 2px;border:1px solid var(--border,#E6E3EC);border-radius:12px;background:var(--surface-2,#F7F5FA)}
+.ejg-glos > summary{display:flex;align-items:center;gap:10px;padding:12px 14px;list-style:none;cursor:pointer}
+.ejg-glos > summary::-webkit-details-marker{display:none}
+.ejg-glos > summary > span{display:grid;flex:1}
+.ejg-glos > summary small{font-size:12.5px;color:var(--muted,#6e6878)}
+.ejg-glos > summary > svg:last-child{transition:transform .2s cubic-bezier(.23,1,.32,1)}
+.ejg-glos[open] > summary > svg:last-child{transform:rotate(180deg)}
+.ejg-glos-b{display:grid;gap:6px;padding:0 10px 10px}
+.ejg-glos-cat{border-radius:10px;background:var(--surface,#fff)}
+.ejg-glos-cat > summary{display:flex;align-items:center;gap:8px;padding:10px 12px;font-size:14px;font-weight:600;cursor:pointer}
+.ejg-glos-cat > summary i{width:10px;height:10px;border-radius:3px;flex:none}
+.ejg-glos-cat > summary small{margin-left:auto;font-weight:500;color:var(--muted,#6e6878)}
+.ejg-glos-cat dl{margin:0;padding:0 12px 10px}
+.ejg-glos-cat dt{margin-top:8px;font-size:14px;font-weight:700}
+.ejg-glos-cat dd{margin:2px 0 0;font-size:13.5px;line-height:1.45;color:var(--ink,#2B2433)}
+.ejg-glos-cat dd span{color:var(--muted,#6e6878)}
+
+/* Los cuatro polos */
+.ejg-polos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ejg-polo{border-radius:12px;border:1px solid var(--border,#E6E3EC);border-top-width:4px;background:var(--surface,#fff)}
+.ejg-polo > summary{display:grid;gap:3px;padding:12px 14px;cursor:pointer;list-style:none}
+.ejg-polo > summary::-webkit-details-marker{display:none}
+.ejg-polo > summary b{font-size:14.5px}
+.ejg-polo > summary small{font-size:13px;line-height:1.4;color:var(--ink,#2B2433)}
+.ejg-polo > summary em{font-style:normal;font-size:12.5px;color:var(--muted,#6e6878)}
+.ejg-polo ul{margin:0;padding:0 14px 12px 30px;font-size:13.5px;line-height:1.45}
+.ejg-polo li + li{margin-top:4px}
+.ejg-polo-cambio{border-top-color:#6a5a9e}
+.ejg-polo-conserv{border-top-color:#2f6f62}
+.ejg-polo-yo{border-top-color:#b5652a}
+.ejg-polo-otros{border-top-color:#4a6fa5}
+.ejg-polepick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ejg-pp{display:grid;gap:6px;padding:12px;border-radius:12px;background:var(--surface-2,#F7F5FA);--pc:#8a8494}
+.ejg-pp.ejg-polo-cambio{--pc:#6a5a9e}
+.ejg-pp.ejg-polo-conserv{--pc:#2f6f62}
+.ejg-pp.ejg-polo-yo{--pc:#b5652a}
+.ejg-pp.ejg-polo-otros{--pc:#4a6fa5}
+.ejg-pp b{display:flex;align-items:center;gap:8px;font-size:13.5px}
+.ejg-pp b::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--pc);flex:none}
+
+/* Parejas frecuentes */
+.ejg-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.ejg-chip{padding:7px 11px;border:1px solid var(--border,#DAD6E1);border-radius:999px;background:var(--surface,#fff);font:inherit;font-size:13px;font-weight:600;cursor:pointer;color:inherit}
+.ejg-chip i{font-style:normal;font-weight:500;color:var(--muted,#6e6878)}
+.ejg-chip:active{transform:scale(.97)}
+@media (hover:hover) and (pointer:fine){.ejg-chip:hover{border-color:var(--accent,#5B2E91)}}
+
+/* Repaso de las 30 emociones */
+.ejg-rep{margin-top:12px}
+.ejg-rep-f{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:14px}
+.ejg-rep-f i{width:10px;height:10px;border-radius:3px}
+.ejg-rep-i{display:grid;grid-template-columns:minmax(110px,1fr) minmax(170px,1.4fr);align-items:center;gap:10px;padding:4px 0;font-size:14px}
+
+/* Texto libre de antes */
+.ejg-old{margin:8px 0;padding:10px 12px;border-radius:10px;background:var(--surface-2,#F7F5FA);font-size:13.5px}
+.ejg-old summary{cursor:pointer;font-weight:600}
+.ejg-old p{margin:8px 0 0;line-height:1.45}
+
+@media (max-width:640px){
+  .ejg{padding:14px 12px}
+  .ejg-row{grid-template-columns:1fr;gap:6px}
+  .ejg-row-n{padding-top:0}
+  .ejg-cols{grid-template-columns:1fr}
+  .ejg-q3{grid-template-columns:1fr}
+  .ejg-polos,.ejg-polepick{grid-template-columns:1fr}
+  .ejg-rep-i{grid-template-columns:1fr 1.3fr}
+  .ejg-in{font-size:16px}
+}
+@media (prefers-reduced-motion: reduce){.ejg-glos > summary > svg:last-child{transition:none}}
