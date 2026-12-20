@@ -1,0 +1,62 @@
+/* ==== 18 dic · Mi diario: leer todo y PDF ==== */
+.j18-head{display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;}
+.j18-tools{display:grid; gap:12px;}
+.j18-tools-r{display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end;}
+.j18-f{display:flex; flex-direction:column; gap:4px; font-size:11.5px; font-weight:700; color:var(--muted); min-width:150px;}
+.j18-f select,.j18-f input{height:40px; border-radius:11px; border:1px solid var(--border); background:var(--surface); padding:0 10px; font:inherit; font-size:13.5px; color:var(--fg);}
+.j18-f.j18-q{flex:1; min-width:200px;}
+.j18-src{display:flex; flex-wrap:wrap; gap:6px;}
+.j18-sum{display:flex; align-items:center; flex-wrap:wrap; gap:8px 16px; padding-top:12px; border-top:1px solid var(--border); font-size:13px; color:var(--muted);}
+.j18-sum b{color:var(--fg); font-size:15px; font-variant-numeric:tabular-nums;}
+.j18-sum .btn{margin-left:auto;}
+.j18-month{margin:22px 4px 10px; font-size:18px; letter-spacing:-.01em;}
+.j18-days{display:grid; gap:12px; max-width:860px;}
+.j18-day{margin:0;}
+.j18-day-h{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px;}
+.j18-day-h b{display:block; font-size:16px;}
+.j18-day-h small{font-size:12px; color:var(--muted);}
+.j18-b{padding:12px 14px; border-radius:14px; margin-top:8px;}
+.j18-b.is-yo{background:transparent; padding:6px 2px;}
+.j18-b.is-sec{background:var(--accent-soft);}
+.j18-b.is-wa{background:var(--teal-soft);}
+.j18-b-h{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;}
+.j18-tag{display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:99px; background:var(--surface); font-size:12px; font-weight:700; color:var(--accent);}
+.j18-b.is-yo .j18-tag{background:var(--surface-2); color:var(--fg);}
+.j18-b.is-wa .j18-tag{color:var(--teal);}
+.j18-b-h small{font-size:11.5px; color:var(--muted); font-variant-numeric:tabular-nums;}
+.j18-b-t p{margin:0 0 8px; font-size:15px; line-height:1.65; color:var(--fg); max-width:72ch; overflow-wrap:anywhere;}
+.j18-b-t p:last-child{margin-bottom:0;}
+.journal-cal-cell.j18-has-other{box-shadow:inset 0 -3px 0 var(--accent);}
+.j18-cal-leg{display:flex; align-items:center; gap:6px; margin:10px 0 0 !important;}
+.j18-dot{display:inline-block; width:14px; height:3px; border-radius:2px; background:var(--accent);}
+@media (max-width:600px){
+  .j18-f{min-width:0; flex:1 1 140px;}
+  .j18-sum .btn{margin-left:0; width:100%; justify-content:center;}
+  .j18-b-t p{font-size:14.5px;}
+}
+
+/* ---------- Impresión: solo el libro del diario ---------- */
+#j18-print{display:none;}
+@media print{
+  html.j18-printing body > *:not(#j18-print){display:none !important;}
+  html.j18-printing #j18-print{display:block !important; color:#1d1d1f; background:#fff; font-family:Georgia,"Times New Roman",serif;}
+  html.j18-printing, html.j18-printing body{background:#fff !important;}
+  @page{margin:18mm 16mm;}
+  .j18p-cover{min-height:240mm; display:flex; flex-direction:column; justify-content:center; page-break-after:always; break-after:page;}
+  .j18p-k{font-family:Arial,sans-serif; font-size:10pt; letter-spacing:.08em; color:#6D4399; margin:0 0 8mm;}
+  .j18p-cover h1{font-size:40pt; margin:0 0 4mm; font-weight:700;}
+  .j18p-name{font-size:16pt; margin:0 0 2mm;}
+  .j18p-range,.j18p-meta{font-family:Arial,sans-serif; font-size:11pt; color:#555; margin:0 0 2mm;}
+  .j18p-toc{margin-top:14mm; font-family:Arial,sans-serif;}
+  .j18p-toc h2{font-size:12pt; margin:0 0 3mm;}
+  .j18p-toc ul{list-style:none; margin:0; padding:0;}
+  .j18p-toc li{display:flex; justify-content:space-between; border-bottom:1px dotted #bbb; padding:1.5mm 0; font-size:11pt;}
+  .j18p-month{font-size:20pt; margin:0 0 6mm; page-break-before:always; break-before:page; color:#6D4399;}
+  .j18p-cover + .j18p-month{page-break-before:avoid; break-before:avoid;}
+  .j18p-day{margin:0 0 8mm; break-inside:avoid-page;}
+  .j18p-day h3{font-family:Arial,sans-serif; font-size:11pt; color:#333; border-bottom:1px solid #ddd; padding-bottom:1.5mm; margin:0 0 3mm;}
+  .j18p-b{margin:0 0 3mm;}
+  .j18p-b p{font-size:11.5pt; line-height:1.55; margin:0 0 2mm; orphans:3; widows:3;}
+  .j18p-b.is-other{padding:2.5mm 3.5mm; background:#f4effa; border-radius:2mm; -webkit-print-color-adjust:exact; print-color-adjust:exact;}
+  .j18p-src{font-family:Arial,sans-serif; font-size:9pt !important; font-weight:700; color:#6D4399; margin:0 0 1.5mm !important;}
+}

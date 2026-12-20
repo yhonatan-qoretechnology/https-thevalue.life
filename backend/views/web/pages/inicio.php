@@ -1,20 +1,65 @@
 <!-- ================= INICIO ================= -->
-<div class="view" data-view="inicio">
-  <section class="hero-video" aria-label="The Human Evolution Platform">
+<?php
+/* Los 11 módulos de Tareas diarias, con el objeto 3D que usan en la app. */
+$alb = [
+  ['creencias', 'Creencias', 'creencias-8', 'Cuestiona lo que crees y elige creencias que te impulsen.'],
+  ['mapa', 'Mapa de tu vida', 'mapaVida-7', 'Recorre tu historia para entender quién eres hoy.'],
+  ['perdon', 'Perdón', 'perdon-3', 'Suelta, paso a paso, lo que todavía te pesa.'],
+  ['valores', 'Valores', 'valores-12', 'Ordena lo que de verdad te importa y vívelo.'],
+  ['capacidades', 'Capacidades', 'capacidades-11', 'Descubre tus fortalezas y entrénalas.'],
+  ['emociones', 'Emociones', 'emociones-4', 'Ponle nombre a lo que sientes y elige cómo responder.'],
+  ['proposito', 'Propósito', 'proposito-9', 'Convierte tu propósito en metas y acciones.'],
+  ['conciencia', 'Nivel de conciencia', 'principios-3', 'Mira desde dónde piensas y decides.'],
+  ['gratitud', 'Gratitud', 'gratitud-12', 'Entrena la mirada para ver lo que ya tienes.'],
+  ['abundancia', 'Abundancia', 'abundancia-3', 'Cambia tu relación con el dinero y con lo que mereces.'],
+  ['visualizacion', 'Visualización', 'visualizacion-2', 'Ve, siente y prepara la vida que quieres.'],
+];
+$obj = function ($f) { return 'app/dev/Assets/objetos/' . $f . '.webp'; };
+?>
+<div class="view tv-home" data-view="inicio">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="alb-i-mente" viewBox="0 0 24 24"><path d="M12 4.5c-2-1.5-5-.6-5.5 1.8C4 7 3.5 10 5 11.5c-1 2.3.3 4.7 2.5 5 .7 2.3 3.3 3 4.5 1.5V4.5z"/><path d="M12 4.5c2-1.5 5-.6 5.5 1.8 2.5.7 3 3.7 1.5 5.2 1 2.3-.3 4.7-2.5 5-.7 2.3-3.3 3-4.5 1.5"/></symbol>
+    <symbol id="alb-i-reloj" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+    <symbol id="alb-i-escudo" viewBox="0 0 24 24"><path d="M12 3.5l7 2.5v5.5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></symbol>
+    <symbol id="alb-i-listo" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="alb-i-sigue" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+    <symbol id="alb-i-atras" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="alb-i-mueve" viewBox="0 0 24 24"><path d="M13 4.5a1.5 1.5 0 103 0 1.5 1.5 0 00-3 0zM7 11l3.5-2.5L14 10l1.5 3H19M11 9l-1.5 5 3.5 2.5V21M9.5 14L7 17.5l-3 .5"/></symbol>
+    <symbol id="alb-i-comer" viewBox="0 0 24 24"><path d="M7 3v8M4.5 3v5a2.5 2.5 0 005 0V3M7 11v10M17 21v-7m0 0c-2 0-3-1.5-3-5s1.5-6 3-6v11z"/></symbol>
+    <symbol id="alb-i-luna" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 119.5 4a7 7 0 0010.5 10.5z"/></symbol>
+    <symbol id="alb-i-cuaderno" viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M9 3.5v17M12 8h4M12 11.5h4"/></symbol>
+    <symbol id="alb-i-camino" viewBox="0 0 24 24"><path d="M5 21c0-4 3-5 7-5s7-1 7-5-3-5-7-5"/><circle cx="9" cy="6" r="3"/></symbol>
+  </svg>
+
+  <div class="alb">
+  <!-- Portada: el video de siempre, la promesa y la primera página del álbum -->
+  <section class="hero-video alb-hero" aria-labelledby="alb-h1">
     <div class="hv-media" aria-hidden="true">
       <div class="hv-fallback"><i class="o1"></i><i class="o2"></i><i class="o3"></i></div>
       <video id="hv-a" muted playsinline preload="auto"></video>
       <video id="hv-b" muted playsinline preload="auto"></video>
     </div>
-    <div class="hv-shade" aria-hidden="true"></div>
-    <div class="wrap hv-content">
-      <span class="badge"><i></i>The Human Evolution Platform</span>
-      <h1 data-i18n-html="hv.h">Descubre tu propósito. Sé la versión de ti que siempre <span class="hl">soñaste.</span></h1>
-      <p class="hv-sub" data-i18n="hv.s">Un programa de 300 días para conocerte, cambiar tu forma de pensar y medir tu crecimiento con tus propios datos.</p>
-      <div class="hv-cta"><a class="btn primary" href="#membresia" data-i18n="hv.c1">Empieza ahora</a><a class="btn outline" href="#inicio" data-scroll-to="#como-funciona" data-i18n="hv.c2">Cómo funciona</a></div>
-      <ul class="tv-trust"><li data-trial-only><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><span data-trial-days>10</span> <span data-i18n="hv.t1">días de Pro gratis, sin tarjeta</span></span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span data-i18n="hv.t3">Pago seguro con Stripe o PayPal</span></li></ul>
+    <div class="hv-shade alb-shade" aria-hidden="true"></div>
+    <div class="alb-hero-in">
+      <h1 id="alb-h1" data-i18n-html="hv.h">Descubre tu propósito. Sé la versión de ti que siempre <span class="hl">soñaste.</span></h1>
+      <p class="alb-hero-sub" data-i18n="hv.s">Un programa de 300 días para conocerte, cambiar tu forma de pensar y medir tu crecimiento con tus propios datos.</p>
+      <div class="alb-hero-act">
+        <a class="alb-btn alb-btn-main" href="#membresia">Empieza gratis</a>
+        <a class="alb-btn alb-btn-ghost" href="#inicio" data-scroll-to="#album">Cómo funciona</a>
+      </div>
+      <p class="alb-hero-note" data-trial-only><span data-trial-days>10</span> días de Pro gratis, sin tarjeta.</p>
+    </div>
+    <div class="alb-strip" aria-label="Tu álbum: 1 de 11 módulos">
+      <span class="alb-strip-l">Tu álbum <b>1</b> de 11</span>
+      <ol class="alb-strip-s">
+        <?php foreach ($alb as $i => $m): ?>
+        <li class="<?= $i === 0 ? 'is-on' : '' ?>" title="<?= htmlspecialchars($m[1]) ?>"><?php if ($i === 0): ?><img src="<?= $obj($m[2]) ?>" alt="" width="64" height="64"><?php else: ?><span><?= $i + 1 ?></span><?php endif; ?></li>
+        <?php endforeach; ?>
+      </ol>
     </div>
   </section>
+  </div>
+
   <section class="block inc-white">
     <div class="wrap included">
       <div>
@@ -37,6 +82,36 @@
       </div>
     </div>
   </section>
+
+  <div class="alb">
+  <!-- El álbum: once módulos, uno por hueco -->
+  <section class="alb-album" id="album" aria-labelledby="alb-album-t" data-no-reveal>
+    <div class="alb-album-pin">
+      <div class="alb-wrap alb-album-in">
+        <header class="alb-head">
+          <h2 id="alb-album-t">Once módulos. Un álbum que completas en 300 días.</h2>
+          <p>Cada módulo trabaja una parte de ti. Empiezas con su test, practicas un poco cada día y lo ves completarse en tu camino.</p>
+        </header>
+        <ol class="alb-grid">
+          <?php foreach ($alb as $i => $m): ?>
+          <li class="alb-slot" style="--i:<?= $i ?>">
+            <span class="alb-slot-n"><?= str_pad((string)($i + 1), 2, '0', STR_PAD_LEFT) ?></span>
+            <span class="alb-card">
+              <img src="<?= $obj($m[2]) ?>" alt="" width="160" height="160" loading="lazy" decoding="async">
+              <b><?= htmlspecialchars($m[1]) ?></b>
+              <small><?= htmlspecialchars($m[3]) ?></small>
+            </span>
+          </li>
+          <?php endforeach; ?>
+          <li class="alb-slot alb-slot-end">
+            <span class="alb-end"><b>+ Cuerpo</b><small>Ejercicio, nutrición y sueño, en la misma app.</small></span>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </section>
+  </div>
+
   <section class="block cur" id="curva" aria-labelledby="cur-t">
     <div class="wrap">
       <div class="cur-head">
@@ -70,6 +145,63 @@
       <div class="cur-ms"><button type="button" data-day="30" aria-pressed="false"><small><span data-i18n="cu.day">Día</span> 30</small><b>×</b></button><button type="button" data-day="100" aria-pressed="false"><small><span data-i18n="cu.day">Día</span> 100</small><b>×</b></button><button type="button" data-day="200" aria-pressed="false"><small><span data-i18n="cu.day">Día</span> 200</small><b>×</b></button><button type="button" data-day="300" aria-pressed="false"><small><span data-i18n="cu.day">Día</span> 300</small><b>×</b></button></div>
     </div>
   </section>
+
+  <section class="block" id="como-funciona" style="background:#FFFFFF">
+    <div class="wrap">
+      <div class="head center">
+        <span class="kicker" data-i18n="su.k">¿Cómo funciona?</span>
+        <h2 class="h2" data-i18n="su.t">Accede a las lecciones de tu plan de crecimiento</h2>
+        <p class="lede">11 programas en 4 etapas, en el mismo orden que sigues en la app.</p>
+      </div>
+    </div>
+      <div class="sit" id="sit" style="margin-inline:calc(50% - 50vw)">
+        <div class="s v1"><div class="txt"><q style="quotes:none">Transforma tus creencias</q><p style="font-weight:600;opacity:1">Comprende tu pasado para transformar la manera en que interpretas tu presente.</p></div><div class="img art" aria-hidden="true"><div class="ma"><div class="mc"><small>Creencia que te frena</small><s>No se me da bien el dinero.</s></div><span class="marrow"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span><div class="mc"><small>Creencia que eliges</small><b>Puedo aprender a manejarlo paso a paso.</b></div><div class="mc mrow"><small>Fuerza de la creencia vieja</small><span class="mbar dn"><i style="--w:28%"></i></span></div></div></div></div>
+        <div class="s v2"><div class="txt"><q style="quotes:none">Crea el mapa de tu vida</q><p style="font-weight:600;opacity:1">Recorre tu historia, desde tus primeros recuerdos hasta hoy, para comprender quién eres.</p></div><div class="img art" aria-hidden="true"><div class="ma"><div class="mc"><small>Tu línea de vida</small><ul class="mlife"><li><em>6 años</em><span>Mi primer día de colegio</span><b class="up">+3</b></li><li><em>14 años</em><span>Nos mudamos de ciudad</span><b class="dn">−2</b></li><li><em>22 años</em><span>Mi primer trabajo</span><b class="up">+4</b></li><li><em>30 años</em><span>Una pérdida importante</span><b class="dn">−4</b></li></ul></div><div class="mc mrow"><small>Aprendizaje</small><b>Sé empezar de nuevo.</b></div></div></div></div>
+        <div class="s v3"><div class="txt"><q style="quotes:none">Aprende a perdonar</q><p style="font-weight:600;opacity:1">Libérate del pasado para vivir con mayor tranquilidad y plenitud.</p></div><div class="img art" aria-hidden="true"><div class="ma"><div class="mc"><small>Tu proceso de perdón</small><ol class="msteps"><li class="ok">Reconocer lo que pasó</li><li class="ok">Comprender lo que sentiste</li><li class="cur">Soltar el peso</li><li>Escribir tu lección</li></ol></div><div class="mc mrow"><small>Paz interior</small><span class="mbar"><i style="--w:68%"></i></span></div></div></div></div>
+        <div class="s v1"><div class="txt"><q style="quotes:none">Potencia tus capacidades</q><p style="font-weight:600;opacity:1">Descubre tus fortalezas, desarróllalas y llévalas a su máximo potencial.</p></div><div class="img art" aria-hidden="true"><div class="ma"><div class="mc"><small>Tus capacidades</small><div class="mskill"><span>Comunicación</span><span class="mbar"><i style="--w:72%"></i></span></div><div class="mskill"><span>Disciplina</span><span class="mbar"><i style="--w:56%"></i></span></div><div class="mskill"><span>Creatividad</span><span class="mbar"><i style="--w:84%"></i></span></div><div class="mskill"><span>Liderazgo</span><span class="mbar"><i style="--w:44%"></i></span></div></div></div></div></div>
+        <div class="s v2"><div class="txt"><q style="quotes:none">Gestiona tus emociones</q><p style="font-weight:600;opacity:1">Comprende lo que sientes y aprende a elegir cómo respondes ante la vida.</p></div><div class="img art" aria-hidden="true"><div class="ma"><div class="mc"><small>Cómo te has sentido esta semana</small><div class="mweek"><span class="lo" style="--h:34%"><em>L</em></span><span style="--h:52%"><em>M</em></span><span class="lo" style="--h:40%"><em>X</em></span><span style="--h:66%"><em>J</em></span><span style="--h:58%"><em>V</em></span><span style="--h:80%"><em>S</em></span><span style="--h:88%"><em>D</em></span></div></div><div class="mc mrow"><small>Emoción de hoy</small><b>Calma</b></div></div></div></div>
+        <div class="s v3"><div class="txt"><q style="quotes:none">Vive tus valores</q><p style="font-weight:600;opacity:1">Construye una estructura clara de valores que guíe tus decisiones.</p></div><div class="img art" aria-hidden="true"><div class="ma"><div class="mc"><small>Tus valores, en orden</small><ol class="mrank"><li><i>1</i>Respetar<span class="mbar"><i style="--w:80%"></i></span></li><li><i>2</i>Agradecer<span class="mbar"><i style="--w:60%"></i></span></li><li><i>3</i>Apoyar<span class="mbar"><i style="--w:60%"></i></span></li><li><i>4</i>Comprender<span class="mbar"><i style="--w:50%"></i></span></li><li><i>5</i>Aceptar<span class="mbar"><i style="--w:40%"></i></span></li></ol></div></div></div></div>
+        <div class="s v1"><div class="txt"><q style="quotes:none">Descubre y diseña tu propósito</q><p style="font-weight:600;opacity:1">Define de manera sencilla tu propósito y conviértelo en metas y acciones.</p></div><div class="img art" aria-hidden="true"><div class="ma"><div class="mc"><small>Mi propósito</small><b>Ayudar a otros a crecer desde la calma y el ejemplo.</b><div class="mchips"><span>Experiencia</span><span>Crecimiento</span><span>Contribución</span></div></div><div class="mc mrow"><small>Lección 3 de 12</small><span class="mbar"><i style="--w:60%"></i></span></div></div></div></div>
+        <div class="s v2"><div class="txt"><q style="quotes:none">Eleva tu nivel de conciencia</q><p style="font-weight:600;opacity:1">Observa desde dónde piensas y decides, y aprende a subir de nivel.</p></div><div class="img art" aria-hidden="true"><div class="ma"><div class="mc"><small>Tu nivel de conciencia</small><b>Del miedo a la aceptación.</b><ol class="msteps"><li class="ok">Reconocer el miedo</li><li class="ok">Asumir tu responsabilidad</li><li class="cur">Aceptar y comprender</li><li>Actuar desde el amor</li></ol></div><div class="mc mrow"><small>Lección 9 de 16</small><span class="mbar"><i style="--w:56%"></i></span></div></div></div></div>
+        <div class="s v3"><div class="txt"><q style="quotes:none">Abre tu mente a la abundancia</q><p style="font-weight:600;opacity:1">Cambia tu relación con el dinero, el éxito y lo que mereces recibir.</p></div><div class="img art" aria-hidden="true"><div class="ma"><div class="mc"><small>Creencia de escasez</small><s>El dinero no alcanza.</s></div><span class="marrow"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span><div class="mc"><small>Mentalidad de abundancia</small><b>Puedo crear valor y recibirlo.</b></div><div class="mc mrow"><small>Abundancia esta semana</small><span class="mbar"><i style="--w:64%"></i></span></div></div></div></div>
+        <div class="s v1"><div class="txt"><q style="quotes:none">Practica la gratitud</q><p style="font-weight:600;opacity:1">Entrena tu mente para ver lo que ya tienes y vivirlo con plenitud.</p></div><div class="img art" aria-hidden="true"><div class="ma"><div class="mc"><small>Hoy agradezco</small><ul class="mlist"><li>La conversación con mi hermana</li><li>Haber entrenado temprano</li><li>Un rato de silencio antes de dormir</li></ul></div><div class="mc mrow"><small>Racha de gratitud</small><span class="mstreak"><i></i><i></i><i></i><i></i><i></i><i class="off"></i><i class="off"></i></span></div></div></div></div>
+        <div class="s v2"><div class="txt"><q style="quotes:none">Visualiza tu futuro</q><p style="font-weight:600;opacity:1">Entrena tu mente para ver, sentir y preparar la vida que quieres construir.</p></div><div class="img art" aria-hidden="true"><div class="ma"><div class="mc"><small>Mi visualización de hoy</small><b>Me veo dando mi primera charla con calma y seguridad.</b><div class="mchips"><span>Lo veo</span><span>Lo siento</span><span>Lo agradezco</span></div></div><div class="mc mrow"><small>Minutos visualizando</small><b>10 min</b></div></div></div></div>
+      </div>
+      <div class="sit-nav" id="sit-nav"><button type="button" class="c-prev" aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button type="button" class="c-next" aria-label="Siguiente"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>
+  </section>
+
+  <div class="alb">
+  <!-- La app, de verdad -->
+  <section class="alb-app" id="app" aria-labelledby="alb-app-t" data-no-reveal>
+    <div class="alb-wrap">
+      <header class="alb-head alb-head-c">
+        <h2 id="alb-app-t">Así se ve tu día en la app.</h2>
+        <p>Cada mañana sabes qué toca. Cada noche ves lo que avanzaste.</p>
+      </header>
+    </div>
+    <div class="alb-phones" id="alb-phones" tabindex="0" aria-label="Pantallas de la app">
+      <?php
+      $phones = [
+        ['inicio', 'Tu siguiente paso', 'La app te dice qué hacer hoy, en el orden correcto.'],
+        ['creencias', 'Tareas diarias', 'Cada módulo, con su test, sus pasos y su registro.'],
+        ['evolucion', 'Mi evolución', 'Cómo estás cambiando, con lo que tú registras.'],
+        ['sueno', 'Tu sueño', 'Horario, horas, calidad y lo que más te ayuda a descansar.'],
+        ['diario', 'Mi diario', 'Todo lo que escribes y envías desde cada módulo, para leerlo o guardarlo en PDF.'],
+      ];
+      foreach ($phones as $p): ?>
+      <figure class="alb-phone">
+        <span class="alb-device"><img src="assets/web/img/app/<?= $p[0] ?>.webp" alt="Pantalla de la app: <?= htmlspecialchars($p[1]) ?>" width="390" height="844" loading="lazy" decoding="async"></span>
+        <figcaption><b><?= htmlspecialchars($p[1]) ?></b><span><?= htmlspecialchars($p[2]) ?></span></figcaption>
+      </figure>
+      <?php endforeach; ?>
+    </div>
+    <div class="alb-wrap alb-phones-f">
+      <p class="alb-fine">Pantallas reales de The Value con datos de ejemplo.</p>
+      <div class="alb-arrows"><button type="button" class="alb-arrow" data-alb-scroll="-1" aria-label="Anterior"><svg viewBox="0 0 24 24"><use href="#alb-i-atras"/></svg></button><button type="button" class="alb-arrow" data-alb-scroll="1" aria-label="Siguiente"><svg viewBox="0 0 24 24"><use href="#alb-i-sigue"/></svg></button></div>
+    </div>
+  </section>
+  </div>
+
   <section class="block hb" id="cuerpo-mente" aria-labelledby="hb-t">
     <div class="wrap">
       <div class="hb-grid">
@@ -105,29 +237,7 @@
       </ol>
     </div>
   </section>
-  <section class="block" id="como-funciona" style="background:#FFFFFF">
-    <div class="wrap">
-      <div class="head center">
-        <span class="kicker" data-i18n="su.k">¿Cómo funciona?</span>
-        <h2 class="h2" data-i18n="su.t">Accede a las lecciones de tu plan de crecimiento</h2>
-        <p class="lede">11 programas en 4 etapas, en el mismo orden que sigues en la app.</p>
-      </div>
-    </div>
-      <div class="sit" id="sit" style="margin-inline:calc(50% - 50vw)">
-        <div class="s v1"><div class="txt"><q style="quotes:none">Transforma tus creencias</q><p style="font-weight:600;opacity:1">Comprende tu pasado para transformar la manera en que interpretas tu presente.</p></div><div class="img art" aria-hidden="true"><div class="ma"><div class="mc"><small>Creencia que te frena</small><s>No se me da bien el dinero.</s></div><span class="marrow"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span><div class="mc"><small>Creencia que eliges</small><b>Puedo aprender a manejarlo paso a paso.</b></div><div class="mc mrow"><small>Fuerza de la creencia vieja</small><span class="mbar dn"><i style="--w:28%"></i></span></div></div></div></div>
-        <div class="s v2"><div class="txt"><q style="quotes:none">Crea el mapa de tu vida</q><p style="font-weight:600;opacity:1">Recorre tu historia, desde tus primeros recuerdos hasta hoy, para comprender quién eres.</p></div><div class="img art" aria-hidden="true"><div class="ma"><div class="mc"><small>Tu línea de vida</small><ul class="mlife"><li><em>6 años</em><span>Mi primer día de colegio</span><b class="up">+3</b></li><li><em>14 años</em><span>Nos mudamos de ciudad</span><b class="dn">−2</b></li><li><em>22 años</em><span>Mi primer trabajo</span><b class="up">+4</b></li><li><em>30 años</em><span>Una pérdida importante</span><b class="dn">−4</b></li></ul></div><div class="mc mrow"><small>Aprendizaje</small><b>Sé empezar de nuevo.</b></div></div></div></div>
-        <div class="s v3"><div class="txt"><q style="quotes:none">Aprende a perdonar</q><p style="font-weight:600;opacity:1">Libérate del pasado para vivir con mayor tranquilidad y plenitud.</p></div><div class="img art" aria-hidden="true"><div class="ma"><div class="mc"><small>Tu proceso de perdón</small><ol class="msteps"><li class="ok">Reconocer lo que pasó</li><li class="ok">Comprender lo que sentiste</li><li class="cur">Soltar el peso</li><li>Escribir tu lección</li></ol></div><div class="mc mrow"><small>Paz interior</small><span class="mbar"><i style="--w:68%"></i></span></div></div></div></div>
-        <div class="s v1"><div class="txt"><q style="quotes:none">Potencia tus capacidades</q><p style="font-weight:600;opacity:1">Descubre tus fortalezas, desarróllalas y llévalas a su máximo potencial.</p></div><div class="img art" aria-hidden="true"><div class="ma"><div class="mc"><small>Tus capacidades</small><div class="mskill"><span>Comunicación</span><span class="mbar"><i style="--w:72%"></i></span></div><div class="mskill"><span>Disciplina</span><span class="mbar"><i style="--w:56%"></i></span></div><div class="mskill"><span>Creatividad</span><span class="mbar"><i style="--w:84%"></i></span></div><div class="mskill"><span>Liderazgo</span><span class="mbar"><i style="--w:44%"></i></span></div></div></div></div></div>
-        <div class="s v2"><div class="txt"><q style="quotes:none">Gestiona tus emociones</q><p style="font-weight:600;opacity:1">Comprende lo que sientes y aprende a elegir cómo respondes ante la vida.</p></div><div class="img art" aria-hidden="true"><div class="ma"><div class="mc"><small>Cómo te has sentido esta semana</small><div class="mweek"><span class="lo" style="--h:34%"><em>L</em></span><span style="--h:52%"><em>M</em></span><span class="lo" style="--h:40%"><em>X</em></span><span style="--h:66%"><em>J</em></span><span style="--h:58%"><em>V</em></span><span style="--h:80%"><em>S</em></span><span style="--h:88%"><em>D</em></span></div></div><div class="mc mrow"><small>Emoción de hoy</small><b>Calma</b></div></div></div></div>
-        <div class="s v3"><div class="txt"><q style="quotes:none">Vive tus valores</q><p style="font-weight:600;opacity:1">Construye una estructura clara de valores que guíe tus decisiones.</p></div><div class="img art" aria-hidden="true"><div class="ma"><div class="mc"><small>Tus valores, en orden</small><ol class="mrank"><li><i>1</i>Respetar<span class="mbar"><i style="--w:80%"></i></span></li><li><i>2</i>Agradecer<span class="mbar"><i style="--w:60%"></i></span></li><li><i>3</i>Apoyar<span class="mbar"><i style="--w:60%"></i></span></li><li><i>4</i>Comprender<span class="mbar"><i style="--w:50%"></i></span></li><li><i>5</i>Aceptar<span class="mbar"><i style="--w:40%"></i></span></li></ol></div></div></div></div>
-        <div class="s v1"><div class="txt"><q style="quotes:none">Descubre y diseña tu propósito</q><p style="font-weight:600;opacity:1">Define de manera sencilla tu propósito y conviértelo en metas y acciones.</p></div><div class="img art" aria-hidden="true"><div class="ma"><div class="mc"><small>Mi propósito</small><b>Ayudar a otros a crecer desde la calma y el ejemplo.</b><div class="mchips"><span>Experiencia</span><span>Crecimiento</span><span>Contribución</span></div></div><div class="mc mrow"><small>Lección 3 de 12</small><span class="mbar"><i style="--w:60%"></i></span></div></div></div></div>
-        <div class="s v2"><div class="txt"><q style="quotes:none">Eleva tu nivel de conciencia</q><p style="font-weight:600;opacity:1">Observa desde dónde piensas y decides, y aprende a subir de nivel.</p></div><div class="img art" aria-hidden="true"><div class="ma"><div class="mc"><small>Tu nivel de conciencia</small><b>Del miedo a la aceptación.</b><ol class="msteps"><li class="ok">Reconocer el miedo</li><li class="ok">Asumir tu responsabilidad</li><li class="cur">Aceptar y comprender</li><li>Actuar desde el amor</li></ol></div><div class="mc mrow"><small>Lección 9 de 16</small><span class="mbar"><i style="--w:56%"></i></span></div></div></div></div>
-        <div class="s v3"><div class="txt"><q style="quotes:none">Abre tu mente a la abundancia</q><p style="font-weight:600;opacity:1">Cambia tu relación con el dinero, el éxito y lo que mereces recibir.</p></div><div class="img art" aria-hidden="true"><div class="ma"><div class="mc"><small>Creencia de escasez</small><s>El dinero no alcanza.</s></div><span class="marrow"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span><div class="mc"><small>Mentalidad de abundancia</small><b>Puedo crear valor y recibirlo.</b></div><div class="mc mrow"><small>Abundancia esta semana</small><span class="mbar"><i style="--w:64%"></i></span></div></div></div></div>
-        <div class="s v1"><div class="txt"><q style="quotes:none">Practica la gratitud</q><p style="font-weight:600;opacity:1">Entrena tu mente para ver lo que ya tienes y vivirlo con plenitud.</p></div><div class="img art" aria-hidden="true"><div class="ma"><div class="mc"><small>Hoy agradezco</small><ul class="mlist"><li>La conversación con mi hermana</li><li>Haber entrenado temprano</li><li>Un rato de silencio antes de dormir</li></ul></div><div class="mc mrow"><small>Racha de gratitud</small><span class="mstreak"><i></i><i></i><i></i><i></i><i></i><i class="off"></i><i class="off"></i></span></div></div></div></div>
-        <div class="s v2"><div class="txt"><q style="quotes:none">Visualiza tu futuro</q><p style="font-weight:600;opacity:1">Entrena tu mente para ver, sentir y preparar la vida que quieres construir.</p></div><div class="img art" aria-hidden="true"><div class="ma"><div class="mc"><small>Mi visualización de hoy</small><b>Me veo dando mi primera charla con calma y seguridad.</b><div class="mchips"><span>Lo veo</span><span>Lo siento</span><span>Lo agradezco</span></div></div><div class="mc mrow"><small>Minutos visualizando</small><b>10 min</b></div></div></div></div>
-      </div>
-      <div class="sit-nav" id="sit-nav"><button type="button" class="c-prev" aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button type="button" class="c-next" aria-label="Siguiente"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>
-  </section>
+
   <section class="block soft">
     <div class="wrap">
       <div class="head center">
@@ -147,6 +257,7 @@
       </div>
     </div>
   </section>
+
   <section class="block tvd-sec" aria-labelledby="tvd-t">
     <div class="wrap">
       <div class="head center">
@@ -189,6 +300,7 @@
       <div class="tvd-cta"><a class="btn primary" href="#membresia">Empieza tu día 1</a></div>
     </div>
   </section>
+
   <section class="block" style="padding-top:0">
     <div class="wrap">
       <div class="idea">
@@ -215,6 +327,7 @@
       </div>
     </div>
   </section>
+
   <section class="apps apps-x" aria-label="Descarga la app">
     <div class="apps-bg" aria-hidden="true"><picture><source media="(max-width:760px)" srcset="assets/web/img/transformacion-movil.jpg"><img data-parallax="0.07" src="assets/web/img/transformacion.jpg" alt="" loading="lazy" decoding="async"></picture></div>
     <div class="wrap apps-in">
@@ -235,6 +348,7 @@
       </div>
     </div>
   </section>
+
   <section class="cmx" aria-label="Comunidad">
     <div class="wrap">
       <div class="cmx-card">
@@ -255,6 +369,7 @@
       </div>
     </div>
   </section>
+
   <section class="block" style="padding-top:clamp(64px,8vw,112px)">
     <div class="wrap">
       <div class="head">
@@ -271,6 +386,7 @@
       </table></div>
     </div>
   </section>
+
   <section class="block hfaq-sec" aria-labelledby="hfaq-t">
     <div class="wrap hfaq-in">
       <div class="hfaq-head">
@@ -290,6 +406,7 @@
       </div>
     </div>
   </section>
+
   <section class="block fcta" aria-labelledby="fcta-t">
     <canvas class="tvx-days" aria-hidden="true"></canvas>
     <div class="wrap fcta-in">
@@ -300,4 +417,3 @@
     </div>
   </section>
 </div>
-

@@ -57370,6 +57370,1860 @@ function tvObjDecorate(){
   }
   if(document.readyState==="loading") document.addEventListener('DOMContentLoaded', start); else start();
 })();
+/* ==== 18 dic · Cuerpo sin «Actividad / Comunidad» + Sueño: registro completo y progreso ====
+   - En Sueño, Nutrición y Ejercicios ya no salen las pestañas «Actividad» y «Comunidad»: el menú
+     de cada sección pasa a ser el principal.
+   - Sueño tiene dos partes:
+       Registro: hora de acostarse, hora de despertarse (las horas se calculan solas), despertares
+       (sí/no y cuántos), calidad del descanso, pantallas antes de dormir y «¿Tuviste algún sueño
+       que quieras recordar?», que se envía al diario de ese día.
+       Progreso: por día, semana o mes. Horas promedio, hora habitual de acostarse y de despertarse,
+       despertares, calidad, regularidad del horario y los patrones que se ven en tus datos.
+   - Se guarda en el mismo día de siempre (days/AAAA-MM-DD.sleep): hours y quality (1-10) siguen
+     igual, así las rachas, los retos y las EXP no cambian. Campos nuevos: bed, wake, wakeups,
+     screens, dream, dreamSent. */
+
+/* ---------- Cuerpo: fuera las pestañas «Actividad / Comunidad» ---------- */
+var _c18View = diarioModuleView;
+diarioModuleView = function(k){ return k==="cuerpoSubtab" ? "actividad" : _c18View(k); };
+function c18StripTabs(h){
+  return String(h).replace(/<div class="diario-module-tabs">[\s\S]*?<\/div>/, '').replace('diario-module-head-card', 'diario-module-head-card c18-head');
+}
+var _c18Head = diarioModuleHeaderHTML;
+diarioModuleHeaderHTML = function(sub, title, extra, key){
+  var h = _c18Head(sub, title, extra, key);
+  return key==="cuerpoSubtab" ? c18StripTabs(h) : h;
+};
+var _c18BodyHead = tvBodyHeadHTML;
+tvBodyHeadHTML = function(sub, title, photo){ return c18StripTabs(_c18BodyHead(sub, title, photo)); };
+
+/* ---------- Piezas comunes de Cuerpo (también las usan Nutrición y Ejercicios) ---------- */
+var C18_PERIODS = [{id:"dia", label:"Día"}, {id:"semana", label:"Semana"}, {id:"mes", label:"Mes"}];
+function c18PeriodDays(p){ return p==="mes" ? 30 : p==="semana" ? 7 : 1; }
+function c18Range(p, end){
+  end = end || state.selectedDate || todayISO();
+  var n = c18PeriodDays(p), out = [];
+  for(var i=n-1; i>=0; i--) out.push(addDaysISO(end, -i));
+  return out;
+}
+function c18RangeLabel(p, end){
+  end = end || state.selectedDate || todayISO();
+  if(p==="dia") return fmtDateLong(end);
+  var r = c18Range(p, end);
+  return 'Del '+fmtDateLong(r[0])+' al '+fmtDateLong(r[r.length-1]);
+}
+function c18PeriodHTML(attr, cur, label){
+  return '<div class="c18-period"><div class="tv-seg2 sm c18-seg" role="radiogroup" aria-label="'+esc(label || 'Periodo')+'">'+C18_PERIODS.map(function(o){
+    var on = o.id===cur;
+    return '<button type="button" role="radio" class="'+(on?'active':'')+'" aria-checked="'+on+'" '+attr+'="'+o.id+'">'+esc(o.label)+'</button>';
+  }).join('')+'</div></div>';
+}
+function c18Kpi(label, value, sub, icon, tone){
+  return '<div class="c18-kpi'+(tone ? ' is-'+tone : '')+'"><span class="c18-kpi-ic">'+iconSVG(icon || 'chart', 15)+'</span>'+
+    '<small>'+esc(label)+'</small><b>'+value+'</b>'+(sub ? '<em>'+sub+'</em>' : '')+'</div>';
+}
+function c18Insights(list){
+  if(!list.length) return '';
+  return '<ul class="c18-ins">'+list.map(function(x){
+    return '<li class="is-'+(x.tone || 'info')+'"><span class="c18-ins-ic">'+iconSVG(x.icon || 'info', 15)+'</span><div><b>'+esc(x.t)+'</b>'+(x.d ? '<p>'+esc(x.d)+'</p>' : '')+'</div></li>';
+  }).join('')+'</ul>';
+}
+function c18Empty(icon, title, text, btn){
+  return '<div class="c18-empty">'+iconSVG(icon || 'chart', 26)+'<b>'+esc(title)+'</b><p>'+esc(text)+'</p>'+(btn || '')+'</div>';
+}
+/* Barras verticales en HTML (texto nítido en cualquier pantalla). bars: [{v, l, tip, tone}] */
+function c18Bars(bars, opts){
+  opts = opts || {};
+  var max = opts.max || Math.max.apply(null, bars.map(function(b){ return +b.v || 0; }).concat([1]));
+  var goal = opts.goal ? Math.min(100, opts.goal/max*100) : null, dense = bars.length>14;
+  return '<div class="c18-bars'+(dense ? ' is-dense' : '')+'" style="--h:'+(opts.h || 160)+'px">'+
+    (goal!=null ? '<span class="c18-goalw" aria-hidden="true"><span class="c18-goal" style="bottom:'+goal.toFixed(1)+'%"><i>'+esc(opts.goalLabel || '')+'</i></span></span>' : '')+
+    bars.map(function(b, i){
+      var v = +b.v || 0, pct = Math.max(0, Math.min(100, v/max*100));
+      return '<div class="c18-bar'+(v ? '' : ' is-empty')+(b.tone ? ' is-'+b.tone : '')+'" title="'+esc(b.tip || '')+'">'+
+        '<span class="c18-bar-t"><i style="height:'+pct.toFixed(1)+'%;--d:'+(i*25)+'ms"></i></span>'+
+        '<small>'+(dense && i%5 && i!==bars.length-1 ? '&nbsp;' : esc(b.l || ''))+'</small></div>';
+    }).join('')+'</div>';
+}
+var C18_DOW = ["D","L","M","X","J","V","S"];
+function c18DayLabel(d, period){ return period==="mes" ? String(parseInt(d.slice(8,10),10)) : C18_DOW[parseISO(d).getDay()]; }
+
+/* ---------- Sueño: utilidades ---------- */
+function s18Min(t){ var m = /^(\d{1,2}):(\d{2})/.exec(String(t||"")); return m ? (+m[1])*60 + (+m[2]) : null; }
+function s18Clock(m){ m = ((Math.round(m) % 1440) + 1440) % 1440; return pad(Math.floor(m/60))+':'+pad(m%60); }
+/* Minutos desde las 12:00 del día anterior: 22:00 → 600, 01:00 → 780 (sirve para promediar horas que cruzan la medianoche) */
+function s18FromNoon(m){ return (m - 720 + 1440) % 1440; }
+function s18Dur(bed, wake){
+  var b = s18Min(bed), w = s18Min(wake); if(b==null || w==null) return null;
+  var d = w - b; if(d<=0) d += 1440;
+  return d;   // minutos
+}
+function s18HM(min){ if(min==null) return '—'; var h = Math.floor(min/60), m = Math.round(min%60); if(m===60){ h++; m = 0; } return !h ? m+' min' : h+' h'+(m ? ' '+pad(m)+' min' : ''); }
+function s18Goal(){
+  var r = state.retoPersonal, s = r && r.sueno && r.sueno.activo ? r.sueno : null;
+  var a = (typeof onbDone==="function" && onbDone()) ? onbAns() : null;
+  var h = s ? +s.horasObjetivo : (a ? onbSleepTarget(a) : null);
+  return {h:h>0 ? h : 8, bed:(s && s.horaDormir) || (a && a.acostarse) || "", wake:(s && s.horaDespertar) || (a && a.despertar) || "", set:h>0};
+}
+var S18_Q = [{v:2, l:"Muy mal"}, {v:4, l:"Mal"}, {v:6, l:"Regular"}, {v:8, l:"Bien"}, {v:10, l:"Muy bien"}];
+function s18QLabel(q){
+  if(q==null) return '—';
+  var best = S18_Q[0]; S18_Q.forEach(function(o){ if(Math.abs(o.v-q) < Math.abs(best.v-q)) best = o; });
+  return best.l;
+}
+function s18QTone(q){ return q==null ? '' : q>=8 ? 'good' : q>=6 ? 'mid' : 'low'; }
+function s18Night(d){
+  var s = (state.days[d] && state.days[d].sleep) || null; if(!s) return null;
+  var hours = typeof s.hours==="number" ? s.hours : null, q = typeof s.quality==="number" ? s.quality : null;
+  if(hours==null && q==null && !s.bed && !s.wake) return null;
+  return {d:d, hours:hours, q:q, bed:s.bed || "", wake:s.wake || "", wakeups:typeof s.wakeups==="number" ? s.wakeups : null, screens:typeof s.screens==="boolean" ? s.screens : null};
+}
+function s18Save(d, fn){
+  mutateDay(d, function(day){ fn(day.sleep); var dur = s18Dur(day.sleep.bed, day.sleep.wake); if(dur!=null) day.sleep.hours = Math.round(dur/60*100)/100; });
+}
+function s18JournalAdd(d, title, text){
+  var txt = String(text||"").trim(); if(!txt) return "empty";
+  if(!state.journalEntriesLoaded) return "loading";
+  var cur = journalTextFor(d); if(cur.indexOf(txt)>=0) return "dup";
+  var t = new Date(), block = "— "+title+" ("+pad(t.getHours())+":"+pad(t.getMinutes())+")\n"+txt;
+  journalSetLocal(d, cur.trim() ? (cur.replace(/\s+$/, "")+"\n\n"+block) : block);
+  journalPersist(d);
+  return "ok";
+}
+function s18YN(attr, val, yes, no){
+  return '<div class="s18-yn" role="radiogroup">'+
+    '<button type="button" role="radio" class="'+(val===true ? 'is-on' : '')+'" aria-checked="'+(val===true)+'" '+attr+'="1">'+iconSVG('check',14)+'<span>'+esc(yes || 'Sí')+'</span></button>'+
+    '<button type="button" role="radio" class="is-no'+(val===false ? ' is-on' : '')+'" aria-checked="'+(val===false)+'" '+attr+'="0">'+iconSVG('close',13)+'<span>'+esc(no || 'No')+'</span></button></div>';
+}
+
+/* ---------- Sueño: vista ---------- */
+var S18_TABS = [{id:"registro", label:"Registro", icon:"edit"}, {id:"progreso", label:"Progreso", icon:"chart"}];
+renderSueno = function(){
+  var view = state.snSub || "registro";
+  var html = diarioModuleHeaderHTML("sueno", "Mi sueño", null, "cuerpoSubtab") + tvBodyTabsHTML(S18_TABS, view, "data-s18-sub");
+  html += view==="progreso" ? s18ProgressHTML() : s18LogHTML();
+  $("#main").innerHTML = html;
+  wireSubnavDropdowns();
+  s18Wire();
+};
+function s18LogHTML(){
+  var d = state.selectedDate, s = getDay(d).sleep, g = s18Goal();
+  var dur = s18Dur(s.bed, s.wake), hours = dur!=null ? dur/60 : (typeof s.hours==="number" ? s.hours : null);
+  var pct = hours!=null ? Math.min(100, Math.round(hours/g.h*100)) : 0;
+  var wk = typeof s.wakeups==="number" ? s.wakeups : null, wkYes = wk==null ? (s.wakeAny===true ? true : null) : wk>0;
+  var dreamOn = s.dreamAny===true || !!String(s.dream||"").trim();
+  var prev = addDaysISO(d, -1);
+  var html = '<div class="s18-grid tv-span-all">'+
+    '<section class="card s18-log" aria-labelledby="s18-t">'+
+      '<header class="s18-log-h"><div><h2 id="s18-t">Tu noche</h2><p class="sub">Del '+esc(fmtDateLong(prev))+' al '+esc(fmtDateLong(d))+'</p></div>'+
+        (g.set ? '<span class="s18-goalpill">'+iconSVG('target',13)+'<span>Objetivo: '+esc(onbHoursLabel(g.h))+(g.bed && g.wake ? ' · '+esc(g.bed)+' a '+esc(g.wake) : '')+'</span></span>' : '')+'</header>'+
+
+      '<div class="s18-q"><span class="s18-n">1</span><div class="s18-qb"><b>¿A qué hora te acostaste y a qué hora te despertaste?</b>'+
+        '<div class="s18-times">'+
+          '<label class="s18-time">'+iconSVG('moon',16)+'<span>Me acosté</span><input type="time" id="s18-bed" value="'+esc(s.bed || '')+'" aria-label="Hora de acostarte"></label>'+
+          '<label class="s18-time">'+iconSVG('sun',16)+'<span>Me desperté</span><input type="time" id="s18-wake" value="'+esc(s.wake || '')+'" aria-label="Hora de despertarte"></label>'+
+        '</div>'+
+        '<div class="s18-dur" id="s18-dur">'+s18DurHTML(hours, g, pct, dur!=null || hours!=null)+'</div></div></div>'+
+
+      '<div class="s18-q"><span class="s18-n">2</span><div class="s18-qb"><b>¿Te despertaste durante la noche?</b>'+
+        s18YN('data-s18-wk', wkYes)+
+        '<div class="s18-wkn"'+(wkYes===true ? '' : ' hidden')+'><span>¿Cuántas veces?</span><div class="s18-step">'+
+          '<button type="button" data-s18-wkstep="-1" aria-label="Menos">−</button><output id="s18-wkn">'+(wk && wk>0 ? wk : 1)+'</output><button type="button" data-s18-wkstep="1" aria-label="Más">+</button></div></div></div></div>'+
+
+      '<div class="s18-q"><span class="s18-n">3</span><div class="s18-qb"><b>¿Cómo descansaste?</b>'+
+        '<div class="s18-qual" role="radiogroup" aria-label="Calidad del sueño">'+S18_Q.map(function(o){
+          var on = typeof s.quality==="number" && s18QLabel(s.quality)===o.l;
+          return '<button type="button" role="radio" class="is-'+s18QTone(o.v)+(on ? ' is-on' : '')+'" aria-checked="'+on+'" data-s18-q="'+o.v+'"><i aria-hidden="true">'+S18_Q.map(function(x){ return x.v<=o.v ? '●' : '○'; }).join('')+'</i><span>'+esc(o.l)+'</span></button>';
+        }).join('')+'</div></div></div>'+
+
+      '<div class="s18-q"><span class="s18-n">4</span><div class="s18-qb"><b>¿Dejaste las pantallas al menos 30 minutos antes de dormir?</b>'+
+        s18YN('data-s18-scr', typeof s.screens==="boolean" ? s.screens : null)+'</div></div>'+
+
+      '<div class="s18-q"><span class="s18-n">5</span><div class="s18-qb"><b>¿Tuviste algún sueño que quieras recordar?</b><small class="s18-opt">Opcional</small>'+
+        s18YN('data-s18-dream', dreamOn ? true : (s.dreamAny===false ? false : null))+
+        '<div class="s18-dream"'+(dreamOn ? '' : ' hidden')+'><textarea id="s18-dream" rows="4" placeholder="Escribe lo que recuerdes: lugares, personas, cómo te sentiste…">'+esc(s.dream || '')+'</textarea>'+
+          '<div class="s18-dream-f"><button type="button" class="btn" data-s18-dream-send>'+iconSVG('cuaderno',14)+'<span>'+(s.dreamSent ? 'Enviado a Mi diario' : 'Enviar a mi diario')+'</span></button>'+
+          '<small id="s18-dream-st" role="status">'+(s.dreamSent ? 'Ya está en tu diario del '+esc(fmtDateLong(d))+'.' : 'Se guarda en tu diario del '+esc(fmtDateLong(d))+'.')+'</small></div></div></div></div>'+
+
+      '<details class="s18-note"'+(String(s.note||'').trim() ? ' open' : '')+'><summary>'+iconSVG('edit',13)+'<span>Añadir una nota</span></summary>'+
+        '<textarea id="s18-note" rows="3" placeholder="Algo más de tu noche: ruido, cena tarde, estrés…">'+esc(s.note || '')+'</textarea></details>'+
+
+      '<footer class="s18-foot"><small id="s18-saved" role="status">'+iconSVG('check',12)+'<span>Se guarda solo mientras respondes.</span></small>'+
+        '<button type="button" class="btn primary" data-s18-done>'+iconSVG('check',14)+'<span>Guardar mi noche</span></button></footer>'+
+    '</section>'+
+    s18SideHTML(d, g)+
+  '</div>';
+  return html;
+}
+function s18DurHTML(hours, g, pct, has){
+  if(!has) return '<span class="s18-dur-empty">'+iconSVG('clock',14)+'<span>Al poner las dos horas, calculamos cuánto dormiste.</span></span>';
+  var diff = hours - g.h, tone = diff>=-0.25 ? 'good' : diff>=-1 ? 'mid' : 'low';
+  return '<div class="s18-dur-row is-'+tone+'"><b>'+esc(s18HM(hours*60))+'</b><span>'+(diff>=-0.25 ? 'Llegaste a tu objetivo' : 'Te faltaron '+esc(s18HM(-diff*60))+' para tu objetivo')+'</span></div>'+
+    '<span class="s18-meter is-'+tone+'"><i style="width:'+pct+'%"></i></span>';
+}
+function s18SideHTML(d, g){
+  var days = c18Range("semana", d), nights = days.map(s18Night), has = nights.filter(Boolean);
+  var bars = days.map(function(x, i){ var n = nights[i]; return {v:n && n.hours ? n.hours : 0, l:C18_DOW[parseISO(x).getDay()], tip:n && n.hours ? s18HM(n.hours*60) : 'Sin registro', tone:n ? s18QTone(n.q) : ''}; });
+  var avg = has.filter(function(n){ return n.hours!=null; });
+  var avgH = avg.length ? avg.reduce(function(a, n){ return a+n.hours; }, 0)/avg.length : null;
+  return '<aside class="card s18-side"><h3>Tus últimas 7 noches</h3>'+
+    (has.length ? '<p class="sub">Promedio: <b>'+esc(s18HM(avgH!=null ? avgH*60 : null))+'</b> por noche</p>'+c18Bars(bars, {max:Math.max(10, g.h+1), goal:g.h, goalLabel:onbHoursLabel(g.h), h:130})+
+      '<p class="s18-legend"><span class="is-good">Bien</span><span class="is-mid">Regular</span><span class="is-low">Mal</span></p>'
+      : '<p class="sub">Cuando registres tus noches, aquí verás cómo vas.</p>')+
+    '<button type="button" class="btn ghost s18-more" data-s18-sub="progreso">'+iconSVG('chart',14)+'<span>Ver mi progreso</span></button></aside>';
+}
+
+/* ---------- Sueño: progreso ---------- */
+function s18Stats(days){
+  var ns = days.map(s18Night).filter(Boolean), out = {n:ns.length, nights:ns};
+  var hs = ns.filter(function(n){ return n.hours!=null; }), qs = ns.filter(function(n){ return n.q!=null; });
+  out.avgH = hs.length ? hs.reduce(function(a, n){ return a+n.hours; }, 0)/hs.length : null;
+  out.avgQ = qs.length ? qs.reduce(function(a, n){ return a+n.q; }, 0)/qs.length : null;
+  function clockStats(key){
+    var v = ns.map(function(n){ return s18Min(n[key]); }).filter(function(m){ return m!=null; }).map(s18FromNoon);
+    if(!v.length) return null;
+    var mean = v.reduce(function(a, x){ return a+x; }, 0)/v.length;
+    var sd = Math.sqrt(v.reduce(function(a, x){ return a+(x-mean)*(x-mean); }, 0)/v.length);
+    return {mean:(mean+720)%1440, sd:sd, n:v.length};
+  }
+  out.bed = clockStats("bed"); out.wake = clockStats("wake");
+  var wk = ns.filter(function(n){ return n.wakeups!=null; });
+  out.wkNights = wk.length; out.wkWith = wk.filter(function(n){ return n.wakeups>0; }).length;
+  out.wkAvg = wk.length ? wk.reduce(function(a, n){ return a+n.wakeups; }, 0)/wk.length : null;
+  return out;
+}
+function s18RegLabel(sd){ return sd==null ? '—' : sd<=30 ? 'Muy regular' : sd<=60 ? 'Algo variable' : 'Irregular'; }
+function s18ProgressHTML(){
+  var p = state.snPeriod || "semana", end = state.selectedDate, g = s18Goal();
+  var head = '<div class="c18-ph"><div><h2>Tu progreso</h2><p class="sub">'+esc(c18RangeLabel(p, end))+'</p></div>'+c18PeriodHTML('data-s18-per', p, 'Periodo')+'</div>';
+  if(p==="dia") return '<section class="card c18-prog tv-span-all">'+head+s18DayHTML(end, g)+'</section>';
+  var days = c18Range(p, end), st = s18Stats(days);
+  if(st.n<2) return '<section class="card c18-prog tv-span-all">'+head+c18Empty('moon', 'Aún hay pocas noches', 'Registra al menos dos noches en este periodo para ver tu promedio, tu horario y tus patrones.', '<button type="button" class="btn primary" data-s18-sub="registro">'+iconSVG('edit',14)+'<span>Registrar mi noche</span></button>')+'</section>';
+  var kpis = '<div class="c18-kpis">'+
+    c18Kpi('Horas promedio', esc(s18HM(st.avgH!=null ? st.avgH*60 : null)), st.avgH!=null ? (st.avgH>=g.h-0.25 ? 'En tu objetivo de '+esc(onbHoursLabel(g.h)) : 'Objetivo: '+esc(onbHoursLabel(g.h))) : '', 'clock', st.avgH!=null ? (st.avgH>=g.h-0.25 ? 'good' : st.avgH>=g.h-1 ? 'mid' : 'low') : '')+
+    c18Kpi('Te acuestas', st.bed ? s18Clock(st.bed.mean) : '—', st.bed ? 'Hora habitual' : 'Sin horas', 'moon')+
+    c18Kpi('Te despiertas', st.wake ? s18Clock(st.wake.mean) : '—', st.wake ? 'Hora habitual' : 'Sin horas', 'sun')+
+    c18Kpi('Despertares', st.wkAvg!=null ? tvNum(st.wkAvg, 1)+'<small> por noche</small>' : '—', st.wkNights ? st.wkWith+' de '+st.wkNights+' noches' : '', 'eye', st.wkAvg!=null ? (st.wkAvg<0.5 ? 'good' : st.wkAvg<1.5 ? 'mid' : 'low') : '')+
+    c18Kpi('Calidad', st.avgQ!=null ? esc(s18QLabel(st.avgQ)) : '—', st.avgQ!=null ? tvNum(st.avgQ, 1)+' de 10' : '', 'star', s18QTone(st.avgQ))+
+    c18Kpi('Regularidad', st.bed ? esc(s18RegLabel(st.bed.sd)) : '—', st.bed ? 'Te acuestas ± '+Math.round(st.bed.sd)+' min' : '', 'calendar', st.bed ? (st.bed.sd<=30 ? 'good' : st.bed.sd<=60 ? 'mid' : 'low') : '')+
+  '</div>';
+  var hoursBars = days.map(function(d){ var n = s18Night(d); return {v:n && n.hours ? n.hours : 0, l:c18DayLabel(d, p), tip:fmtDateLong(d)+': '+(n && n.hours ? s18HM(n.hours*60) : 'sin registro'), tone:n ? s18QTone(n.q) : ''}; });
+  var qBars = days.map(function(d){ var n = s18Night(d); return {v:n && n.q ? n.q : 0, l:c18DayLabel(d, p), tip:fmtDateLong(d)+': '+(n && n.q ? s18QLabel(n.q) : 'sin registro'), tone:n ? s18QTone(n.q) : ''}; });
+  return '<section class="card c18-prog tv-span-all">'+head+kpis+
+    '<div class="c18-charts">'+
+      '<div class="c18-chart is-wide"><h3>Tu horario de sueño</h3><p class="sub">Cada barra va de la hora en que te acostaste a la hora en que te despertaste.</p>'+s18WindowHTML(days, p, g)+'</div>'+
+      '<div class="c18-chart"><h3>Horas dormidas</h3>'+c18Bars(hoursBars, {max:Math.max(10, g.h+1), goal:g.h, goalLabel:'Objetivo '+onbHoursLabel(g.h)})+'</div>'+
+      '<div class="c18-chart"><h3>Calidad del descanso</h3>'+c18Bars(qBars, {max:10})+'</div>'+
+    '</div>'+
+    '<div class="c18-insw"><h3>Lo que vemos en tus noches</h3>'+c18Insights(s18Insights(days, st, g))+'</div>'+
+  '</section>';
+}
+/* Ventana de 18:00 a 12:00 (18 h) en vertical: arriba la noche, abajo la mañana */
+function s18WindowHTML(days, p, g){
+  var span = 1080, pos = function(m){ return (m - 1080 + 1440) % 1440; };
+  var ticks = [18, 21, 0, 3, 6, 9, 12].map(function(h){ var y = pos(h*60)/span*100; return '<span class="s18-tick" style="top:'+y.toFixed(2)+'%"><i>'+pad(h)+':00</i></span>'; }).join('');
+  var gb = s18Min(g.bed), gw = s18Min(g.wake), goalBand = (gb!=null && gw!=null) ? '<span class="s18-band" style="top:'+(pos(gb)/span*100).toFixed(2)+'%;height:'+(Math.max(0, pos(gw)-pos(gb))/span*100).toFixed(2)+'%"></span>' : '';
+  var cols = days.map(function(d, i){
+    var n = s18Night(d), b = n ? s18Min(n.bed) : null, w = n ? s18Min(n.wake) : null, bar = '';
+    if(b!=null && w!=null){
+      var top = pos(b), bot = pos(w); if(bot<=top) bot = Math.min(span, top + s18Dur(n.bed, n.wake));
+      bar = '<i class="is-'+(s18QTone(n.q) || 'none')+'" style="top:'+(top/span*100).toFixed(2)+'%;height:'+(Math.max(1.5, (Math.min(span, bot)-top)/span*100)).toFixed(2)+'%;--d:'+(i*25)+'ms" title="'+esc(fmtDateLong(d)+': '+n.bed+' a '+n.wake)+'">'+
+        (n.wakeups ? '<em>'+n.wakeups+'</em>' : '')+'</i>';
+    }
+    return '<div class="s18-wcol"><span>'+bar+'</span><small>'+(days.length>14 && i%5 && i!==days.length-1 ? '&nbsp;' : esc(c18DayLabel(d, p)))+'</small></div>';
+  }).join('');
+  return '<div class="s18-win'+(days.length>14 ? ' is-dense' : '')+'"><div class="s18-wgrid">'+ticks+goalBand+'<div class="s18-wcols">'+cols+'</div></div></div>'+
+    '<p class="s18-legend"><span class="is-good">Dormiste bien</span><span class="is-mid">Regular</span><span class="is-low">Mal</span>'+(goalBand ? '<span class="is-band">Tu horario objetivo</span>' : '')+'<span class="is-wk">Número = despertares</span></p>';
+}
+function s18DayHTML(d, g){
+  var n = s18Night(d);
+  if(!n) return c18Empty('moon', 'No registraste esta noche', 'Registra a qué hora te acostaste, a qué hora te despertaste y cómo descansaste.', '<button type="button" class="btn primary" data-s18-sub="registro">'+iconSVG('edit',14)+'<span>Registrar esta noche</span></button>');
+  var prev = s18Stats(c18Range("semana", addDaysISO(d, -1))), rows = [];
+  function cmp(a, b, unit, better){ if(a==null || b==null) return ''; var diff = a-b; if(Math.abs(diff)<0.05) return 'Igual que tu semana'; return (diff>0 ? '+' : '−')+unit(Math.abs(diff))+' vs. tu semana'; }
+  var kpis = '<div class="c18-kpis">'+
+    c18Kpi('Dormiste', esc(s18HM(n.hours!=null ? n.hours*60 : null)), n.hours!=null && prev.avgH!=null ? esc(cmp(n.hours, prev.avgH, function(x){ return s18HM(x*60); })) : '', 'clock', n.hours!=null ? (n.hours>=g.h-0.25 ? 'good' : n.hours>=g.h-1 ? 'mid' : 'low') : '')+
+    c18Kpi('Te acostaste', esc(n.bed || '—'), prev.bed && n.bed ? 'Sueles: '+s18Clock(prev.bed.mean) : '', 'moon')+
+    c18Kpi('Te despertaste', esc(n.wake || '—'), prev.wake && n.wake ? 'Sueles: '+s18Clock(prev.wake.mean) : '', 'sun')+
+    c18Kpi('Despertares', n.wakeups!=null ? String(n.wakeups) : '—', n.wakeups!=null ? (n.wakeups ? (n.wakeups===1 ? 'Una vez' : n.wakeups+' veces') : 'Dormiste de corrido') : '', 'eye', n.wakeups!=null ? (n.wakeups===0 ? 'good' : n.wakeups<2 ? 'mid' : 'low') : '')+
+    c18Kpi('Calidad', esc(s18QLabel(n.q)), n.q!=null ? n.q+' de 10' : '', 'star', s18QTone(n.q))+
+    c18Kpi('Pantallas', n.screens==null ? '—' : (n.screens ? 'Sin pantallas' : 'Con pantallas'), n.screens==null ? '' : '30 min antes de dormir', 'phone', n.screens==null ? '' : (n.screens ? 'good' : 'mid'))+
+  '</div>';
+  if(n.hours!=null && n.hours<g.h-1) rows.push({t:'Fue una noche corta', d:'Dormiste '+s18HM((g.h-n.hours)*60)+' menos que tu objetivo. Si puedes, acuéstate un poco antes esta noche.', icon:'clock', tone:'low'});
+  if(n.hours!=null && n.hours>=g.h-0.25) rows.push({t:'Llegaste a tu objetivo de horas', d:'Mantén este horario: la constancia es lo que más mejora el descanso.', icon:'check', tone:'good'});
+  if(n.wakeups>=2) rows.push({t:'Te despertaste varias veces', d:'Revisa la cena, la cafeína de la tarde y la temperatura del cuarto. Anótalo en la nota si notas algo.', icon:'eye', tone:'mid'});
+  if(n.screens===false && n.q!=null && n.q<8) rows.push({t:'Usaste pantallas antes de dormir', d:'Prueba dejar el móvil 30 minutos antes: suele ayudar a dormir más profundo.', icon:'phone', tone:'mid'});
+  return kpis+(rows.length ? '<div class="c18-insw"><h3>Sobre esta noche</h3>'+c18Insights(rows)+'</div>' : '');
+}
+function s18Insights(days, st, g){
+  var out = [], ns = st.nights;
+  if(st.avgH!=null){
+    if(st.avgH>=g.h-0.25) out.push({t:'Duermes lo que necesitas', d:'Tu promedio es de '+s18HM(st.avgH*60)+', dentro de tu objetivo de '+onbHoursLabel(g.h)+'.', icon:'check', tone:'good'});
+    else out.push({t:'Te falta descanso', d:'Duermes en promedio '+s18HM((g.h-st.avgH)*60)+' menos de lo que necesitas. Adelantar la hora de acostarte 15 minutos cada semana es un buen comienzo.', icon:'clock', tone:st.avgH>=g.h-1 ? 'mid' : 'low'});
+  }
+  if(st.bed && st.bed.n>=3){
+    if(st.bed.sd>60) out.push({t:'Tu horario cambia mucho', d:'La hora en que te acuestas varía unos '+Math.round(st.bed.sd)+' minutos de una noche a otra. Un horario fijo ayuda a dormirte antes y a despertarte con más energía.', icon:'calendar', tone:'low'});
+    else if(st.bed.sd<=30) out.push({t:'Tienes un horario regular', d:'Te acuestas casi siempre a la misma hora (± '+Math.round(st.bed.sd)+' min). Es uno de los mejores hábitos para dormir bien.', icon:'calendar', tone:'good'});
+  }
+  /* Entre semana y fin de semana */
+  var wd = [], we = [];
+  ns.forEach(function(n){ var m = s18Min(n.bed); if(m==null) return; var dow = parseISO(n.d).getDay(); (dow===6 || dow===0 ? we : wd).push(s18FromNoon(m)); });
+  if(wd.length>=2 && we.length>=1){
+    var a = wd.reduce(function(x, y){ return x+y; }, 0)/wd.length, b = we.reduce(function(x, y){ return x+y; }, 0)/we.length;
+    if(b-a>=60) out.push({t:'El fin de semana te acuestas más tarde', d:'Unos '+s18HM(b-a)+' más tarde que entre semana. Ese cambio se siente el lunes como un pequeño desfase.', icon:'moon', tone:'mid'});
+  }
+  /* Qué hábitos acompañan tus mejores noches */
+  var withQ = ns.filter(function(n){ return n.q!=null; });
+  if(withQ.length>=4){
+    var beds = withQ.filter(function(n){ return s18Min(n.bed)!=null; }).map(function(n){ return {q:n.q, m:s18FromNoon(s18Min(n.bed))}; }).sort(function(x, y){ return x.m-y.m; });
+    if(beds.length>=4){
+      var half = Math.floor(beds.length/2), early = beds.slice(0, half), late = beds.slice(beds.length-half);
+      var qe = early.reduce(function(x, y){ return x+y.q; }, 0)/early.length, ql = late.reduce(function(x, y){ return x+y.q; }, 0)/late.length;
+      if(qe-ql>=1) out.push({t:'Descansas mejor cuando te acuestas antes', d:'Las noches en que te acostaste más temprano las calificaste mejor ('+s18QLabel(qe).toLowerCase()+' frente a '+s18QLabel(ql).toLowerCase()+').', icon:'star', tone:'good'});
+      else if(ql-qe>=1) out.push({t:'Acostarte más temprano no te está ayudando', d:'Tus noches de acostarte tarde las calificaste mejor. Quizá te acuestas antes de tener sueño: prueba esperar a sentirlo.', icon:'info', tone:'info'});
+    }
+    var sY = withQ.filter(function(n){ return n.screens===true; }), sN = withQ.filter(function(n){ return n.screens===false; });
+    if(sY.length>=2 && sN.length>=2){
+      var qy = sY.reduce(function(x, y){ return x+y.q; }, 0)/sY.length, qn = sN.reduce(function(x, y){ return x+y.q; }, 0)/sN.length;
+      if(qy-qn>=1) out.push({t:'Sin pantallas duermes mejor', d:'Las noches en que dejaste el móvil 30 minutos antes descansaste mejor. Vale la pena mantenerlo.', icon:'phone', tone:'good'});
+    }
+    var w0 = withQ.filter(function(n){ return n.wakeups===0; }), w1 = withQ.filter(function(n){ return n.wakeups>0; });
+    if(w0.length>=2 && w1.length>=2){
+      var q0 = w0.reduce(function(x, y){ return x+y.q; }, 0)/w0.length, q1 = w1.reduce(function(x, y){ return x+y.q; }, 0)/w1.length;
+      if(q0-q1>=1) out.push({t:'Los despertares bajan tu descanso', d:'Cuando te despiertas en la noche calificas tu sueño peor. Fíjate qué tienen en común esas noches.', icon:'eye', tone:'mid'});
+    }
+  }
+  var short = ns.filter(function(n){ return n.hours!=null && n.hours<6; }).length;
+  if(short>=2) out.push({t:short+' noches de menos de 6 horas', d:'Dormir menos de 6 horas varias veces seguidas afecta la concentración y el ánimo. Intenta proteger al menos esas horas.', icon:'alert', tone:'low'});
+  if(!out.length) out.push({t:'Sigue registrando tus noches', d:'Con unas noches más podremos mostrarte qué hábitos te ayudan a descansar mejor.', icon:'info', tone:'info'});
+  return out;
+}
+
+/* ---------- Sueño: eventos ---------- */
+function s18Status(msg){ var el = document.getElementById('s18-saved'); if(el){ el.innerHTML = iconSVG('check',12)+'<span>'+esc(msg)+'</span>'; el.classList.remove('is-pulse'); void el.offsetWidth; el.classList.add('is-pulse'); } }
+function s18Wire(){
+  var d = state.selectedDate;
+  $all('[data-s18-sub]').forEach(function(b){ b.addEventListener('click', function(){ state.snSub = b.getAttribute('data-s18-sub'); renderSueno(); window.scrollTo(0, 0); }); });
+  $all('[data-s18-per]').forEach(function(b){ b.addEventListener('click', function(){ state.snPeriod = b.getAttribute('data-s18-per'); renderSueno(); }); });
+  if((state.snSub || "registro")!=="registro") return;
+  function times(){
+    var bed = ($('#s18-bed')||{}).value || "", wake = ($('#s18-wake')||{}).value || "";
+    s18Save(d, function(s){ s.bed = bed; s.wake = wake; });
+    var s = getDay(d).sleep, g = s18Goal(), dur = s18Dur(s.bed, s.wake), h = dur!=null ? dur/60 : (typeof s.hours==="number" ? s.hours : null);
+    var box = $('#s18-dur'); if(box) box.innerHTML = s18DurHTML(h, g, h!=null ? Math.min(100, Math.round(h/g.h*100)) : 0, h!=null);
+    s18Status(dur!=null ? 'Guardado: '+s18HM(dur)+' de sueño.' : 'Guardado.');
+  }
+  ['#s18-bed', '#s18-wake'].forEach(function(id){ var el = $(id); if(el) el.addEventListener('change', times); });
+  $all('[data-s18-wk]').forEach(function(b){ b.addEventListener('click', function(){
+    var yes = b.getAttribute('data-s18-wk')==="1", n = +(($('#s18-wkn')||{}).textContent) || 1;
+    s18Save(d, function(s){ s.wakeups = yes ? n : 0; s.wakeAny = yes; });
+    $all('[data-s18-wk]').forEach(function(x){ var on = x===b; x.classList.toggle('is-on', on); x.setAttribute('aria-checked', String(on)); });
+    var box = document.querySelector('.s18-wkn'); if(box) box.hidden = !yes;
+    s18Status(yes ? 'Guardado: te despertaste '+(n===1 ? 'una vez' : n+' veces')+'.' : 'Guardado: dormiste de corrido.');
+  }); });
+  $all('[data-s18-wkstep]').forEach(function(b){ b.addEventListener('click', function(){
+    var out = $('#s18-wkn'), n = Math.max(1, Math.min(15, (+out.textContent || 1) + (+b.getAttribute('data-s18-wkstep'))));
+    out.textContent = n; s18Save(d, function(s){ s.wakeups = n; s.wakeAny = true; });
+    s18Status('Guardado: '+(n===1 ? 'una vez' : n+' veces')+'.');
+  }); });
+  $all('[data-s18-q]').forEach(function(b){ b.addEventListener('click', function(){
+    var v = +b.getAttribute('data-s18-q');
+    s18Save(d, function(s){ s.quality = v; });
+    $all('[data-s18-q]').forEach(function(x){ var on = x===b; x.classList.toggle('is-on', on); x.setAttribute('aria-checked', String(on)); });
+    s18Status('Guardado: descansaste '+s18QLabel(v).toLowerCase()+'.');
+  }); });
+  $all('[data-s18-scr]').forEach(function(b){ b.addEventListener('click', function(){
+    var yes = b.getAttribute('data-s18-scr')==="1";
+    s18Save(d, function(s){ s.screens = yes; });
+    $all('[data-s18-scr]').forEach(function(x){ var on = x===b; x.classList.toggle('is-on', on); x.setAttribute('aria-checked', String(on)); });
+    s18Status('Guardado.');
+  }); });
+  $all('[data-s18-dream]').forEach(function(b){ b.addEventListener('click', function(){
+    var yes = b.getAttribute('data-s18-dream')==="1";
+    s18Save(d, function(s){ s.dreamAny = yes; });
+    $all('[data-s18-dream]').forEach(function(x){ var on = x===b; x.classList.toggle('is-on', on); x.setAttribute('aria-checked', String(on)); });
+    var box = document.querySelector('.s18-dream'); if(box){ box.hidden = !yes; if(yes){ var t = $('#s18-dream'); if(t) try{ t.focus({preventScroll:false}); }catch(e){} } }
+  }); });
+  var dream = $('#s18-dream');
+  if(dream) dream.addEventListener('input', debounce(function(){ var v = dream.value; s18Save(d, function(s){ s.dream = v; if(s.dreamSent && v.trim()!==s.dreamSentText) s.dreamSent = false; }); s18Status('Guardado.'); }, 500));
+  var send = document.querySelector('[data-s18-dream-send]');
+  if(send) send.addEventListener('click', function(){
+    var v = dream ? dream.value : "", st = $('#s18-dream-st');
+    var r = s18JournalAdd(d, "Mi sueño de la noche", v);
+    var msg = r==="empty" ? 'Escribe primero tu sueño.' : r==="loading" ? 'Tu diario aún se está cargando. Inténtalo en unos segundos.' : r==="dup" ? 'Este sueño ya está en tu diario.' : 'Enviado a tu diario del '+fmtDateLong(d)+'.';
+    if(r==="ok" || r==="dup"){ s18Save(d, function(s){ s.dream = v; s.dreamAny = true; s.dreamSent = true; s.dreamSentText = v.trim(); }); send.querySelector('span').textContent = 'Enviado a Mi diario'; }
+    if(st) st.textContent = msg; tvToast(msg, r==="ok" ? 'ok' : undefined);
+    if(r==="empty" && dream) try{ dream.focus(); }catch(e){}
+  });
+  var note = $('#s18-note');
+  if(note) note.addEventListener('input', debounce(function(){ var v = note.value; s18Save(d, function(s){ s.note = v; }); s18Status('Nota guardada.'); }, 600));
+  var done = document.querySelector('[data-s18-done]');
+  if(done) done.addEventListener('click', function(){
+    var s = getDay(d).sleep;
+    if(!(s.bed && s.wake) && typeof s.hours!=="number"){ tvToast('Pon la hora en que te acostaste y la hora en que te despertaste.'); var b = $('#s18-bed'); if(b) try{ b.focus(); }catch(e){} return; }
+    if(typeof s.quality!=="number"){ tvToast('Elige cómo descansaste.'); var q = document.querySelector('[data-s18-q]'); if(q) try{ q.focus(); }catch(e){} return; }
+    times();
+    tvToast('Noche guardada: '+s18HM(s.hours!=null ? s.hours*60 : null)+', '+s18QLabel(s.quality).toLowerCase()+'.', 'ok');
+    state.snSub = "progreso"; state.snPeriod = state.snPeriod || "semana"; renderSueno(); window.scrollTo(0, 0);
+  });
+}
+/* ==== 18 dic · Ejercicio: Sugerencias, Mis rutinas, Registro y Progreso ====
+   - Sugerencias: las rutinas que propone la plataforma (tu plan según tu programa + el catálogo).
+   - Mis rutinas: solo tus rutinas. Sin sugerencias y sin «¿Entrenaste hoy?».
+   - Registro: el día que eliges arriba. «¿Hiciste ejercicio?», y lo que hiciste de verdad: una rutina
+     tuya o sugerida (que puedes editar: menos series, otro peso…), ejercicios sueltos u otra
+     actividad (caminar, correr, yoga…). Muestra las calorías aproximadas.
+   - Progreso: días entrenados, constancia, rutinas hechas, evolución de pesos, series y
+     repeticiones, y comparación con el periodo anterior.
+   - En «Crea tu rutina» cada serie se anota por separado (repeticiones, peso e intensidad).
+   Los entrenamientos se guardan donde siempre (fisicoEntrenamientos). Campos nuevos: k, setList,
+   activity, intensity y source "registro". */
+
+TV_WK_TABS.length = 0;
+TV_WK_TABS.push({id:"rutinas", label:"Sugerencias", icon:"sparkles"}, {id:"mias", label:"Mis rutinas", icon:"edit"},
+  {id:"registro", label:"Registro", icon:"calendar"}, {id:"progreso", label:"Progreso", icon:"chart"});
+
+/* ---------- Plan sugerido: sin «¿Entrenaste hoy?» (eso va en Registro) ---------- */
+var _e18P10Ej = p10EjHTML;
+p10EjHTML = function(){
+  return _e18P10Ej().replace(/<div class="p10-ask">[\s\S]*?<\/div><\/div>/,
+    '<div class="e18-plan-cta"><span>'+iconSVG('calendar',15)+'¿Ya entrenaste? Anótalo en tu registro del día.</span><button type="button" class="btn" data-e18-go="registro">'+iconSVG('edit',14)+'<span>Ir a Registro</span></button></div>')
+    .replace(/<p class="p10-note">[\s\S]*?<\/p>/, '');
+};
+
+/* ---------- Vistas ---------- */
+var _e18Cat = tvWkCatalogHTML;
+tvWkCatalogHTML = function(){
+  var v = state.wkSubtab || "rutinas";
+  if(v==="mias") return e18MineHTML();
+  if(v==="registro") return e18LogHTML();
+  return _e18Cat();
+};
+function e18MineHTML(){
+  if(state.db && !state.wkCustomLoaded) return '<div class="tv-span-all">'+loadingOrStuckCard("Mis rutinas", true)+'</div>';
+  var list = tvWkCustomList().slice().sort(function(a, b){ return String(b.updatedAt||"").localeCompare(String(a.updatedAt||"")); }), w = tvBodyWeight();
+  var head = '<section class="card e18-mine-h tv-span-all"><div><h2>Mis rutinas</h2><p class="sub">Crea y guarda tus propias rutinas para usarlas cuando quieras. Lo que haces cada día se anota en Registro.</p></div>'+
+    '<button type="button" class="btn primary" data-wk-build>'+iconSVG('plus',14)+'<span>Crear rutina</span></button></section>';
+  if(!list.length) return head+'<div class="card tv-wk-mine-empty tv-span-all">'+
+      '<span class="tv-wk-mine-ic" aria-hidden="true">'+iconSVG('dumbbell',26)+'</span>'+
+      '<h2>Aún no tienes rutinas</h2>'+
+      '<p class="sub">Elige la parte del cuerpo y los ejercicios, y anota cada serie con su peso y sus repeticiones.</p>'+
+      '<button type="button" class="btn primary" data-wk-build>'+iconSVG('plus',14)+'<span>Crear mi primera rutina</span></button></div>';
+  return head+'<p class="tv-wk-count tv-span-all">'+list.length+(list.length===1 ? ' rutina tuya' : ' rutinas tuyas')+'</p>'+
+    '<div class="tv-body-block tv-span-all tv-routine-grid">'+list.map(function(c, i){ return tvWkCardHTML(tvWkCustomRoutine(c), i, w); }).join('')+'</div>';
+}
+
+/* ---------- Series una a una ---------- */
+var _e18NewItem = tvWBNewItem;
+tvWBNewItem = function(k){ return e18EnsureSets(_e18NewItem(k)); };
+function e18EnsureSets(it){
+  var ex = TV_EX[it.k] || {};
+  if(!Array.isArray(it.setList) || !it.setList.length){
+    it.setList = [];
+    for(var i=0; i<Math.max(1, +it.sets||1); i++) it.setList.push(ex.t==="time" ? {secs:+it.secs||30, kg:+it.kg||0} : {reps:+it.reps||10, kg:+it.kg||0});
+  }
+  e18SyncItem(it);
+  return it;
+}
+function e18SyncItem(it){
+  var ex = TV_EX[it.k] || {}, L = it.setList || [];
+  it.sets = L.length;
+  if(L.length){
+    if(ex.t==="time") it.secs = +L[0].secs || 0; else it.reps = +L[0].reps || 0;
+    it.kg = L.reduce(function(m, s){ return Math.max(m, +s.kg||0); }, 0);
+  }
+}
+var _e18FromRoutine = tvWBFromRoutine;
+tvWBFromRoutine = function(r){
+  var items = _e18FromRoutine(r), lists = r.exSets || [];
+  return items.map(function(it, i){ if(lists[i] && lists[i].length) it.setList = JSON.parse(JSON.stringify(lists[i])); return e18EnsureSets(it); });
+};
+var _e18CustomRoutine = tvWkCustomRoutine;
+tvWkCustomRoutine = function(c){
+  var r = _e18CustomRoutine(c);
+  r.exSets = (c.items||[]).filter(function(it){ return TV_EX[it.k]; }).map(function(it){ return it.setList || null; });
+  return r;
+};
+var _e18ItemCalc = tvWkItemCalc;
+tvWkItemCalc = function(it, idx, n, intensity, kg){
+  var ex = TV_EX[it.k]; if(!ex) return {sec:0, kcal:0, met:0};
+  if(!Array.isArray(it.setList) || !it.setList.length) return _e18ItemCalc(it, idx, n, intensity, kg);
+  var L = it.setList, work = 0, kcal = 0, metMin = 0;
+  L.forEach(function(s){
+    var sec = ex.t==="time" ? (+s.secs||0) : (+s.reps||0)*TV_WK_REP_S, met = tvWkMet(ex, s.int || intensity);
+    work += sec; kcal += tvKcal(met, kg, sec/60); metMin += met*sec/60;
+  });
+  var rest = (idx===n-1 ? Math.max(0, L.length-1) : L.length)*(+it.rest||0) + (idx ? TV_WK_SWITCH_S : 0), rmet = tvWkMet(ex, intensity);
+  kcal += tvKcal(rmet, kg, rest/60); metMin += rmet*rest/60;
+  var total = work + rest;
+  return {sec:total, met:total ? metMin/(total/60) : rmet, kcal:kcal};
+};
+var _e18Calc = tvWkCalc;
+tvWkCalc = function(items, intensity, kg){
+  var c = _e18Calc(items, intensity, kg);
+  var reps = 0, volume = 0, sets = 0;
+  items.forEach(function(it){
+    var ex = TV_EX[it.k]; if(!ex) return;
+    if(Array.isArray(it.setList) && it.setList.length){
+      sets += it.setList.length;
+      if(ex.t!=="time") it.setList.forEach(function(s){ reps += +s.reps||0; if(ex.w && +s.kg>0) volume += (+s.reps||0)*(+s.kg); });
+    } else {
+      sets += +it.sets||0;
+      if(ex.t!=="time"){ reps += it.sets*it.reps; if(ex.w && +it.kg>0) volume += it.sets*it.reps*it.kg; }
+    }
+  });
+  c.sets = sets; c.reps = reps; c.volume = volume;
+  return c;
+};
+var E18_INT = [["suave","Suave"],["media","Moderada"],["intensa","Intensa"]];
+tvWBItemHTML = function(it, i){
+  e18EnsureSets(it);
+  var ex = TV_EX[it.k], n = tvWB.items.length, kg = tvBodyWeight().kg, c = tvWkItemCalc(it, i, n, tvWB.intensity, kg);
+  var unit = ex.u==="min" ? 'Minutos' : ex.t==="time" ? 'Segundos' : 'Reps';
+  var rows = it.setList.map(function(s, j){
+    var amount = ex.u==="min" ? Math.round((+s.secs||0)/60) : ex.t==="time" ? (+s.secs||0) : (+s.reps||0);
+    return '<tr><th scope="row">'+(j+1)+'</th>'+
+      '<td><input type="number" inputmode="numeric" min="0" step="'+(ex.t==="time" && ex.u!=="min" ? 5 : 1)+'" value="'+amount+'" data-wbs-f="'+i+'|'+j+'|'+(ex.u==="min" ? 'min' : ex.t==="time" ? 'secs' : 'reps')+'" aria-label="'+esc(unit+' de la serie '+(j+1))+'"></td>'+
+      (ex.w ? '<td><input type="number" inputmode="decimal" min="0" max="500" step="0.5" placeholder="—" value="'+(+s.kg>0 ? s.kg : '')+'" data-wbs-f="'+i+'|'+j+'|kg" aria-label="'+esc('Peso de la serie '+(j+1))+'"></td>' : '')+
+      '<td><select data-wbs-f="'+i+'|'+j+'|int" aria-label="'+esc('Intensidad de la serie '+(j+1))+'">'+E18_INT.map(function(o){ return '<option value="'+o[0]+'"'+((s.int||tvWB.intensity)===o[0] ? ' selected' : '')+'>'+o[1]+'</option>'; }).join('')+'</select></td>'+
+      '<td>'+(it.setList.length>1 ? '<button type="button" class="tv-iconbtn" data-wbs-del="'+i+'|'+j+'" aria-label="'+esc('Quitar la serie '+(j+1))+'">'+iconSVG('close',12)+'</button>' : '')+'</td></tr>';
+  }).join('');
+  return '<li class="tv-wb-item e18-item" data-wb-item="'+i+'">'+
+    '<div class="tv-wb-item-top"><span class="tv-wb-n">'+(i+1)+'</span>'+
+      '<span class="tv-wb-item-name"><b>'+esc(ex.n)+'</b><small>'+esc(tvWBPartLabel(ex.g))+' · '+esc(TV_EQUIP[ex.e] || '')+'</small></span>'+
+      '<span class="tv-wb-ord"><button type="button" class="tv-iconbtn" data-wb-move="'+i+'|-1"'+(i ? '' : ' disabled')+' aria-label="Subir '+esc(ex.n)+'">'+iconSVG('arrowUp',14)+'</button>'+
+        '<button type="button" class="tv-iconbtn tv-wb-down" data-wb-move="'+i+'|1"'+(i<n-1 ? '' : ' disabled')+' aria-label="Bajar '+esc(ex.n)+'">'+iconSVG('arrowUp',14)+'</button>'+
+        '<button type="button" class="tv-iconbtn" data-wb-del="'+i+'" aria-label="Quitar '+esc(ex.n)+'">'+iconSVG('close',14)+'</button></span></div>'+
+    '<table class="e18-sets"><thead><tr><th scope="col">Serie</th><th scope="col">'+unit+'</th>'+(ex.w ? '<th scope="col">Peso (kg)</th>' : '')+'<th scope="col">Intensidad</th><th scope="col"><span class="tv-sr">Quitar</span></th></tr></thead><tbody>'+rows+'</tbody></table>'+
+    '<div class="e18-item-f"><button type="button" class="tv-link" data-wbs-add="'+i+'">'+iconSVG('plus',13)+'<span>Añadir serie</span></button>'+
+      (it.setList.length>1 || i<n-1 ? '<label class="e18-rest"><span>Descanso</span><select data-wb-f="'+i+'|rest">'+TV_WB_RESTS.map(function(s){ return '<option value="'+s+'"'+(+it.rest===s ? ' selected' : '')+'>'+(s ? (s>=60 && s%60===0 ? (s/60)+' min' : s>=60 ? Math.floor(s/60)+' min '+(s%60)+' s' : s+' s') : 'Sin descanso')+'</option>'; }).join('')+'</select></label>' : '')+
+      '<p class="tv-wb-item-calc" data-wb-calc="'+i+'">≈ '+tvNum(c.sec/60, 1)+' min · '+Math.round(c.kcal)+' kcal</p></div>'+
+  '</li>';
+};
+var _e18OnInput = tvWBOnInput;
+tvWBOnInput = function(e){
+  var t = e.target; if(!tvWB || !t.getAttribute) return;
+  var f = t.getAttribute('data-wbs-f');
+  if(f){
+    var sp = f.split('|'), it = tvWB.items[+sp[0]], s = it && it.setList[+sp[1]], field = sp[2]; if(!s) return;
+    if(field==="int"){ s.int = t.value; }
+    else {
+      var raw = String(t.value).replace(',', '.'); if(raw==="" && field!=="kg") return;
+      var v = raw==="" ? 0 : parseFloat(raw); if(!isFinite(v)) return;
+      if(field==="min") s.secs = Math.max(1, Math.min(240, Math.round(v)))*60;
+      else if(field==="secs") s.secs = Math.max(5, Math.min(1800, Math.round(v)));
+      else if(field==="reps") s.reps = Math.max(0, Math.min(200, Math.round(v)));
+      else if(field==="kg") s.kg = Math.max(0, Math.min(500, Math.round(v*10)/10));
+    }
+    e18SyncItem(it); tvWBRenderStats(); return;
+  }
+  return _e18OnInput(e);
+};
+var _e18OnClick = tvWBOnClick;
+tvWBOnClick = function(e){
+  var t = e.target && e.target.closest ? e.target : null; if(!t || !tvWB) return;
+  var b;
+  if((b = t.closest('[data-wbs-add]'))){
+    var i = +b.getAttribute('data-wbs-add'), it = tvWB.items[i]; if(!it) return;
+    var last = it.setList[it.setList.length-1] || {};
+    if(it.setList.length>=20) return;
+    it.setList.push(JSON.parse(JSON.stringify(last))); e18SyncItem(it);
+    tvWBRenderItems(); tvWBRenderStats();
+    var inp = document.querySelector('[data-wb-item="'+i+'"] tbody tr:last-child input'); if(inp) try{ inp.focus({preventScroll:true}); }catch(err){}
+    return;
+  }
+  if((b = t.closest('[data-wbs-del]'))){
+    var sp = b.getAttribute('data-wbs-del').split('|'), it2 = tvWB.items[+sp[0]]; if(!it2 || it2.setList.length<2) return;
+    it2.setList.splice(+sp[1], 1); e18SyncItem(it2); tvWBRenderItems(); tvWBRenderStats(); return;
+  }
+  if(t.closest('[data-wbl-save]')){ e18LogSave(); return; }
+  if(t.closest('[data-wb-save]') && tvWB.mode==="log"){ e18LogSave(); return; }
+  return _e18OnClick(e);
+};
+/* Guardar rutina con sus series */
+tvWBSave = function(start){
+  var err = document.getElementById('tv-wb-err');
+  if(!tvWB.items.length){ if(err) err.textContent = 'Añade al menos un ejercicio a tu rutina.'; return; }
+  var now = nowISO(), name = (tvWB.name || "").trim() || ("Mi rutina " + (tvWkCustomList().length + 1));
+  var c = {id:tvWB.id || ("mine_"+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36)), name:name.slice(0, 50), intensity:tvWB.intensity,
+    items:tvWB.items.map(e18ItemOut), createdAt:tvWB.created || now, updatedAt:now};
+  var list = tvWkCustomList().filter(function(x){ return x.id!==c.id; });
+  list.push(c); state.wkCustom = list; state.wkCustomLoaded = true;
+  tvWkCustomPersist();
+  var editing = !!tvWB.id;
+  tvModalClose(true);
+  if(start){ tvWkStart(c.id); return; }
+  tvToast(editing ? 'Rutina guardada.' : 'Rutina creada: la tienes en «Mis rutinas».', 'ok');
+  if(state.activeTab==="cuerpo" && state.cuerpoSubtab==="ejercicios"){ state.wkSubtab = "mias"; renderEjercicios(); }
+};
+function e18ItemOut(it){
+  e18SyncItem(it);
+  var ex = TV_EX[it.k], o = {k:it.k, sets:it.sets, rest:+it.rest||0};
+  if(ex.t==="time") o.secs = it.secs; else o.reps = it.reps;
+  if(+it.kg>0) o.kg = +it.kg;
+  o.setList = (it.setList||[]).map(function(s){ var x = {}; if(ex.t==="time") x.secs = +s.secs||0; else x.reps = +s.reps||0; if(+s.kg>0) x.kg = +s.kg; if(s.int) x.int = s.int; return x; });
+  return o;
+}
+
+/* ---------- Registro del día ---------- */
+var E18_ACTS = [
+  {id:"caminar", l:"Caminar", icon:"mueve", met:[3.0,4.3,5.0]},
+  {id:"correr", l:"Correr", icon:"flame", met:[7.0,9.8,11.5]},
+  {id:"bici", l:"Bicicleta", icon:"activity", met:[4.0,6.8,8.0]},
+  {id:"nadar", l:"Nadar", icon:"drop", met:[5.8,8.3,9.8]},
+  {id:"yoga", l:"Yoga o estiramientos", icon:"leaf", met:[2.3,2.5,3.0]},
+  {id:"movilidad", l:"Movilidad", icon:"leaf", met:[2.3,2.3,2.8]},
+  {id:"bailar", l:"Bailar", icon:"music", met:[4.5,5.5,7.8]},
+  {id:"deporte", l:"Deporte (fútbol, tenis…)", icon:"trophy", met:[5.0,7.0,8.0]},
+  {id:"senderismo", l:"Senderismo", icon:"compass", met:[5.3,6.0,7.8]},
+  {id:"otra", l:"Otra actividad", icon:"dumbbell", met:[3.0,4.5,6.0]}
+];
+function e18Act(id){ return E18_ACTS.filter(function(a){ return a.id===id; })[0] || null; }
+function e18DaySessions(d){ return (state.fisicoEntrenamientos||[]).filter(function(e){ return e && e.date===d && String(e.id||"").indexOf("fent_chk_")!==0; }); }
+function e18Placeholder(d){ return (state.fisicoEntrenamientos||[]).filter(function(e){ return e && e.id==="fent_chk_"+d; })[0] || null; }
+function e18Persist(entry){
+  var L = state.fisicoEntrenamientos = state.fisicoEntrenamientos || [], i = -1;
+  L.forEach(function(x, j){ if(x && x.id===entry.id) i = j; });
+  var data = JSON.parse(JSON.stringify(entry)); delete data.id; delete data._localUpdatedAt;
+  var local = Object.assign({}, entry, {_localUpdatedAt:Date.now()});
+  if(i>=0) L[i] = local; else L.push(local);
+  if(state.db) uColl("fisicoEntrenamientos").doc(entry.id).set(data).catch(function(e){ console.error("workout save failed", e); });
+}
+function e18Remove(id){
+  state.fisicoEntrenamientos = (state.fisicoEntrenamientos||[]).filter(function(x){ return x && x.id!==id; });
+  if(state.db) uColl("fisicoEntrenamientos").doc(id).delete().catch(function(e){ console.error(e); });
+}
+function e18Mark(d, yes){
+  p10Set(d, "ej", yes);
+  var ph = e18Placeholder(d), real = e18DaySessions(d).length;
+  if(yes && !ph && !real){
+    e18Persist({id:"fent_chk_"+d, date:d, exercises:[{name:"Actividad del día", sets:"1", group:"General"}], source:"check", createdAt:nowISO()});
+    try{ gamAward("entrenamiento_fent_chk_"+d, gamXpValue("entrenamiento"), "Actividad del día hecha", "dumbbell"); }catch(e){}
+  } else if(!yes && ph) e18Remove(ph.id);
+  try{ gamChallengesRefresh(); }catch(e){}
+}
+function e18AfterSave(entry, isNew){
+  var ph = e18Placeholder(entry.date); if(ph) e18Remove(ph.id);
+  p10Set(entry.date, "ej", true);
+  if(isNew) try{ gamAward("entrenamiento_"+entry.id, gamXpValue("entrenamiento"), "Entrenamiento registrado", "dumbbell"); gamChallengesRefresh(); }catch(e){ console.error(e); }
+}
+function e18SessionLine(e){
+  if(e.activity){ var a = e18Act(e.activity); return (a ? a.l : 'Actividad')+(e.minutes ? ' · '+e.minutes+' min' : ''); }
+  return (e.exercises||[]).map(function(x){
+    var L = x.setList, s;
+    if(L && L.length){
+      var kgs = L.map(function(z){ return +z.kg||0; }).filter(Boolean), reps = L.map(function(z){ return z.reps!=null ? z.reps : (z.secs ? z.secs+' s' : ''); });
+      s = L.length+' series ('+reps.join(', ')+')'+(kgs.length ? ' · '+(Math.min.apply(null, kgs)===Math.max.apply(null, kgs) ? tvNum(kgs[0], 1) : tvNum(Math.min.apply(null, kgs), 1)+'–'+tvNum(Math.max.apply(null, kgs), 1))+' kg' : '');
+    } else s = (x.reps || x.secs ? (x.sets ? x.sets+' × ' : '')+(x.reps ? x.reps : x.secs+' s') : (x.sets ? x.sets+(+x.sets===1 ? ' serie' : ' series') : ''))+(x.kg ? ' · '+tvNum(+x.kg, 1)+' kg' : '');
+    return x.name+(s.trim() ? ': '+s : '');
+  }).join(' · ');
+}
+function e18LogHTML(){
+  if(!state.fisicoEntrenamientosLoaded && state.db) return '<div class="tv-span-all">'+loadingOrStuckCard("Tu registro", true)+'</div>';
+  var d = state.selectedDate, list = e18DaySessions(d), flag = p10Get(d, "ej"), yes = list.length ? true : (flag===true || !!e18Placeholder(d) ? true : flag===false ? false : null);
+  var totMin = list.reduce(function(a, e){ return a+(+e.minutes||0); }, 0), totK = list.reduce(function(a, e){ return a+(+e.kcal||0); }, 0);
+  var mine = tvWkCustomList(), sug = p10Routines(4);
+  var html = '<section class="card e18-log tv-span-all">'+
+    '<header class="e18-log-h"><div><h2>Registro del '+esc(fmtDateLong(d))+'</h2><p class="sub">Anota lo que hiciste de verdad. Usa las flechas de arriba para cambiar de día.</p></div>'+
+      (list.length ? '<div class="e18-tot"><span><b>'+list.length+'</b>'+(list.length===1 ? ' sesión' : ' sesiones')+'</span><span><b>'+Math.round(totMin)+'</b> min</span><span><b>≈'+Math.round(totK)+'</b> kcal</span></div>' : '')+'</header>'+
+    '<div class="e18-q"><b>¿Hiciste ejercicio este día?</b>'+
+      (list.length ? '<p class="e18-yes">'+iconSVG('check',14)+'<span>Sí: tienes '+(list.length===1 ? 'un entrenamiento registrado' : list.length+' entrenamientos registrados')+'.</span></p>'
+        : s18YN('data-e18-did', yes, 'Sí, hice ejercicio', 'No hice'))+'</div>';
+  if(yes===false && !list.length){
+    html += '<p class="e18-rest-note">'+iconSVG('moon',14)+'<span>Anotado como día de descanso. Descansar también es parte del entrenamiento.</span></p></section>';
+    return html;
+  }
+  if(yes || list.length){
+    html += '<div class="e18-add"><h3>Selecciona los ejercicios que vas a trabajar o que trabajaste hoy</h3>'+
+      '<p class="sub">Elige una rutina y ajústala a lo que hiciste, o anota ejercicios sueltos u otra actividad.</p>'+
+      '<div class="e18-ways">'+
+        '<button type="button" class="e18-way" data-e18-free>'+iconSVG('dumbbell',20)+'<b>Ejercicios sueltos</b><small>Elige cada ejercicio y anota tus series</small></button>'+
+        '<button type="button" class="e18-way" data-e18-act>'+iconSVG('mueve',20)+'<b>Otra actividad</b><small>Caminar, correr, bici, yoga, deporte…</small></button>'+
+      '</div>'+
+      (mine.length ? '<p class="e18-lbl">De Mis rutinas</p><div class="e18-chips">'+mine.map(function(c){ return '<button type="button" class="e18-chip" data-e18-from="'+esc(c.id)+'">'+iconSVG('edit',13)+'<span>'+esc(c.name)+'</span></button>'; }).join('')+'</div>' : '')+
+      (sug.length ? '<p class="e18-lbl">De Sugerencias</p><div class="e18-chips">'+sug.map(function(r){ return '<button type="button" class="e18-chip" data-e18-from="'+esc(r.id)+'">'+iconSVG('sparkles',13)+'<span>'+esc(r.name)+'</span></button>'; }).join('')+
+        '<button type="button" class="e18-chip is-more" data-e18-go="rutinas">'+iconSVG('search',13)+'<span>Ver todas</span></button></div>' : '')+
+    '</div>';
+  } else {
+    html += '<p class="e18-hint">'+iconSVG('info',14)+'<span>Responde para anotar tu día. Si hiciste ejercicio, podrás elegir qué hiciste.</span></p>';
+  }
+  if(list.length){
+    html += '<div class="e18-list"><h3>Lo que registraste</h3><ul>'+list.map(function(e){
+      var a = e.activity ? e18Act(e.activity) : null;
+      return '<li><span class="e18-li-ic">'+iconSVG(a ? a.icon : (e.routineId ? 'timer' : 'dumbbell'), 16)+'</span>'+
+        '<div class="e18-li-tx"><b>'+esc(e.routineName || (a ? a.l : 'Entrenamiento'))+'</b><small>'+esc(e18SessionLine(e))+'</small></div>'+
+        '<span class="e18-li-n">'+(e.minutes ? '<span><b>'+Math.round(e.minutes)+'</b> min</span>' : '')+(e.kcal ? '<span><b>≈'+Math.round(e.kcal)+'</b> kcal</span>' : '')+'</span>'+
+        '<span class="e18-li-act"><button type="button" class="tv-iconbtn" data-e18-edit="'+esc(e.id)+'" aria-label="Editar">'+iconSVG('edit',14)+'</button>'+
+        '<button type="button" class="tv-iconbtn" data-e18-del="'+esc(e.id)+'" aria-label="Eliminar">'+iconSVG('trash',14)+'</button></span></li>';
+    }).join('')+'</ul></div>';
+  }
+  html += '<p class="tv-body-note">'+iconSVG('info',13)+'<span>Calorías aproximadas para '+tvNum(tvBodyWeight().kg, 1)+' kg, con los valores MET del Compendio de Actividades Físicas.</span></p></section>';
+  return html;
+}
+/* El constructor en modo «registro»: lo que hiciste ese día, no una rutina nueva */
+function e18LogBuilder(opts){
+  opts = opts || {};
+  var entry = opts.entryId ? (state.fisicoEntrenamientos||[]).filter(function(x){ return x.id===opts.entryId; })[0] : null;
+  tvWkBuilder(opts.from && !entry ? {from:opts.from} : {});
+  if(!tvWB) return;
+  tvWB.mode = "log"; tvWB.date = entry ? entry.date : state.selectedDate; tvWB.entryId = entry ? entry.id : null;
+  tvWB.routineId = entry ? (entry.routineId || null) : (opts.from || null);
+  var r = opts.from ? tvRoutine(opts.from) : null;
+  tvWB.routineName = entry ? (entry.routineName || "") : (r ? r.name : "");
+  tvWB.name = tvWB.routineName;
+  if(entry){
+    tvWB.intensity = entry.intensity || "media";
+    tvWB.items = (entry.exercises||[]).filter(function(x){ return x.k && TV_EX[x.k]; }).map(function(x){
+      var ex = TV_EX[x.k], it = {k:x.k, sets:+x.sets||1, rest:+x.rest||60, kg:+x.kg||0};
+      if(ex.t==="time") it.secs = +x.secs||30; else it.reps = +x.reps||10;
+      if(x.setList && x.setList.length) it.setList = JSON.parse(JSON.stringify(x.setList));
+      return e18EnsureSets(it);
+    });
+  }
+  var card = document.getElementById('tv-wb');
+  if(card){
+    var h = card.querySelector('#tv-modal-title'); if(h) h.textContent = entry ? 'Editar lo que hice' : 'Lo que hice el '+fmtDateLong(tvWB.date);
+    var sub = card.querySelector('.tv-wb-head .sub'); if(sub) sub.textContent = 'Ajusta cada serie a lo que hiciste de verdad: repeticiones, peso e intensidad. Te mostramos el tiempo y las calorías aproximadas.';
+    var nm = card.querySelector('.tv-wb-name span'); if(nm) nm.textContent = 'Nombre (opcional)';
+    var inp = card.querySelector('#tv-wb-name'); if(inp){ inp.value = tvWB.name; inp.placeholder = 'Por ejemplo: Pierna en el gimnasio'; }
+    var t1 = card.querySelector('#tv-wb-pick-t'); if(t1) t1.textContent = 'Selecciona los ejercicios que vas a trabajar o que trabajaste hoy';
+    var t2 = card.querySelector('#tv-wb-mine-t'); if(t2) t2.textContent = 'Anota cada serie como la hiciste';
+    var wk = card.querySelector('#tv-wb-week'); if(wk) wk.hidden = true;
+    var acts = card.querySelector('.tv-wb-actions');
+    if(acts) acts.innerHTML = '<label class="e18-also"><input type="checkbox" id="e18-also"'+(tvWB.routineId ? '' : '')+'><span>Guardarla también en Mis rutinas</span></label>'+
+      '<button type="button" class="btn ghost" data-tv-modal-close>Cancelar</button>'+
+      '<button type="button" class="btn primary" data-wbl-save>'+iconSVG('check',14)+'<span>'+(entry ? 'Guardar cambios' : 'Guardar en mi registro')+'</span></button>';
+    if(tvWB.items.length){ var g0 = (TV_EX[tvWB.items[0].k] || {}).g; if(g0) tvWB.part = g0; }
+    tvWBRenderAll();
+  }
+}
+function e18LogSave(){
+  var err = document.getElementById('tv-wb-err');
+  if(!tvWB.items.length){ if(err) err.textContent = 'Añade al menos un ejercicio.'; return; }
+  var w = tvBodyWeight(), c = tvWkCalc(tvWB.items, tvWB.intensity, w.kg), d = tvWB.date || state.selectedDate, isNew = !tvWB.entryId;
+  var name = (tvWB.name || "").trim();
+  var entry = {id:tvWB.entryId || ("fent_"+Date.now()+"_"+Math.floor(Math.random()*999)), date:d,
+    exercises:tvWB.items.map(function(it){
+      var o = e18ItemOut(it), ex = TV_EX[it.k];
+      o.name = ex.n; o.group = TV_WK_GROUP_MAP[ex.g] || ex.g; o.part = ex.g; o.sets = String(o.sets); if(o.reps!=null) o.reps = String(o.reps);
+      return o;
+    }),
+    routineId:tvWB.routineId || null, routineName:name || (tvWB.items.length===1 ? TV_EX[tvWB.items[0].k].n : 'Entrenamiento'),
+    minutes:Math.max(1, Math.round(c.minutes)), kcal:Math.round(c.kcal), volume:Math.round(c.volume||0), intensity:tvWB.intensity, source:"registro", manual:true, createdAt:nowISO()};
+  if(!entry.routineId) delete entry.routineId;
+  e18Persist(entry); e18AfterSave(entry, isNew);
+  var also = document.getElementById('e18-also');
+  if(also && also.checked){
+    var now = nowISO(), cr = {id:"mine_"+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36), name:(name || ("Mi rutina "+(tvWkCustomList().length+1))).slice(0, 50), intensity:tvWB.intensity,
+      items:tvWB.items.map(e18ItemOut), createdAt:now, updatedAt:now};
+    state.wkCustom = tvWkCustomList().concat([cr]); state.wkCustomLoaded = true; tvWkCustomPersist();
+  }
+  tvModalClose(true);
+  tvToast((isNew ? 'Anotado: ' : 'Cambios guardados: ')+entry.routineName+' · '+entry.minutes+' min · ≈'+entry.kcal+' kcal.', 'ok');
+  if(state.activeTab==="cuerpo" && state.cuerpoSubtab==="ejercicios"){ state.wkSubtab = "registro"; renderEjercicios(); }
+}
+/* Otra actividad (caminar, correr, yoga…) */
+function e18ActModal(entryId){
+  var entry = entryId ? (state.fisicoEntrenamientos||[]).filter(function(x){ return x.id===entryId; })[0] : null;
+  var st = {act:entry ? entry.activity : "caminar", min:entry ? (+entry.minutes||30) : 30, int:entry ? (entry.intensity||"media") : "media", note:entry ? (entry.note||"") : ""};
+  var card = tvModalOpen('<div class="e18-am"><h2 id="tv-modal-title">'+(entry ? 'Editar actividad' : '¿Qué actividad hiciste?')+'</h2>'+
+    '<p class="sub">Del '+esc(fmtDateLong(entry ? entry.date : state.selectedDate))+'. Calculamos las calorías aproximadas.</p>'+
+    '<div class="e18-am-acts" role="radiogroup" aria-label="Actividad">'+E18_ACTS.map(function(a){ return '<button type="button" role="radio" data-e18-am="'+a.id+'">'+iconSVG(a.icon,16)+'<span>'+esc(a.l)+'</span></button>'; }).join('')+'</div>'+
+    '<div class="e18-am-row"><span class="e18-am-l">Minutos</span><div class="tv-mc-stepper"><button type="button" data-e18-amstep="-5" aria-label="Menos">−</button><input type="number" id="e18-am-min" min="1" max="600" inputmode="numeric" value="'+st.min+'" aria-label="Minutos"><button type="button" data-e18-amstep="5" aria-label="Más">+</button></div></div>'+
+    '<div class="e18-am-row"><span class="e18-am-l">Intensidad</span><div class="tv-seg2 sm" role="radiogroup" aria-label="Intensidad">'+E18_INT.map(function(o){ return '<button type="button" role="radio" data-e18-amint="'+o[0]+'">'+o[1]+'</button>'; }).join('')+'</div></div>'+
+    '<label class="field">Nota (opcional)<input type="text" id="e18-am-note" maxlength="120" value="'+esc(st.note)+'" placeholder="Por ejemplo: 5 km por el parque"></label>'+
+    '<div class="e18-am-f"><p id="e18-am-k" aria-live="polite"></p><div><button type="button" class="btn ghost" data-tv-modal-close>Cancelar</button>'+
+    '<button type="button" class="btn primary" data-e18-amsave>'+iconSVG('check',14)+'<span>'+(entry ? 'Guardar cambios' : 'Guardar en mi registro')+'</span></button></div></div></div>', {});
+  function paint(){
+    $all('[data-e18-am]', card).forEach(function(b){ var on = b.getAttribute('data-e18-am')===st.act; b.classList.toggle('is-on', on); b.setAttribute('aria-checked', String(on)); });
+    $all('[data-e18-amint]', card).forEach(function(b){ var on = b.getAttribute('data-e18-amint')===st.int; b.classList.toggle('active', on); b.setAttribute('aria-checked', String(on)); });
+    var a = e18Act(st.act), i = (TV_WK_INT[st.int] || TV_WK_INT.media).i, kcal = Math.round(tvKcal(a.met[i], tvBodyWeight().kg, st.min));
+    var k = card.querySelector('#e18-am-k'); if(k) k.innerHTML = '≈ <b>'+kcal+' kcal</b> en '+st.min+' min';
+  }
+  card.addEventListener('click', function(e){
+    var b;
+    if((b = e.target.closest('[data-e18-am]'))){ st.act = b.getAttribute('data-e18-am'); paint(); return; }
+    if((b = e.target.closest('[data-e18-amint]'))){ st.int = b.getAttribute('data-e18-amint'); paint(); return; }
+    if((b = e.target.closest('[data-e18-amstep]'))){ st.min = Math.max(1, Math.min(600, st.min + (+b.getAttribute('data-e18-amstep')))); card.querySelector('#e18-am-min').value = st.min; paint(); return; }
+    if(e.target.closest('[data-e18-amsave]')){
+      var a = e18Act(st.act), i = (TV_WK_INT[st.int] || TV_WK_INT.media).i, d = entry ? entry.date : state.selectedDate, isNew = !entry;
+      var data = {id:entry ? entry.id : ("fent_"+Date.now()+"_"+Math.floor(Math.random()*999)), date:d, activity:st.act, routineName:a.l, minutes:st.min,
+        kcal:Math.round(tvKcal(a.met[i], tvBodyWeight().kg, st.min)), intensity:st.int, note:(card.querySelector('#e18-am-note').value||"").trim(),
+        exercises:[{name:a.l, sets:"1", secs:st.min*60, group:st.act==="yoga" || st.act==="movilidad" ? "Movilidad" : "Cardio"}], source:"registro", manual:true, createdAt:nowISO()};
+      e18Persist(data); e18AfterSave(data, isNew);
+      tvModalClose(true); tvToast('Anotado: '+a.l+' · '+st.min+' min · ≈'+data.kcal+' kcal.', 'ok');
+      if(state.activeTab==="cuerpo" && state.cuerpoSubtab==="ejercicios"){ state.wkSubtab = "registro"; renderEjercicios(); }
+    }
+  });
+  card.addEventListener('input', function(e){ if(e.target.id==="e18-am-min"){ var v = parseInt(e.target.value, 10); if(v>0){ st.min = Math.min(600, v); paint(); } } });
+  paint();
+}
+
+/* ---------- Progreso ---------- */
+var E18_PER = [{id:"semana", label:"Semana", n:7}, {id:"mes", label:"Mes", n:30}, {id:"tres", label:"3 meses", n:90}];
+tvWkProgressHTML = function(){
+  if(!state.fisicoEntrenamientosLoaded && state.db) return '<div class="tv-span-all">'+loadingOrStuckCard("Tu progreso", true)+'</div>';
+  var per = E18_PER.filter(function(p){ return p.id===(state.wkPer || "mes"); })[0] || E18_PER[1];
+  var end = state.selectedDate > todayISO() ? state.selectedDate : todayISO(), start = addDaysISO(end, -(per.n-1)), pStart = addDaysISO(start, -per.n), pEnd = addDaysISO(start, -1);
+  var all = (state.fisicoEntrenamientos||[]).filter(function(e){ return e && e.date; });
+  function inR(a, b){ return all.filter(function(e){ return e.date>=a && e.date<=b; }); }
+  var cur = inR(start, end), prev = inR(pStart, pEnd);
+  function sum(L){
+    var days = {}, o = {ses:0, min:0, kcal:0, vol:0, sets:0, reps:0};
+    L.forEach(function(e){ days[e.date] = 1; if(String(e.id||"").indexOf("fent_chk_")!==0) o.ses++; o.min += +e.minutes||0; o.kcal += +e.kcal||0;
+      (e.exercises||[]).forEach(function(x){ var S = x.setList; if(S && S.length){ o.sets += S.length; S.forEach(function(s){ o.reps += +s.reps||0; o.vol += (+s.reps||0)*(+s.kg||0); }); } else { o.sets += parseInt(x.sets, 10)||0; var r = parseInt(x.reps, 10)||0; o.reps += r*(parseInt(x.sets, 10)||0); o.vol += r*(parseInt(x.sets, 10)||0)*(+x.kg||0); } }); });
+    o.days = Object.keys(days).length; return o;
+  }
+  var A = sum(cur), B = sum(prev), goalDays = Math.round(p10Dias()*per.n/7), pct = goalDays ? Math.min(100, Math.round(A.days/goalDays*100)) : 0;
+  function delta(a, b, unit){ if(!b && !a) return ''; if(!b) return '<em class="is-up">Nuevo</em>'; var d = Math.round((a-b)/b*100); return '<em class="'+(d>0 ? 'is-up' : d<0 ? 'is-down' : '')+'">'+(d>0 ? '+' : '')+d+' % vs. antes</em>'; }
+  var head = '<section class="card c18-prog e18-prog tv-span-all"><div class="c18-ph"><div><h2>Tu progreso</h2><p class="sub">Del '+esc(fmtDateLong(start))+' al '+esc(fmtDateLong(end))+'</p></div>'+
+    '<div class="c18-period"><div class="tv-seg2 sm c18-seg" role="radiogroup" aria-label="Periodo">'+E18_PER.map(function(p){ var on = p.id===per.id; return '<button type="button" role="radio" class="'+(on?'active':'')+'" aria-checked="'+on+'" data-e18-per="'+p.id+'">'+p.label+'</button>'; }).join('')+'</div></div></div>';
+  if(!all.length) return head+c18Empty('dumbbell', 'Aún no hay entrenamientos', 'Cuando anotes lo que haces en Registro, aquí verás tus días, tu constancia y cómo suben tus pesos.', '<button type="button" class="btn primary" data-e18-go="registro">'+iconSVG('edit',14)+'<span>Ir a Registro</span></button>')+'</section>';
+  var kpis = '<div class="c18-kpis">'+
+    c18Kpi('Días que entrenaste', A.days+'<small> de '+per.n+'</small>', delta(A.days, B.days), 'calendar', A.days ? 'good' : '')+
+    c18Kpi('Constancia', pct+' %', 'Objetivo: '+goalDays+' días', 'target', pct>=80 ? 'good' : pct>=50 ? 'mid' : 'low')+
+    c18Kpi('Sesiones', String(A.ses), delta(A.ses, B.ses), 'dumbbell')+
+    c18Kpi('Minutos', String(Math.round(A.min)), delta(A.min, B.min), 'timer')+
+    c18Kpi('Calorías', '≈'+Math.round(A.kcal), delta(A.kcal, B.kcal), 'flame')+
+    c18Kpi('Racha', String(fisicoStreak()), fisicoStreak()===1 ? 'día seguido' : 'días seguidos', 'bolt', fisicoStreak()>=3 ? 'good' : '')+
+  '</div>';
+  /* Calendario de días entrenados */
+  var dset = {}; cur.forEach(function(e){ dset[e.date] = (dset[e.date]||0) + (+e.minutes||0) + 1; });
+  var cal = '<div class="e18-cal'+(per.n>30 ? ' is-long' : '')+'">';
+  var first = parseISO(start), lead = (first.getDay()+6)%7;
+  ['L','M','X','J','V','S','D'].forEach(function(l){ cal += '<span class="e18-cal-h">'+l+'</span>'; });
+  for(var i=0; i<lead; i++) cal += '<span class="e18-cal-c is-pad"></span>';
+  for(var j=0; j<per.n; j++){ var dd = addDaysISO(start, j), v = dset[dd]; cal += '<span class="e18-cal-c'+(v ? (v>45 ? ' is-3' : v>20 ? ' is-2' : ' is-1') : '')+(dd===todayISO() ? ' is-today' : '')+'" title="'+esc(fmtDateLong(dd)+(v ? ': entrenaste' : ''))+'">'+parseInt(dd.slice(8,10),10)+'</span>'; }
+  cal += '</div>';
+  /* Minutos por semana (o por día en la vista semanal) */
+  var bars = [];
+  if(per.n===7){ for(var k=0; k<7; k++){ var x = addDaysISO(start, k), m = cur.filter(function(e){ return e.date===x; }).reduce(function(a, e){ return a+(+e.minutes||0); }, 0); bars.push({v:m, l:C18_DOW[parseISO(x).getDay()], tip:fmtDateLong(x)+': '+Math.round(m)+' min', tone:m ? 'good' : ''}); } }
+  else { for(var s0=start; s0<=end; s0=addDaysISO(s0, 7)){ var s1 = addDaysISO(s0, 6) > end ? end : addDaysISO(s0, 6), mm = inR(s0, s1).reduce(function(a, e){ return a+(+e.minutes||0); }, 0); bars.push({v:mm, l:parseInt(s0.slice(8,10),10)+'/'+parseInt(s0.slice(5,7),10), tip:'Semana del '+fmtDateLong(s0)+': '+Math.round(mm)+' min', tone:mm ? 'good' : ''}); } }
+  /* Rutinas hechas */
+  var rc = {}; cur.forEach(function(e){ if(String(e.id||"").indexOf("fent_chk_")===0) return; var n = e.routineName || (e.activity && (e18Act(e.activity)||{}).l) || 'Entrenamiento'; rc[n] = (rc[n]||0) + 1; });
+  var rl = Object.keys(rc).map(function(n){ return {n:n, c:rc[n]}; }).sort(function(a, b){ return b.c-a.c; }).slice(0, 8);
+  /* Evolución por ejercicio (con peso o repeticiones) */
+  var exs = e18ExerciseSeries(all), keys = Object.keys(exs).filter(function(k){ return exs[k].length>=1; }).sort(function(a, b){
+    var ka = exs[a].some(function(p){ return p.kg>0; }) ? 1 : 0, kb = exs[b].some(function(p){ return p.kg>0; }) ? 1 : 0;
+    return (kb-ka) || (exs[b].length-exs[a].length); });
+  var sel = state.wkEvoEx && exs[state.wkEvoEx] ? state.wkEvoEx : keys[0];
+  return head+kpis+
+    '<div class="c18-charts">'+
+      '<div class="c18-chart"><h3>Días que entrenaste</h3><p class="sub">Más intenso cuanto más tiempo entrenaste.</p>'+cal+'</div>'+
+      '<div class="c18-chart"><h3>'+(per.n===7 ? 'Minutos por día' : 'Minutos por semana')+'</h3>'+c18Bars(bars, {h:150})+'</div>'+
+      '<div class="c18-chart is-wide"><h3>Evolución de tus ejercicios</h3>'+(keys.length ? e18EvoHTML(keys, sel, exs[sel]) : '<p class="sub">Cuando anotes ejercicios con series, repeticiones y peso, aquí verás cómo progresas.</p>')+'</div>'+
+    '</div>'+
+    '<div class="e18-cols"><div class="c18-insw"><h3>Rutinas y actividades que hiciste</h3>'+(rl.length ? '<ul class="e18-rl">'+rl.map(function(x){ var w = Math.round(x.c/rl[0].c*100); return '<li><span>'+esc(x.n)+'</span><i><b style="width:'+w+'%"></b></i><em>'+x.c+(x.c===1 ? ' vez' : ' veces')+'</em></li>'; }).join('')+'</ul>' : '<p class="sub">Sin sesiones en este periodo.</p>')+'</div>'+
+    '<div class="c18-insw"><h3>Frente al periodo anterior</h3><ul class="e18-cmp">'+
+      e18CmpRow('Días entrenados', A.days, B.days, '')+e18CmpRow('Series', A.sets, B.sets, '')+e18CmpRow('Repeticiones', A.reps, B.reps, '')+e18CmpRow('Peso total movido', Math.round(A.vol), Math.round(B.vol), ' kg')+e18CmpRow('Minutos', Math.round(A.min), Math.round(B.min), '')+
+    '</ul></div></div>'+
+  '</section>';
+};
+function e18CmpRow(l, a, b, u){
+  var d = a-b, cls = d>0 ? 'is-up' : d<0 ? 'is-down' : '';
+  return '<li><span>'+esc(l)+'</span><b>'+tvKgFmt(a)+u+'</b><em class="'+cls+'">'+(d>0 ? '▲ +' : d<0 ? '▼ ' : '')+(d ? tvKgFmt(Math.abs(d))+u : 'igual')+'</em></li>';
+}
+function e18ExerciseSeries(all){
+  var out = {};
+  all.slice().sort(function(a, b){ return String(a.date).localeCompare(String(b.date)); }).forEach(function(e){
+    (e.exercises||[]).forEach(function(x){
+      if(!x.name || x.name==="Actividad del día" || e.activity) return;
+      var L = x.setList && x.setList.length ? x.setList : null, sets = L ? L.length : (parseInt(x.sets, 10)||0);
+      var reps = L ? L.reduce(function(a, s){ return a+(+s.reps||0); }, 0) : (parseInt(x.reps, 10)||0)*sets;
+      var maxKg = L ? L.reduce(function(m, s){ return Math.max(m, +s.kg||0); }, 0) : (+x.kg||0);
+      var secs = L ? L.reduce(function(a, s){ return a+(+s.secs||0); }, 0) : (+x.secs||0)*sets;
+      if(!sets || !(reps || maxKg || secs)) return;
+      (out[x.name] = out[x.name] || []).push({d:e.date, sets:sets, reps:reps, kg:maxKg, secs:secs});
+    });
+  });
+  return out;
+}
+function e18EvoHTML(keys, sel, pts){
+  var hasKg = pts.some(function(p){ return p.kg>0; }), hasReps = pts.some(function(p){ return p.reps>0; }), metric = hasKg ? 'kg' : hasReps ? 'reps' : 'secs', last = pts.slice(-12);
+  function fmt(p){ return metric==='kg' ? tvNum(p.kg, 1)+' kg' : metric==='reps' ? p.reps+' repeticiones' : s18HM(p.secs/60).replace(/^0 min$/, p.secs+' s'); }
+  var bars = last.map(function(p){ return {v:p[metric], l:parseInt(p.d.slice(8,10),10)+'/'+parseInt(p.d.slice(5,7),10), tip:fmtDateLong(p.d)+': '+fmt(p)+' · '+p.sets+' series', tone:'good'}; });
+  var a = pts[0], b = pts[pts.length-1], diff = b[metric]-a[metric], pc = a[metric] ? Math.round(diff/a[metric]*100) : 0;
+  var msg = pts.length<2 ? 'Anota este ejercicio otra vez para ver cómo cambia.' :
+    (diff>0 ? 'Subiste de '+fmt(a)+' a '+fmt(b)+' (+'+pc+' %). ¡Vas mejorando!' :
+     diff<0 ? 'Bajaste de '+fmt(a)+' a '+fmt(b)+'. Es normal en semanas de descarga o cansancio.' : 'Te mantienes estable. Prueba subir un poco el peso o una repetición más.');
+  return '<div class="e18-evo-h"><label class="e18-evo-sel"><span>Ejercicio</span><select data-e18-evo>'+keys.map(function(k){ return '<option'+(k===sel ? ' selected' : '')+'>'+esc(k)+'</option>'; }).join('')+'</select></label>'+
+    '<p class="e18-evo-msg">'+iconSVG(diff>0 ? 'arrowUp' : 'info',14)+'<span>'+esc(msg)+'</span></p></div>'+
+    '<p class="sub">'+(metric==='kg' ? 'Peso más alto de cada sesión (kg)' : metric==='reps' ? 'Repeticiones totales de cada sesión' : 'Tiempo total de cada sesión')+'</p>'+c18Bars(bars, {h:150})+
+    '<ul class="e18-evo-t">'+last.slice().reverse().slice(0, 5).map(function(p){ return '<li><span>'+esc(fmtDateLong(p.d))+'</span><span>'+p.sets+' series</span><span>'+(p.reps ? p.reps+' reps' : p.secs ? Math.round(p.secs)+' s' : '—')+'</span><span>'+(p.kg ? tvNum(p.kg, 1)+' kg' : '—')+'</span></li>'; }).join('')+'</ul>';
+}
+
+/* ---------- Eventos ---------- */
+document.addEventListener('click', function(e){
+  var t = e.target && e.target.closest ? e.target : null; if(!t) return;
+  var b;
+  if((b = t.closest('[data-e18-go]'))){ e.preventDefault(); state.wkSubtab = b.getAttribute('data-e18-go'); if(state.activeTab!=="cuerpo" || state.cuerpoSubtab!=="ejercicios"){ state.activeTab = "cuerpo"; state.cuerpoSubtab = "ejercicios"; renderAll(); } else renderEjercicios(); window.scrollTo(0, 0); return; }
+  if((b = t.closest('[data-e18-did]'))){ var yes = b.getAttribute('data-e18-did')==="1"; e18Mark(state.selectedDate, yes); tvToast(yes ? 'Anotado. Ahora elige qué hiciste.' : 'Anotado: día de descanso.', 'ok'); renderEjercicios(); return; }
+  if(t.closest('[data-e18-free]')){ e18LogBuilder({}); return; }
+  if(t.closest('[data-e18-act]')){ e18ActModal(null); return; }
+  if((b = t.closest('[data-e18-from]'))){ e18LogBuilder({from:b.getAttribute('data-e18-from')}); return; }
+  if((b = t.closest('[data-e18-edit]'))){
+    var id = b.getAttribute('data-e18-edit'), en = (state.fisicoEntrenamientos||[]).filter(function(x){ return x.id===id; })[0]; if(!en) return;
+    if(en.activity) e18ActModal(id);
+    else if((en.exercises||[]).some(function(x){ return x.k; })) e18LogBuilder({entryId:id});
+    else if(en.routineId && tvRoutine(en.routineId)){ e18Remove(id); e18LogBuilder({from:en.routineId}); }
+    else tvToast('Este entrenamiento se registró con el reproductor y no se puede editar aquí. Puedes eliminarlo y anotarlo de nuevo.');
+    return;
+  }
+  if((b = t.closest('[data-e18-del]'))){
+    var did = b.getAttribute('data-e18-del');
+    armDangerButton(b, '¿Eliminar?', function(){ e18Remove(did); try{ gamChallengesRefresh(); }catch(err){} tvToast('Entrenamiento eliminado.', 'ok'); renderEjercicios(); });
+    return;
+  }
+  if((b = t.closest('[data-e18-per]'))){ state.wkPer = b.getAttribute('data-e18-per'); renderEjercicios(); return; }
+});
+document.addEventListener('change', function(e){
+  var s = e.target && e.target.matches && e.target.matches('[data-e18-evo]') ? e.target : null; if(!s) return;
+  state.wkEvoEx = s.value; renderEjercicios();
+});
+/* «Ya la hice» en la ficha de una rutina: se anota en Registro y se puede ajustar */
+document.addEventListener('click', function(e){
+  var b = e.target && e.target.closest ? e.target.closest('[data-wk-log]') : null; if(!b) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  var id = b.getAttribute('data-wk-log'); tvModalClose(true);
+  if(!(state.activeTab==="cuerpo" && state.cuerpoSubtab==="ejercicios")){ state.activeTab = "cuerpo"; state.cuerpoSubtab = "ejercicios"; }
+  state.wkSubtab = "registro"; renderAll();
+  setTimeout(function(){ e18LogBuilder({from:id}); }, 60);
+}, true);
+/* ==== 18 dic · Retos que se llenan ====
+   - Al aceptar un reto, la app te lleva a la sección donde se registra (Sueño › Registro,
+     Nutrición › Registro, Ejercicio › Registro, la práctica de Tareas diarias…) y muestra arriba
+     un aviso con el reto. Así queda registrado y se marca solo.
+   - Todos los retos se comprueban con lo que llenas. Los que antes eran «márcalo tú» ahora
+     miran tus datos: caminar, movilidad y yoga (Ejercicio › Registro, «Otra actividad»), agua,
+     verdura o fruta, ultraprocesados y planificar comidas (Nutrición › Registro), hora de
+     acostarte y pantallas (Sueño › Registro), relajarte antes de dormir (una meditación).
+   - También al aceptar un reto sugerido de «Mi evolución» te lleva a su sección. */
+
+/* Destino de cada plantilla: "pestaña:sección:vista" */
+var RT18_GO = {
+  c_entreno:"cuerpo:ejercicios:registro", c_caminar:"cuerpo:ejercicios:registro", c_movilidad:"cuerpo:ejercicios:registro",
+  c_fuerza:"cuerpo:ejercicios:registro", c_yoga:"cuerpo:ejercicios:registro", cw_dias:"cuerpo:ejercicios:registro", cm_medidas:"config:perfil",
+  a_registro:"cuerpo:alimentacion:registro", a_saludable:"cuerpo:alimentacion:registro", a_agua:"cuerpo:alimentacion:registro",
+  a_planifica:"cuerpo:alimentacion:registro", a_reducir:"cuerpo:alimentacion:registro", a_dieta:"cuerpo:alimentacion:registro", aw_registro:"cuerpo:alimentacion:registro",
+  d_registro:"cuerpo:sueno:registro", d_hora:"cuerpo:sueno:registro", d_pantallas:"cuerpo:sueno:registro", d_7h:"cuerpo:sueno:registro", dw_noches:"cuerpo:sueno:registro"
+};
+var RT18_WHERE = {
+  "cuerpo:ejercicios:registro":"Cuerpo › Ejercicios › Registro", "cuerpo:alimentacion:registro":"Cuerpo › Nutrición › Registro",
+  "cuerpo:sueno:registro":"Cuerpo › Sueño › Registro", "config:perfil":"Mi perfil › Tu físico", meditaciones:"Meditaciones", journal:"Mi diario",
+  comunidad:"Comunidad", "comunidad:retos":"Comunidad › Retos"
+};
+/* Comprobación de los retos que antes se marcaban a mano */
+var RT18_VERIFY = {
+  c_caminar:{fn:"act", acts:["caminar","senderismo"]},
+  c_movilidad:{fn:"act", acts:["movilidad","yoga"], groups:["Movilidad"]},
+  c_yoga:{fn:"act", acts:["yoga","movilidad"], groups:["Movilidad"]},
+  a_saludable:{fn:"nutri", field:"fruitVeg"},
+  a_agua:{fn:"agua"},
+  a_planifica:{fn:"nutri", field:"planTomorrow"},
+  a_reducir:{fn:"nutri", field:"noUltra"},
+  d_hora:{fn:"bed"},
+  d_pantallas:{fn:"screens"},
+  d_relax:{a:"meditacion"},
+  mw_colectivo:{a:"reto_colectivo"},
+  mm_iniciativa:{a:"com_publicacion"}
+};
+(function(){ RT_TEMPLATES.forEach(function(t){ if(!t.verify && RT18_VERIFY[t.id]) t.verify = JSON.parse(JSON.stringify(RT18_VERIFY[t.id])); if(RT18_GO[t.id]) t.go = RT18_GO[t.id]; }); })();
+function rt18Patch(r){
+  if(!r) return r;
+  if(RT18_GO[r.tpl]) r.go = RT18_GO[r.tpl];
+  if(!r.verify && RT18_VERIFY[r.tpl]) r.verify = JSON.parse(JSON.stringify(RT18_VERIFY[r.tpl]));
+  var v = r.verify;
+  if(v && v.fn==="agua" && !v.n){ var m = /(\d+)\s*vasos/.exec(r.title||""); v.n = m ? +m[1] : 8; }
+  if(v && v.fn==="bed" && !v.hora){ var h = /(\d{1,2}:\d{2})/.exec(r.title||""); v.hora = h ? h[1] : "23:00"; }
+  return r;
+}
+function rt18Days(r, plus){ var out = [], end = addDaysISO(r.deadline || r.date, plus||0); for(var d = r.date; d<=end; d = addDaysISO(d, 1)) out.push(d); return out; }
+var RT18_FN = {
+  act:function(r, v){
+    var hit = (state.fisicoEntrenamientos||[]).some(function(e){
+      if(!e || !e.date || e.date<r.date || e.date>(r.deadline || r.date)) return false;
+      if(e.activity && v.acts.indexOf(e.activity)>=0) return true;
+      return (v.groups||[]).length && (e.exercises||[]).some(function(x){ return v.groups.indexOf(x.group)>=0 || v.groups.indexOf(x.part)>=0; });
+    });
+    return {v:hit ? 1 : 0, goal:1};
+  },
+  agua:function(r, v){
+    var hit = rt18Days(r).some(function(d){ return (+((state.nutriLog||{})[d]||{}).water||0) >= (v.n||8); });
+    var best = rt18Days(r).reduce(function(m, d){ return Math.max(m, +((state.nutriLog||{})[d]||{}).water||0); }, 0);
+    return {v:hit ? (v.n||8) : Math.min(best, (v.n||8)), goal:v.n||8};
+  },
+  nutri:function(r, v){
+    var hit = rt18Days(r).some(function(d){ var n = state.days[d] && state.days[d].nutrition; return !!(n && n[v.field]===true); });
+    return {v:hit ? 1 : 0, goal:1};
+  },
+  bed:function(r, v){
+    var lim = s18FromNoon(s18Min(v.hora || "23:00"));
+    var hit = rt18Days(r, 1).slice(1).concat([r.date]).some(function(d){ var s = state.days[d] && state.days[d].sleep, m = s ? s18Min(s.bed) : null; return m!=null && s18FromNoon(m) <= lim; });
+    return {v:hit ? 1 : 0, goal:1};
+  },
+  screens:function(r, v){
+    var hit = rt18Days(r, 1).some(function(d){ var s = state.days[d] && state.days[d].sleep; return !!(s && s.screens===true); });
+    return {v:hit ? 1 : 0, goal:1};
+  }
+};
+var _rt18Progress = rtProgress;
+rtProgress = function(r){
+  rt18Patch(r);
+  var v = r && r.verify;
+  if(v && v.fn && RT18_FN[v.fn]) return RT18_FN[v.fn](r, v);
+  return _rt18Progress(r);
+};
+
+/* Tarjeta: dónde se registra y botón «Ir a registrarlo» */
+var _rt18Card = rtCardHTML;
+rtCardHTML = function(r, o){
+  rt18Patch(r);
+  var h = _rt18Card(r, o), where = RT18_WHERE[r.go] || rt18WhereFromGo(r.go);
+  if(where && !(o && o.compact) && (r.status==="propuesto" || r.status==="aceptado"))
+    h = h.replace(/(<footer class="rt-foot">)/, '<p class="rt18-where">'+iconSVG('edit',12)+'<span>Se registra en <b>'+esc(where)+'</b>'+(r.status==="propuesto" ? '. Al aceptarlo te llevamos ahí.' : '.')+'</span></p>$1');
+  return h.replace('<span>Comenzar reto</span>', '<span>Ir a registrarlo</span>').replace('<span>Ya lo hice</span>', '<span>Comprobar</span>');
+};
+function rt18WhereFromGo(go){
+  var p = String(go||"").split(":");
+  if(p[0]==="diario"){ var t = (DIARIO_SUBTABS||[]).filter(function(x){ return x.id===p[1]; })[0]; return 'Tareas diarias'+(t ? ' › '+t.label : ''); }
+  if(p[0]==="icp") return 'ICP';
+  return RT18_WHERE[p[0]] || '';
+}
+
+/* Navegación: rutas nuevas de Cuerpo y del perfil */
+var _rt18Go = rtGo;
+rtGo = function(go){
+  var p = String(go||"").split(":");
+  if(p[0]==="cuerpo" && p[1]==="fisico"){ p = p[2]==="medidas" ? ["config","perfil"] : ["cuerpo","ejercicios","registro"]; }
+  if(p[0]==="cuerpo" && (p[1]==="ejercicios" || p[1]==="alimentacion" || p[1]==="sueno")){
+    state.activeTab = "cuerpo"; state.cuerpoSubtab = p[1];
+    var view = p[2] || "registro";
+    if(p[1]==="ejercicios") state.wkSubtab = view; else if(p[1]==="alimentacion") state.nutriSubtab = view; else state.snSub = view;
+    renderAll(); try{ window.scrollTo(0, 0); }catch(e){} return;
+  }
+  if(p[0]==="config"){
+    tvGo("config", {configSection:p[1] || "perfil"}); try{ window.scrollTo(0, 0); }catch(e){}
+    setTimeout(function(){ var el = document.querySelector('[data-pf-card="fisico"]'); if(el) el.scrollIntoView({block:'center'}); }, 400);
+    return;
+  }
+  _rt18Go(go);
+};
+
+/* Aceptar = ir a la sección, con un aviso arriba del reto que estás haciendo */
+var _rt18Accept = rtAccept;
+rtAccept = function(id){
+  var r = rt18Patch(rtById(id)), was = r && r.status;
+  _rt18Accept(id);
+  if(r && was==="propuesto" && r.status==="aceptado" && r.go){
+    state.rt18Banner = {id:r.id, go:r.go, title:r.title};
+    tvToast('Reto aceptado. Regístralo aquí y se marca solo.', 'ok');
+    rtGo(r.go);
+  }
+};
+function rt18Here(go){
+  var p = String(go||"").split(":"), t = state.activeTab;
+  if(p[0]==="cuerpo" && p[1]==="fisico") p = ["cuerpo","ejercicios"];
+  if(p[0]!==t) return false;
+  if(t==="cuerpo") return state.cuerpoSubtab===p[1];
+  if(t==="diario") return !p[1] || state.diarioSubtab===p[1];
+  if(t==="icp") return true;
+  if(t==="config") return true;
+  return true;
+}
+var _rt18After = tvAfterRenderAll;
+tvAfterRenderAll = function(){
+  _rt18After.apply(this, arguments);
+  var b = state.rt18Banner, main = document.getElementById('main'); if(!b || !main) return;
+  var r = rtById(b.id);
+  if(!r || r.status!=="aceptado"){ state.rt18Banner = null; return; }
+  if(!rt18Here(b.go)) return;
+  if(main.querySelector('.rt18-banner')) return;
+  var p = rtProgress(r), done = p && p.v>=p.goal;
+  main.insertAdjacentHTML('afterbegin', '<div class="rt18-banner tv-span-all" role="status"><span class="rt18-banner-ic">'+iconSVG('flag',16)+'</span>'+
+    '<div><small>Reto en curso</small><b>'+esc(r.title)+'</b><p>'+(done ? 'Ya está registrado. ¡Reto cumplido!' : 'Llena aquí lo que hiciste: el reto se marca solo cuando lo registras.')+'</p></div>'+
+    '<button type="button" class="tv-iconbtn" data-rt18-x aria-label="Ocultar aviso">'+iconSVG('close',14)+'</button></div>');
+};
+document.addEventListener('click', function(e){
+  if(e.target && e.target.closest && e.target.closest('[data-rt18-x]')){ state.rt18Banner = null; var el = document.querySelector('.rt18-banner'); if(el) el.remove(); }
+});
+
+/* Retos sugeridos de «Mi evolución»: al aceptarlos, a su sección */
+var RT18_GAM_GO = {alimentacion:"cuerpo:alimentacion:registro", entrenamiento:"cuerpo:ejercicios:registro", medidas:"config:perfil", sueno:"cuerpo:sueno:registro",
+  abundancia:"diario:abundancia", gratitud:"diario:gratitud", creencias:"diario:creencias", pensamientos:"diario:creencias", talleres:"catalogo",
+  valores:"diario:valores", principios:"icp:principios", proposito:"diario:proposito", emociones:"diario:emociones", perdon:"diario:perdon",
+  visualizacion:"diario:visualizacion", capacidades:"diario:capacidades"};
+var _rt18GamAccept = gamAcceptChallenge;
+gamAcceptChallenge = function(catalogId){
+  var before = (state.gamChallenges||[]).length;
+  _rt18GamAccept(catalogId);
+  var c = (state.gamChallenges||[]).slice(before).filter(function(x){ return x.catalogId===catalogId; })[0];
+  var go = c && RT18_GAM_GO[c.category];
+  if(go){ tvToast('Reto aceptado. Regístralo aquí para que avance.', 'ok'); if(go==="catalogo") tvGo("catalogo"); else rtGo(go); }
+};
+/* ==== 18 dic · Nutrición: Registro, Recetas y Progreso ====
+   - Registro (antes «Hoy» y «Mi dieta»): el día que eliges arriba. Dos modos:
+       Básico: «¿Comiste de forma saludable?», hábitos del día y agua.
+       Detallado: cada alimento con su cantidad (se puede cambiar: ½ taza, 1½, gramos…), calorías,
+       macros y agua del día. Debajo, tus últimos días para abrir cualquiera.
+   - Recetas: recetas por categoría, planes diarios, retos de alimentación (conviertes un plan o un
+     hábito en un reto personal), tu plan a medida y consejos.
+   - Progreso (día, semana o mes): qué comes más, días saludables, grupos de alimentos, qué te puede
+     faltar, qué mejorar, agua y calorías.
+   Datos: nutritionLog (igual que antes), days/<fecha>.nutrition (healthy, note y ahora fruitVeg,
+   noUltra, planTomorrow) y settings.profile (nutriMode, nutriRetos). */
+
+TV_NUTRI_TABS.length = 0;
+TV_NUTRI_TABS.push({id:"registro", label:"Registro", icon:"edit"}, {id:"recetas", label:"Recetas", icon:"utensils"}, {id:"progreso", label:"Progreso", icon:"chart"});
+var N18_REC = [{id:"recetas", label:"Recetas"}, {id:"planes", label:"Planes diarios"}, {id:"retos", label:"Retos"}, {id:"dieta", label:"Mi plan a medida"}, {id:"consejos", label:"Consejos"}];
+var N18_HABITS = [
+  {k:"fruitVeg", l:"Comí verdura o fruta en cada comida", icon:"leaf"},
+  {k:"noUltra", l:"Sin ultraprocesados ni refrescos", icon:"check"},
+  {k:"planTomorrow", l:"Planifiqué lo que comeré mañana", icon:"calendar"}
+];
+function n18Prof(){ return (state.settings && state.settings.profile) || {}; }
+function n18SaveProf(patch){ saveSettingsSection('profile', Object.assign({}, n18Prof(), patch)); }
+function n18Mode(){
+  var m = n18Prof().nutriMode; if(m==="basico" || m==="detallado") return m;
+  var hasLog = Object.keys(state.nutriLog||{}).some(function(d){ var x = state.nutriLog[d]; return x && x.items && x.items.length; });
+  return (hasLog || tvNivel()==="avanzado" || tvNivel()==="intermedio") ? "detallado" : "basico";
+}
+function n18Nut(d){ return (state.days[d] && state.days[d].nutrition) || {}; }
+
+/* ---------- Render ---------- */
+renderAlimentacion = function(){
+  var head = tvBodyHeadHTML("alimentacion", "Mi nutrición", "1512621776951-a57141f2eefd");
+  var v = state.nutriSubtab || "registro";
+  if(v==="planes" || v==="dieta" || v==="consejos"){ state.n18Rec = v; v = "recetas"; }
+  if(v!=="recetas" && v!=="progreso") v = "registro";
+  state.nutriSubtab = v;
+  var html = head + tvBodyTabsHTML(TV_NUTRI_TABS, v, "data-nutri-sub");
+  html += v==="recetas" ? n18RecHTML() : v==="progreso" ? n18ProgHTML() : n18RegHTML();
+  $("#main").innerHTML = html;
+  tvWireNutri();
+  if(v==="recetas" && (state.n18Rec==="dieta")) tvDietAfterRender();
+  if(v==="registro") tvMorph($("#main"));
+};
+
+/* ---------- Registro ---------- */
+function n18RegHTML(){
+  var d = state.selectedDate, mode = n18Mode(), nut = n18Nut(d);
+  var html = '<section class="card n18-reg-h tv-span-all"><div><h2>Registro del '+esc(fmtDateLong(d))+'</h2><p class="sub">Lo que comiste y bebiste ese día. Usa las flechas de arriba para ver o llenar otro día.</p></div>'+
+    '<div class="n18-mode"><span>Modo</span><div class="tv-seg2 sm" role="radiogroup" aria-label="Modo de registro">'+
+      '<button type="button" role="radio" class="'+(mode==="basico" ? 'active' : '')+'" aria-checked="'+(mode==="basico")+'" data-n18-mode="basico">Básico</button>'+
+      '<button type="button" role="radio" class="'+(mode==="detallado" ? 'active' : '')+'" aria-checked="'+(mode==="detallado")+'" data-n18-mode="detallado">Detallado</button></div>'+
+      '<small>'+(mode==="basico" ? 'Solo marcas si comiste sano. Rápido.' : 'Cada alimento con su cantidad y sus calorías.')+'</small></div></section>';
+  if(mode==="detallado") html += n18DetailHTML(d);
+  html += n18HabitsHTML(d, nut, mode);
+  html += n18HistoryHTML(d);
+  html += '<p class="tv-body-note tv-span-all">'+iconSVG('info',13)+'<span>Orientación general: no sustituye el consejo de un profesional sanitario o dietista-nutricionista. Si tienes una condición médica, estás embarazada o tu relación con la comida te genera malestar, consulta antes de cambiar tu alimentación.</span></p>';
+  return html;
+}
+function n18WaterHTML(d){
+  var t = tvNutriTargets(), cups = t ? t.water : 8, water = Math.min(tvNutriDay(d).water||0, 30);
+  return '<div class="tv-water n18-water"><div class="tv-water-head"><span>'+iconSVG('drop',15)+'Agua</span><small><b>'+water+'</b> de '+cups+' vasos · '+tvNum(water*0.25, 2)+' L</small></div>'+
+    '<div class="tv-water-cups" role="group" aria-label="Vasos de agua" data-morph="nutri-water" data-morph-kind="cups" data-morph-to="'+water+'">'+
+    Array.apply(null, {length:Math.max(cups, water)}).map(function(_, i){ return '<button type="button" class="tv-cup'+(i<water?' on':'')+'" data-nutri-water="'+(i+1)+'" aria-label="'+(i+1)+(i ? ' vasos' : ' vaso')+'" aria-pressed="'+(i<water)+'"><i></i></button>'; }).join('')+
+    (water>=cups ? '<button type="button" class="tv-cup-add" data-nutri-water="'+(water+1)+'" data-add="1" aria-label="Añadir otro vaso">'+iconSVG('plus',14)+'</button>' : '')+'</div></div>';
+}
+function n18DetailHTML(d){
+  var p = tvNutriProfile(), t = tvNutriTargets(p), day = tvNutriDay(d), tot = tvNutriTotals(day), fib = day.items.reduce(function(a, it){ return a+(+it.fib||0); }, 0);
+  var html = '';
+  if(!t) html += '<div class="card tv-nutri-setup tv-span-all"><span class="tv-nutri-setup-ic">'+iconSVG('target',22)+'</span><div><h2>Calcula tus objetivos</h2><p class="sub">Con tu sexo, edad, altura, peso y actividad calculamos tus calorías y macros de cada día.</p></div><button type="button" class="btn primary" data-nutri-profile>'+iconSVG('sliders',14)+'<span>Calcular</span></button></div>';
+  var left = t ? t.kcal - tot.kcal : 0;
+  html += '<div class="card tv-nutri-day n18-day">'+
+    '<div class="tv-chart-card-head"><div><h2>Resumen del día</h2><p class="sub">'+(t ? 'Objetivo: '+t.kcal+' kcal · '+(TV_NGOALS[p.goal]||TV_NGOALS.mantener).l : 'Sin objetivos todavía')+'</p></div><button type="button" class="btn" data-nutri-profile>'+iconSVG('sliders',14)+'<span>Mis objetivos</span></button></div>'+
+    '<div class="tv-nutri-main">'+tvKcalRingHTML(tot.kcal, t ? t.kcal : 0)+
+      '<div class="tv-nutri-macros">'+tvMacroRowHTML('p', 'Proteína', tot.p, t && t.p)+tvMacroRowHTML('c', 'Hidratos', tot.c, t && t.c)+tvMacroRowHTML('f', 'Grasa', tot.f, t && t.f)+
+        (fib ? '<p class="n18-fib">Fibra: <b>'+tvNum(fib, 1)+' g</b> de 25 g recomendados</p>' : '')+'</div>'+
+    '</div>'+
+    (t ? '<p class="tv-nutri-left">'+(left>=0 ? 'Te quedan <b>'+Math.round(left)+'</b> kcal para '+esc(tvDayLabel(d))+'.' : 'Llevas <b>'+Math.round(-left)+'</b> kcal por encima de tu objetivo.')+'</p>' : '')+
+    n18WaterHTML(d)+
+  '</div>';
+  html += tvDietTodayTasksHTML();
+  var groups = TV_MEAL_ORDER.map(function(m){ return {m:m, items:day.items.filter(function(it){ return (TV_MEAL_SHORT[it.meal] ? it.meal : "snack")===m; })}; });
+  html += '<div class="card tv-nutri-meals n18-meals"><div class="tv-chart-card-head"><div><h2>Lo que comiste</h2><p class="sub">'+(day.items.length ? day.items.length+(day.items.length===1 ? ' alimento' : ' alimentos')+' · '+Math.round(tot.kcal)+' kcal en total' : 'Añade cada comida con sus alimentos y cantidades')+'</p></div><button type="button" class="btn primary" data-mc-open="'+tvMealNow()+'">'+iconSVG('plus',14)+'<span>Añadir</span></button></div>'+
+    groups.map(function(g){
+      var sub = g.items.reduce(function(a, it){ return a + (+it.kcal||0); }, 0), nm = TV_MEAL_SHORT[g.m];
+      return '<div class="tv-meal-group'+(g.items.length ? '' : ' is-empty')+'"><div class="tv-meal-head"><span>'+esc(nm)+'</span>'+(g.items.length ? '<b>'+Math.round(sub)+' kcal</b>' : '')+
+        '<button type="button" class="tv-meal-add" data-mc-open="'+g.m+'" aria-label="Añadir: '+esc(nm)+'">'+iconSVG('plus',13)+'<span>Añadir</span></button></div>'+
+        (g.items.length ? '<ul class="tv-food-list">'+g.items.map(function(it){
+          var r = it.recipeId ? tvRecipe(it.recipeId) : null;
+          return '<li>'+(r ? tvPhHTML(r.photo, 160, 'utensils', TV_MEAL_GRAD[g.m], 'tv-food-ph') : '<span class="tv-ph is-nophoto tv-food-ph" style="background:'+TV_MEAL_GRAD[g.m]+'">'+iconSVG('utensils',16)+'</span>')+
+            '<div class="tv-food-main"><b>'+esc(it.name)+'</b><small>'+(it.qtyLabel ? '<span class="tv-food-qty">'+esc(it.qtyLabel)+'</span> · ' : '')+'P '+Math.round(it.p)+' g · H '+Math.round(it.c)+' g · G '+Math.round(it.f)+' g</small></div>'+
+            '<span class="tv-food-kcal">'+Math.round(it.kcal)+'<small> kcal</small></span>'+
+            '<button type="button" class="tv-iconbtn" data-n18-qty="'+esc(it.id)+'" aria-label="Cambiar la cantidad de '+esc(it.name)+'">'+iconSVG('edit',14)+'</button>'+
+            '<button type="button" class="tv-iconbtn" data-nutri-del="'+esc(it.id)+'" aria-label="Quitar '+esc(it.name)+'">'+iconSVG('trash',14)+'</button></li>';
+        }).join('')+'</ul>' : '')+'</div>';
+    }).join('')+
+    (day.items.length ? '' : '<p class="tv-meal-empty-note">También puedes <button type="button" class="tv-link" data-n18-rec="recetas">elegir una receta</button> o <button type="button" class="tv-link" data-n18-rec="planes">usar un plan del día</button>.</p>')+
+  '</div>';
+  return html;
+}
+function n18HabitsHTML(d, nut, mode){
+  var h = nut.healthy;
+  return '<section class="card n18-hab'+(mode==="basico" ? ' is-basic' : '')+'">'+
+    '<h2>'+(mode==="basico" ? '¿Comiste de forma saludable?' : '¿Cómo comiste?')+'</h2><p class="sub">Tu valoración del día, más allá de los números.</p>'+
+    '<div class="n18-yn" role="radiogroup" aria-label="¿Comiste de forma saludable?">'+
+      '<button type="button" role="radio" class="is-yes'+(h===true ? ' is-on' : '')+'" aria-checked="'+(h===true)+'" data-n18-healthy="1">'+iconSVG('check',16)+'<span>Sí, comí sano</span></button>'+
+      '<button type="button" role="radio" class="is-no'+(h===false ? ' is-on' : '')+'" aria-checked="'+(h===false)+'" data-n18-healthy="0">'+iconSVG('close',15)+'<span>No esta vez</span></button></div>'+
+    '<p class="n18-lbl">Hábitos del día</p><ul class="n18-checks">'+N18_HABITS.map(function(x){
+      var on = nut[x.k]===true;
+      return '<li><button type="button" class="n18-check'+(on ? ' is-on' : '')+'" aria-pressed="'+on+'" data-n18-hab="'+x.k+'"><span class="n18-box" aria-hidden="true">'+iconSVG('check',12)+'</span><span>'+esc(x.l)+'</span></button></li>';
+    }).join('')+'</ul>'+
+    (mode==="basico" ? n18WaterHTML(d) : '')+
+    '<label class="field n18-note">Notas (qué pasó, qué harás distinto)<textarea id="food-note" rows="3" placeholder="Opcional">'+esc(nut.note||'')+'</textarea></label>'+
+  '</section>';
+}
+function n18HistoryHTML(d){
+  var rows = [], t = tvNutriTargets(), cups = t ? t.water : 8;
+  for(var i=0; i<10; i++){
+    var k = addDaysISO(d, -i), day = tvNutriDay(k), tot = tvNutriTotals(day), n = n18Nut(k), has = day.items.length || day.water || typeof n.healthy==="boolean";
+    rows.push('<li><button type="button" class="n18-hist'+(k===d ? ' is-on' : '')+(has ? '' : ' is-empty')+'" data-n18-day="'+k+'">'+
+      '<span class="n18-hist-d"><b>'+esc(fmtDateLong(k))+'</b><small>'+(has ? (day.items.length ? day.items.length+(day.items.length===1 ? ' alimento' : ' alimentos') : 'Registro básico') : 'Sin registro')+'</small></span>'+
+      '<span class="n18-hist-k">'+(day.items.length ? '<b>'+Math.round(tot.kcal)+'</b> kcal' : '—')+'</span>'+
+      '<span class="n18-hist-w'+(day.water>=cups ? ' is-ok' : '')+'">'+iconSVG('drop',12)+(day.water||0)+'/'+cups+'</span>'+
+      '<span class="n18-hist-s '+(n.healthy===true ? 'is-yes' : n.healthy===false ? 'is-no' : '')+'">'+(n.healthy===true ? 'Sano' : n.healthy===false ? 'No sano' : '—')+'</span>'+
+    '</button></li>');
+  }
+  return '<section class="card n18-histc"><h2>Tus días</h2><p class="sub">Toca un día para ver todo lo que comiste.</p><ul class="n18-histl">'+rows.join('')+'</ul></section>';
+}
+
+/* Cambiar la cantidad de algo ya registrado: se abre «¿Qué comiste?» con ese alimento */
+var _n18MCSave = tvMCSave;
+tvMCSave = function(){
+  if(tvMC && tvMC.replaceId){
+    var d = tvMC.date, day = tvNutriDay(d), id = tvMC.replaceId;
+    day.items = day.items.filter(function(x){ return x.id!==id; }); tvNutriSaveDay(d, day);
+  }
+  return _n18MCSave.apply(this, arguments);
+};
+function n18EditQty(id){
+  var d = state.selectedDate, it = tvNutriDay(d).items.filter(function(x){ return x.id===id; })[0]; if(!it) return;
+  tvMealComposer({meal:it.meal});
+  if(!tvMC) return;
+  tvMC.replaceId = id;
+  tvMC.items.push(tvMCFromLogged(it));
+  tvMCRenderPlate();
+  var h = document.querySelector('#tv-mc .tv-mc-head h2'); if(h) h.textContent = 'Cambiar la cantidad';
+  var inp = document.querySelector('[data-mc-qty]'); if(inp) setTimeout(function(){ try{ inp.focus(); inp.select(); }catch(e){} }, 120);
+}
+/* Cantidades rápidas en el plato: ½, 1, 1½, 2 (en la unidad elegida) */
+var _n18Plate = tvMCPlateItemHTML;
+tvMCPlateItemHTML = function(it){
+  var h = _n18Plate(it);
+  if(it.mode==="g" && it.per!=="unit") return h.replace('</li>', '<div class="n18-qq" role="group" aria-label="Cantidades rápidas">'+[50,100,150,200].map(function(g){ return '<button type="button" data-n18-qq="'+it.key+'|'+g+'"'+(Math.round(it.qty)===g ? ' class="is-on"' : '')+'>'+g+' g</button>'; }).join('')+'</div></li>');
+  return h.replace('</li>', '<div class="n18-qq" role="group" aria-label="Cantidades rápidas">'+[0.5,1,1.5,2].map(function(q){ return '<button type="button" data-n18-qq="'+it.key+'|'+q+'"'+(it.qty===q ? ' class="is-on"' : '')+'>'+tvServLabel(q)+'</button>'; }).join('')+'</div></li>');
+};
+document.addEventListener('click', function(e){
+  var b = e.target && e.target.closest ? e.target.closest('[data-n18-qq]') : null; if(!b || !tvMC) return;
+  e.preventDefault(); e.stopPropagation();
+  var p = b.getAttribute('data-n18-qq').split('|'), it = tvMCItem(p[0]); if(!it) return;
+  it.qty = parseFloat(p[1]); tvMCRenderPlate();
+}, true);
+
+/* ---------- Recetas, planes, retos, plan a medida y consejos ---------- */
+function n18RecHTML(){
+  var sub = state.n18Rec || "recetas", locked = !tvPlanKeyAllowed("cuerpo/planes"), lockedDiet = !tvPlanKeyAllowed("cuerpo/dieta");
+  var html = '<div class="n18-recnav tv-span-all"><div class="tv-chip-row" role="tablist" aria-label="Recetas y planes">'+N18_REC.map(function(o){
+    var on = o.id===sub;
+    return '<button type="button" role="tab" class="tv-chip'+(on ? ' active' : '')+'" aria-selected="'+on+'" data-n18-rec="'+o.id+'">'+esc(o.label)+'</button>';
+  }).join('')+'</div></div>';
+  if(sub==="planes") html += locked ? tvInlineLockHTML("Los planes de comidas") : (n18PlanCardHTML() + tvNutriPlansHTML());
+  else if(sub==="retos") html += n18RetosHTML();
+  else if(sub==="dieta") html += lockedDiet ? tvInlineLockHTML("Las dietas personalizadas", "Con Pro creas tus dietas con el cálculo de calorías, proteína, hidratos y grasa, y cada comida cuenta en tus tareas del día.") : tvNutriDietHTML();
+  else if(sub==="consejos") html += tvNutriTipsHTML();
+  else html += locked ? tvInlineLockHTML("Las recetas") : tvNutriRecipesHTML();
+  return html;
+}
+/* El plan de tu programa (sin la pregunta: eso va en Registro) */
+function n18PlanCardHTML(){
+  var h = p10AlHTML();
+  return h.replace(/<div class="p10-ask">[\s\S]*?<\/div><\/div>/, '<div class="e18-plan-cta"><span>'+iconSVG('calendar',15)+'¿Ya comiste hoy? Anótalo en tu registro.</span><button type="button" class="btn" data-nutri-sub="registro">'+iconSVG('edit',14)+'<span>Ir a Registro</span></button></div>');
+}
+
+/* Retos de alimentación */
+var N18_RETO_KINDS = {
+  plan:{l:"Seguir un plan", icon:"list", d:"Usa el plan cada día desde Recetas › Planes diarios («Usar este plan»)."},
+  agua:{l:"Agua cada día", icon:"drop", d:"Llega a tus vasos de agua del día en Registro."},
+  verdura:{l:"Verdura o fruta en cada comida", icon:"leaf", d:"Marca el hábito en Registro."},
+  ultra:{l:"Sin ultraprocesados", icon:"check", d:"Marca «Sin ultraprocesados ni refrescos» en Registro."},
+  registro:{l:"Registrar todo lo que como", icon:"edit", d:"Registra tus comidas en el modo detallado."}
+};
+function n18Retos(){ return Array.isArray(n18Prof().nutriRetos) ? n18Prof().nutriRetos : []; }
+function n18RetoDayOk(r, d){
+  var day = tvNutriDay(d), n = n18Nut(d), t = tvNutriTargets();
+  if(r.kind==="plan") return day.items.some(function(it){ return it.plan===r.planId; });
+  if(r.kind==="agua") return (day.water||0) >= (t ? t.water : 8);
+  if(r.kind==="verdura") return n.fruitVeg===true;
+  if(r.kind==="ultra") return n.noUltra===true;
+  if(r.kind==="registro") return day.items.length>0;
+  return false;
+}
+function n18RetoProg(r){
+  var ok = 0, cells = [], today = todayISO();
+  for(var i=0; i<r.days; i++){ var d = addDaysISO(r.start, i), y = n18RetoDayOk(r, d); if(y) ok++; cells.push({d:d, ok:y, future:d>today || (d===today && !y)}); }
+  return {ok:ok, cells:cells, end:addDaysISO(r.start, r.days-1), done:ok>=r.days};
+}
+function n18RetoTitle(r){
+  if(r.kind==="plan"){ var pl = TV_DIET_PLANS.filter(function(x){ return x.id===r.planId; })[0]; return r.days+' días con el plan '+(pl ? pl.name : ''); }
+  return r.days+' días: '+((N18_RETO_KINDS[r.kind]||{}).l || 'Reto').toLowerCase();
+}
+function n18RetosHTML(){
+  var list = n18Retos().filter(function(r){ return r.status!=="abandonado"; }), plans = TV_DIET_PLANS;
+  var act = list.length ? '<section class="card n18-ract tv-span-all"><h2>Tus retos de alimentación</h2><ul>'+list.map(function(r){
+      var p = n18RetoProg(r), K = N18_RETO_KINDS[r.kind] || {}, pct = Math.round(p.ok/r.days*100);
+      return '<li class="n18-reto'+(p.done ? ' is-done' : '')+'"><div class="n18-reto-h"><span class="n18-reto-ic">'+iconSVG(K.icon || 'flag',16)+'</span>'+
+        '<div><b>'+esc(n18RetoTitle(r))+'</b><small>Del '+esc(fmtDateLong(r.start))+' al '+esc(fmtDateLong(p.end))+' · '+esc(K.d || '')+'</small></div>'+
+        '<span class="n18-reto-n"><b>'+p.ok+'</b> de '+r.days+'</span></div>'+
+        '<div class="n18-reto-bar"><i style="width:'+pct+'%"></i></div>'+
+        '<div class="n18-reto-days">'+p.cells.map(function(c){ return '<span class="'+(c.ok ? 'is-ok' : c.future ? 'is-fut' : 'is-miss')+'" title="'+esc(fmtDateLong(c.d))+'"></span>'; }).join('')+'</div>'+
+        '<div class="n18-reto-f">'+(p.done ? '<span class="n18-reto-win">'+iconSVG('trophy',14)+'¡Reto cumplido!</span>' : '<button type="button" class="btn primary" data-nutri-sub="registro">'+iconSVG('edit',14)+'<span>Registrar hoy</span></button>')+
+        '<button type="button" class="btn ghost" data-n18-rdel="'+esc(r.id)+'">'+(p.done ? 'Quitar' : 'Abandonar')+'</button></div></li>';
+    }).join('')+'</ul></section>' : '';
+  return act+
+    '<section class="card n18-rnew tv-span-all"><h2>Crea un reto personal</h2><p class="sub">Elige un plan o un hábito y cuántos días quieres sostenerlo. El reto avanza solo con lo que registras.</p>'+
+      '<div class="n18-rform">'+
+        '<label class="field">Reto<select id="n18-rk">'+Object.keys(N18_RETO_KINDS).map(function(k){ return '<option value="'+k+'">'+esc(N18_RETO_KINDS[k].l)+'</option>'; }).join('')+'</select></label>'+
+        '<label class="field" id="n18-rp-w">Plan<select id="n18-rp">'+plans.map(function(p){ return '<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>'; }).join('')+'</select></label>'+
+        '<label class="field">Días<select id="n18-rd">'+[7,14,21,30].map(function(n){ return '<option value="'+n+'"'+(n===7 ? ' selected' : '')+'>'+n+' días</option>'; }).join('')+'</select></label>'+
+        '<button type="button" class="btn primary" data-n18-rnew>'+iconSVG('flag',14)+'<span>Empezar reto</span></button>'+
+      '</div></section>';
+}
+
+/* ---------- Progreso ---------- */
+var N18_GROUPS = {
+  ver:{l:"Verduras", rec:1, w:["lechuga","tomate","zanahoria","brocoli","espinaca","cebolla","pepino","calabacin","ahuyama","verdura","ensalada","repollo","pimenton","pimiento","champinon","berenjena","apio","acelga","coliflor","habichuela","judia verde","remolacha","rabano","alcachofa","esparrago","calabaza","col "]},
+  fru:{l:"Frutas", rec:1, w:["manzana","pera","banano","banana","naranja","mandarina","fresa","uva","pina","papaya","mango","sandia","melon","kiwi","mora","guayaba","maracuya","lulo","fruta","arandano","durazno","melocoton","cereza","granadilla","pitahaya","feijoa","guanabana","ciruela"]},
+  prot:{l:"Proteínas", rec:1, w:["pollo","pechuga","carne","res","ternera","cerdo","pescado","atun","salmon","huevo","pavo","jamon","tofu","camaron","gamba","lomo","merluza","tilapia","sardina","bacalao","proteina"]},
+  cer:{l:"Cereales y tubérculos", rec:1, w:["arroz","pan","pasta","avena","arepa","tortilla","papa","patata","yuca","maiz","quinoa","cereal","granola","platano","mazorca","cuscus","espagueti","macarron"]},
+  lact:{l:"Lácteos", rec:0.7, w:["leche","yogur","queso","kumis","kefir","cuajada","requeson"]},
+  leg:{l:"Legumbres", rec:0.43, w:["lenteja","frijol","garbanzo","alubia","arveja","haba","soya","soja","judion"]},
+  gra:{l:"Grasas buenas y frutos secos", rec:0, w:["aceite de oliva","aguacate","nuez","almendra","mani","cacahuete","semilla","chia","linaza","pistacho","avellana","palta"]},
+  ultra:{l:"Ultraprocesados y dulces", rec:-1, w:["gaseosa","refresco","galleta","chocolate","dulce","pastel","bolleria","papas fritas","patatas fritas","salchicha","hamburguesa","pizza","helado","azucar","golosina","chuchería","nugget","embutido","snack","donut","cola "]}
+};
+function n18Groups(it){
+  var name = " "+tvFoodNorm(it.name)+" ", out = [];
+  var ref = it.ref || (it.src && it.src.ref) || "";
+  if(ref && !/^db:|^recipe:|^manual/.test(ref)){ var f = tvFoodsAll().filter(function(x){ return x.id===ref; })[0]; var map = {ver:"ver", fru:"fru", prot:"prot", cer:"cer", lact:"lact", leg:"leg", gra:"gra"}; if(f && map[f.cat]) out.push(map[f.cat]); }
+  Object.keys(N18_GROUPS).forEach(function(g){ if(out.indexOf(g)<0 && N18_GROUPS[g].w.some(function(w){ return name.indexOf(w)>=0; })) out.push(g); });
+  if(it.recipeId){ var r = tvRecipe(it.recipeId); if(r) (r.ing||[]).forEach(function(x){ var n = " "+tvFoodNorm(x)+" "; Object.keys(N18_GROUPS).forEach(function(g){ if(g!=="ultra" && out.indexOf(g)<0 && N18_GROUPS[g].w.some(function(w){ return n.indexOf(w)>=0; })) out.push(g); }); }); }
+  return out;
+}
+function n18Stats(days){
+  var t = tvNutriTargets(), o = {days:days.length, logged:0, rated:0, healthy:0, kcal:0, p:0, c:0, f:0, fib:0, fibDays:0, water:0, waterDays:0, foods:{}, groups:{}, hab:{fruitVeg:0, noUltra:0, planTomorrow:0}, habDays:0, waterGoal:t ? t.water : 8, t:t, perDay:[]};
+  days.forEach(function(d){
+    var day = tvNutriDay(d), n = n18Nut(d), tot = tvNutriTotals(day), gseen = {};
+    if(day.items.length){ o.logged++; o.kcal += tot.kcal; o.p += tot.p; o.c += tot.c; o.f += tot.f;
+      var fb = day.items.reduce(function(a, it){ return a+(+it.fib||0); }, 0); if(fb){ o.fib += fb; o.fibDays++; }
+      day.items.forEach(function(it){ var k = String(it.name||"").replace(/\s*\(.*?\)\s*$/, "").replace(/ ×.*$/, ""); o.foods[k] = (o.foods[k]||0) + 1; n18Groups(it).forEach(function(g){ gseen[g] = 1; }); });
+      Object.keys(gseen).forEach(function(g){ o.groups[g] = (o.groups[g]||0) + 1; });
+    }
+    if(day.water){ o.water += day.water; o.waterDays++; }
+    if(typeof n.healthy==="boolean"){ o.rated++; if(n.healthy) o.healthy++; }
+    var anyHab = false; N18_HABITS.forEach(function(h){ if(n[h.k]===true){ o.hab[h.k]++; anyHab = true; } }); if(anyHab || typeof n.healthy==="boolean") o.habDays++;
+    o.perDay.push({d:d, kcal:tot.kcal, water:day.water||0, healthy:n.healthy, items:day.items.length});
+  });
+  return o;
+}
+function n18ProgHTML(){
+  var p = state.n18Per || "semana", end = state.selectedDate, days = c18Range(p, end), s = n18Stats(days), t = s.t;
+  var head = '<section class="card c18-prog n18-prog tv-span-all"><div class="c18-ph"><div><h2>Cómo te estás alimentando</h2><p class="sub">'+esc(c18RangeLabel(p, end))+'</p></div>'+c18PeriodHTML('data-n18-per', p, 'Periodo')+'</div>';
+  if(!s.logged && !s.rated && !s.waterDays) return head+c18Empty('utensils', 'Aún no hay registros en este periodo', 'Registra lo que comes (básico o detallado) y tu agua para ver aquí qué haces bien y qué puedes mejorar.', '<button type="button" class="btn primary" data-nutri-sub="registro">'+iconSVG('edit',14)+'<span>Ir a Registro</span></button>')+'</section>';
+  var avgK = s.logged ? s.kcal/s.logged : null, avgP = s.logged ? s.p/s.logged : null, avgW = s.days ? s.water/s.days : 0, hp = s.rated ? Math.round(s.healthy/s.rated*100) : null;
+  var kpis = '<div class="c18-kpis">'+
+    c18Kpi('Días saludables', hp!=null ? hp+' %' : '—', s.rated ? s.healthy+' de '+s.rated+' días valorados' : 'Valora tus días en Registro', 'check', hp==null ? '' : hp>=70 ? 'good' : hp>=40 ? 'mid' : 'low')+
+    c18Kpi('Calorías', avgK!=null ? Math.round(avgK)+'<small> kcal/día</small>' : '—', avgK!=null && t ? 'Objetivo: '+t.kcal+' kcal' : (s.logged ? '' : 'Usa el modo detallado'), 'flame', avgK!=null && t ? (Math.abs(avgK-t.kcal)/t.kcal<=0.12 ? 'good' : Math.abs(avgK-t.kcal)/t.kcal<=0.25 ? 'mid' : 'low') : '')+
+    c18Kpi('Proteína', avgP!=null ? Math.round(avgP)+'<small> g/día</small>' : '—', avgP!=null && t ? 'Objetivo: '+t.p+' g' : '', 'dumbbell', avgP!=null && t ? (avgP>=t.p*0.85 ? 'good' : avgP>=t.p*0.6 ? 'mid' : 'low') : '')+
+    c18Kpi('Agua', tvNum(avgW, 1)+'<small> vasos/día</small>', 'Objetivo: '+s.waterGoal+' vasos', 'drop', avgW>=s.waterGoal*0.9 ? 'good' : avgW>=s.waterGoal*0.6 ? 'mid' : 'low')+
+    c18Kpi('Días registrados', s.logged+'<small> de '+s.days+'</small>', 'Con alimentos y cantidades', 'calendar')+
+    c18Kpi('Verdura o fruta', s.habDays ? Math.round(s.hab.fruitVeg/s.habDays*100)+' %' : '—', s.habDays ? 'de los días que marcaste' : 'Marca el hábito en Registro', 'leaf', s.habDays ? (s.hab.fruitVeg/s.habDays>=0.7 ? 'good' : 'mid') : '')+
+  '</div>';
+  if(p==="dia") return head+kpis+n18DayDetailHTML(end, s)+'<div class="c18-insw"><h3>Para mejorar</h3>'+c18Insights(n18Insights(s, p))+'</div></section>';
+  var kBars = s.perDay.map(function(x){ return {v:x.kcal, l:c18DayLabel(x.d, p), tip:fmtDateLong(x.d)+': '+Math.round(x.kcal)+' kcal', tone:x.healthy===true ? 'good' : x.healthy===false ? 'low' : ''}; });
+  var wBars = s.perDay.map(function(x){ return {v:x.water, l:c18DayLabel(x.d, p), tip:fmtDateLong(x.d)+': '+x.water+' vasos', tone:x.water>=s.waterGoal ? 'water-ok' : 'water'}; });
+  var foods = Object.keys(s.foods).map(function(k){ return {n:k, c:s.foods[k]}; }).sort(function(a, b){ return b.c-a.c; }).slice(0, 8);
+  var gl = Object.keys(N18_GROUPS).map(function(g){ return {g:g, n:s.groups[g]||0}; });
+  return head+kpis+
+    '<div class="c18-charts">'+
+      '<div class="c18-chart"><h3>Calorías por día</h3>'+(s.logged ? c18Bars(kBars, {max:Math.max(t ? t.kcal*1.25 : 0, Math.max.apply(null, kBars.map(function(b){ return b.v; }))) || 1, goal:t ? t.kcal : null, goalLabel:t ? t.kcal+' kcal' : ''}) : '<p class="sub">Usa el modo detallado para ver tus calorías.</p>')+'</div>'+
+      '<div class="c18-chart"><h3>Agua por día</h3>'+c18Bars(wBars, {max:Math.max(s.waterGoal+2, Math.max.apply(null, wBars.map(function(b){ return b.v; }))), goal:s.waterGoal, goalLabel:s.waterGoal+' vasos'})+'</div>'+
+      (s.logged ? '<div class="c18-chart"><h3>Reparto de tus calorías</h3>'+tvDonutHTML(tvMacroParts({p:s.p, c:s.c, f:s.f}), Math.round(s.kcal/s.logged), 'kcal/día', 'n18per-'+p)+'</div>' : '')+
+      (s.logged ? '<div class="c18-chart"><h3>Grupos de alimentos</h3><p class="sub">En cuántos de tus '+s.logged+' días registrados apareció cada grupo.</p>'+n18GroupsHTML(gl, s.logged)+'</div>' : '')+
+      (foods.length ? '<div class="c18-chart is-wide"><h3>Lo que más comes</h3><ul class="e18-rl n18-top">'+foods.map(function(x){ return '<li><span>'+esc(x.n)+'</span><i><b style="width:'+Math.round(x.c/foods[0].c*100)+'%"></b></i><em>'+x.c+(x.c===1 ? ' vez' : ' veces')+'</em></li>'; }).join('')+'</ul></div>' : '')+
+    '</div>'+
+    '<div class="c18-insw"><h3>Qué haces bien y qué mejorar</h3>'+c18Insights(n18Insights(s, p))+'</div>'+
+  '</section>';
+}
+function n18GroupsHTML(gl, logged){
+  return '<ul class="n18-groups">'+gl.map(function(x){
+    var G = N18_GROUPS[x.g], pct = logged ? Math.round(x.n/logged*100) : 0, need = G.rec>0 ? Math.round(G.rec*100) : null;
+    var tone = G.rec<0 ? (pct>40 ? 'low' : pct>15 ? 'mid' : 'good') : need==null ? '' : (pct>=need ? 'good' : pct>=need/2 ? 'mid' : 'low');
+    return '<li class="is-'+(tone || 'none')+'"><span>'+esc(G.l)+'</span><i><b style="width:'+pct+'%"></b>'+(need ? '<em style="left:'+need+'%" title="Recomendado"></em>' : '')+'</i><small>'+x.n+' '+(x.n===1 ? 'día' : 'días')+'</small></li>';
+  }).join('')+'</ul><p class="n18-gnote">La marca indica lo recomendado: verduras, frutas, proteínas y cereales cada día; lácteos casi a diario; legumbres 3 veces por semana.</p>';
+}
+function n18DayDetailHTML(d, s){
+  var day = tvNutriDay(d), n = n18Nut(d);
+  return '<div class="n18-dd"><h3>Lo que comiste el '+esc(fmtDateLong(d))+'</h3>'+
+    (day.items.length ? '<ul class="n18-ddl">'+day.items.map(function(it){ return '<li><span><b>'+esc(it.name)+'</b><small>'+esc(TV_MEAL_SHORT[it.meal] || '')+(it.qtyLabel ? ' · '+esc(it.qtyLabel) : '')+'</small></span><span>P '+Math.round(it.p)+' · H '+Math.round(it.c)+' · G '+Math.round(it.f)+'</span><b>'+Math.round(it.kcal)+' kcal</b></li>'; }).join('')+'</ul>'
+      : '<p class="sub">'+(typeof n.healthy==="boolean" ? 'Registro básico: '+(n.healthy ? 'comiste sano' : 'no comiste sano')+'.' : 'No registraste alimentos este día.')+'</p>')+
+    '<p class="n18-ddw">'+iconSVG('drop',14)+'<span>Agua: <b>'+(day.water||0)+' de '+s.waterGoal+' vasos</b> ('+tvNum((day.water||0)*0.25, 2)+' L)</span></p>'+
+    '<ul class="n18-ddh">'+N18_HABITS.map(function(h){ return '<li class="'+(n[h.k]===true ? 'is-on' : '')+'">'+iconSVG(n[h.k]===true ? 'check' : 'minus',12)+'<span>'+esc(h.l)+'</span></li>'; }).join('')+'</ul></div>';
+}
+function n18Insights(s, p){
+  var out = [], t = s.t;
+  if(s.rated){ var hp = s.healthy/s.rated; if(hp>=0.7) out.push({t:'Comes sano la mayoría de los días', d:s.healthy+' de '+s.rated+' días los marcaste como saludables. ¡Sigue así!', icon:'check', tone:'good'}); else out.push({t:'Menos de la mitad de tus días fueron saludables', d:'Elige un solo cambio para esta semana: por ejemplo, verdura en la comida y la cena.', icon:'alert', tone:hp>=0.4 ? 'mid' : 'low'}); }
+  if(s.logged && t){
+    var avgP = s.p/s.logged, avgK = s.kcal/s.logged;
+    if(avgP < t.p*0.8) out.push({t:'Te falta proteína', d:'Comes unos '+Math.round(avgP)+' g al día y tu objetivo es '+t.p+' g. Añade huevo, legumbres, pollo, pescado o yogur a tus comidas.', icon:'dumbbell', tone:'mid'});
+    else out.push({t:'Llegas a tu proteína', d:'Unos '+Math.round(avgP)+' g al día: ayuda a mantener tu músculo y a sentirte con saciedad.', icon:'check', tone:'good'});
+    if(avgK > t.kcal*1.15) out.push({t:'Comes más calorías de tu objetivo', d:'Unas '+Math.round(avgK-t.kcal)+' kcal de más al día. Revisa raciones, bebidas con azúcar y picoteo.', icon:'flame', tone:'mid'});
+    else if(avgK < t.kcal*0.75) out.push({t:'Comes bastante menos de lo que necesitas', d:'Un déficit muy grande cansa y es difícil de sostener. Si no lo buscas, añade una merienda nutritiva.', icon:'info', tone:'mid'});
+    if(s.fibDays && s.fib/s.fibDays < 20) out.push({t:'Poca fibra', d:'Unos '+Math.round(s.fib/s.fibDays)+' g al día (lo recomendado son 25 g). Suma verdura, fruta entera, legumbres y cereales integrales.', icon:'leaf', tone:'mid'});
+  }
+  if(s.logged>=3){
+    var ver = (s.groups.ver||0)/s.logged, fru = (s.groups.fru||0)/s.logged, leg = (s.groups.leg||0)/s.logged, ul = (s.groups.ultra||0)/s.logged;
+    if(ver<0.6) out.push({t:'Te faltan verduras', d:'Aparecen en '+(s.groups.ver||0)+' de tus '+s.logged+' días. Intenta llenar medio plato de verduras en la comida y la cena.', icon:'leaf', tone:'low'});
+    if(fru<0.6) out.push({t:'Comes poca fruta', d:'Una o dos piezas al día, enteras mejor que en jugo.', icon:'leaf', tone:'mid'});
+    if(p!=="dia" && leg<0.3) out.push({t:'Casi no comes legumbres', d:'Lentejas, frijoles o garbanzos 3 veces por semana aportan proteína y fibra.', icon:'utensils', tone:'mid'});
+    if(ul>0.4) out.push({t:'Muchos ultraprocesados', d:'Aparecen en '+(s.groups.ultra||0)+' de tus '+s.logged+' días. Cambia uno al día por fruta, frutos secos o yogur natural.', icon:'alert', tone:'low'});
+  }
+  var avgW = s.days ? s.water/s.days : 0;
+  if(avgW < s.waterGoal*0.75) out.push({t:'Bebes poca agua', d:'Unos '+tvNum(avgW, 1)+' vasos al día de '+s.waterGoal+'. Ten una botella a la vista y bebe con cada comida.', icon:'drop', tone:'mid'});
+  else out.push({t:'Te hidratas bien', d:'Unos '+tvNum(avgW, 1)+' vasos al día.', icon:'drop', tone:'good'});
+  if(s.habDays && s.hab.planTomorrow/s.habDays>=0.5) out.push({t:'Planificas tus comidas', d:'Planificar es lo que más ayuda a comer mejor sin esfuerzo.', icon:'calendar', tone:'good'});
+  if(!s.logged) out.push({t:'Prueba el modo detallado unos días', d:'Así podemos decirte qué grupos de alimentos te faltan y cuánta proteína comes.', icon:'info', tone:'info'});
+  return out;
+}
+
+/* ---------- Eventos ---------- */
+document.addEventListener('click', function(e){
+  var t = e.target && e.target.closest ? e.target : null; if(!t) return;
+  if(!(state.activeTab==="cuerpo" && state.cuerpoSubtab==="alimentacion")) return;
+  var b, d = state.selectedDate;
+  if((b = t.closest('[data-n18-mode]'))){ n18SaveProf({nutriMode:b.getAttribute('data-n18-mode')}); renderAlimentacion(); return; }
+  if((b = t.closest('[data-n18-healthy]'))){ var v = b.getAttribute('data-n18-healthy')==="1"; mutateDay(d, function(day){ day.nutrition.healthy = day.nutrition.healthy===v ? null : v; }); tvToast('Anotado.', 'ok'); renderAlimentacion(); return; }
+  if((b = t.closest('[data-n18-hab]'))){ var k = b.getAttribute('data-n18-hab'); mutateDay(d, function(day){ day.nutrition[k] = day.nutrition[k]===true ? null : true; }); try{ gamChallengesRefresh(); }catch(err){} renderAlimentacion(); return; }
+  if((b = t.closest('[data-n18-day]'))){ state.selectedDate = b.getAttribute('data-n18-day'); renderAll(); window.scrollTo(0, 0); return; }
+  if((b = t.closest('[data-n18-rec]'))){ state.nutriSubtab = "recetas"; state.n18Rec = b.getAttribute('data-n18-rec'); renderAlimentacion(); return; }
+  if((b = t.closest('[data-n18-qty]'))){ n18EditQty(b.getAttribute('data-n18-qty')); return; }
+  if((b = t.closest('[data-n18-per]'))){ state.n18Per = b.getAttribute('data-n18-per'); renderAlimentacion(); return; }
+  if(t.closest('[data-n18-rnew]')){
+    var kind = ($('#n18-rk')||{}).value || "agua", days = +(($('#n18-rd')||{}).value) || 7;
+    var r = {id:"nr_"+Date.now().toString(36), kind:kind, days:days, start:todayISO(), status:"activo", createdAt:nowISO()};
+    if(kind==="plan") r.planId = ($('#n18-rp')||{}).value || (TV_DIET_PLANS[0]||{}).id;
+    n18SaveProf({nutriRetos:n18Retos().concat([r])});
+    tvToast('Reto creado: '+n18RetoTitle(r)+'. Regístralo cada día.', 'ok');
+    state.nutriSubtab = kind==="plan" ? "recetas" : "registro"; if(kind==="plan") state.n18Rec = "planes";
+    renderAlimentacion(); window.scrollTo(0, 0); return;
+  }
+  if((b = t.closest('[data-n18-rdel]'))){
+    var id = b.getAttribute('data-n18-rdel');
+    armDangerButton(b, '¿Seguro?', function(){ n18SaveProf({nutriRetos:n18Retos().filter(function(x){ return x.id!==id; })}); renderAlimentacion(); });
+  }
+});
+document.addEventListener('change', function(e){
+  if(e.target && e.target.id==="n18-rk"){ var w = document.getElementById('n18-rp-w'); if(w) w.hidden = e.target.value!=="plan"; }
+});
+/* «Usar este plan» deja el registro en modo detallado y vuelve a Registro */
+var _n18Wire = tvWireNutri;
+tvWireNutri = function(){
+  _n18Wire();
+  $all('[data-nutri-plan-use]').forEach(function(b){ b.addEventListener('click', function(){ if(state.nutriSubtab==="hoy"){ state.nutriSubtab = "registro"; if(n18Mode()!=="detallado") n18SaveProf({nutriMode:"detallado"}); } }); });
+  var w = document.getElementById('n18-rp-w'), k = document.getElementById('n18-rk'); if(w && k) w.hidden = k.value!=="plan";
+};
+/* El banner de retos de alimentación activos en Registro */
+function n18ActiveRetosNote(){
+  var act = n18Retos().filter(function(r){ var p = n18RetoProg(r); return r.status!=="abandonado" && !p.done && todayISO()<=p.end; });
+  return act.length ? act : null;
+}
+var _n18Reg = n18RegHTML;
+n18RegHTML = function(){
+  var h = _n18Reg(), act = n18ActiveRetosNote(); if(!act) return h;
+  var d = state.selectedDate;
+  var note = '<section class="card n18-rnote tv-span-all"><span class="rt18-banner-ic">'+iconSVG('flag',16)+'</span><div><small>Tus retos de alimentación</small>'+act.map(function(r){
+    var ok = n18RetoDayOk(r, d), p = n18RetoProg(r);
+    return '<p>'+iconSVG(ok ? 'check' : 'minus',12)+'<span><b>'+esc(n18RetoTitle(r))+'</b> · '+p.ok+' de '+r.days+(ok ? ' · hoy cumplido' : ' · '+esc((N18_RETO_KINDS[r.kind]||{}).d || ''))+'</span></p>';
+  }).join('')+'</div><button type="button" class="btn ghost" data-n18-rec="retos">Ver retos</button></section>';
+  return h.replace(/(<section class="card n18-reg-h[^]*?<\/section>)/, '$1'+note);
+};
+/* ==== 18 dic · Mi diario: leer todo, ver lo que llega de otras secciones y bajarlo en PDF ====
+   - Pestaña nueva «Leer mi diario»: todas tus páginas, de la más nueva a la más antigua, agrupadas
+     por mes. Cada día separa lo que escribiste, lo que enviaste desde otras secciones («Enviar a mi
+     diario»: Valores, meditaciones, Mapa de vida, tu sueño…) y las notas de WhatsApp.
+   - Filtros: periodo (este mes, 30 días, 3 meses, todo o fechas a tu gusto), origen, sección y búsqueda.
+   - «Descargar PDF»: arma un libro con lo que estás viendo (portada, índice por meses y un día por
+     bloque) y abre la ventana de imprimir para guardarlo como PDF.
+   No cambia cómo se guarda el diario (journalEntries y journalNotes). */
+
+JOURNAL_SUBTABS.splice(1, 0, {id:"leer", label:"Leer mi diario"});
+var J18_RE = /^— (.+?) \((\d{1,2}:\d{2})\)\s*$/;
+function j18Blocks(d){
+  var text = journalTextFor(d), lines = String(text||"").split("\n"), out = [], cur = {src:"yo", title:"Lo que escribiste", time:"", lines:[]};
+  lines.forEach(function(l){
+    var m = J18_RE.exec(l);
+    if(m){ if(cur.lines.join("\n").trim()) out.push(cur); cur = {src:"seccion", title:m[1], time:m[2], lines:[]}; }
+    else cur.lines.push(l);
+  });
+  if(cur.lines.join("\n").trim()) out.push(cur);
+  out = out.map(function(b){ return {src:b.src, title:b.title, time:b.time, text:b.lines.join("\n").trim()}; });
+  (typeof journalNotesFor==="function" ? journalNotesFor(d) : []).forEach(function(n){ if(String(n.text||"").trim()) out.push({src:"whatsapp", title:"Desde WhatsApp", time:n.time || "", text:String(n.text).trim()}); });
+  return out;
+}
+function j18Section(title){ return String(title||"").split(/ · | «|: /)[0].trim() || "Otra sección"; }
+function j18AllDays(){
+  var set = {};
+  (state.journalEntries||[]).forEach(function(e){ if(e && e.id && String(e.text||"").trim()) set[e.id] = 1; });
+  (state.journalNotes||[]).forEach(function(n){ if(n && n.date && String(n.text||"").trim()) set[n.date] = 1; });
+  return Object.keys(set).filter(function(d){ return /^\d{4}-\d{2}-\d{2}$/.test(d); }).sort().reverse();
+}
+function j18Range(){
+  var p = state.j18Per || "todo", t = todayISO();
+  if(p==="mes") return [t.slice(0,7)+"-01", t];
+  if(p==="30") return [addDaysISO(t, -29), t];
+  if(p==="90") return [addDaysISO(t, -89), t];
+  if(p==="rango") return [state.j18From || addDaysISO(t, -29), state.j18To || t];
+  return ["0000-00-00", "9999-99-99"];
+}
+function j18Filtered(){
+  var r = j18Range(), src = state.j18Src || "todo", sec = state.j18Sec || "", q = tvFoodNorm(state.j18Q || "");
+  var out = [];
+  j18AllDays().forEach(function(d){
+    if(d<r[0] || d>r[1]) return;
+    var bs = j18Blocks(d).filter(function(b){
+      if(src!=="todo" && b.src!==src) return false;
+      if(sec && (b.src!=="seccion" || j18Section(b.title)!==sec)) return false;
+      if(q && tvFoodNorm(b.title+" "+b.text).indexOf(q)<0) return false;
+      return true;
+    });
+    if(bs.length) out.push({d:d, blocks:bs});
+  });
+  return out;
+}
+var J18_MONTHS = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+function j18MonthLabel(ym){ var p = ym.split("-"), m = J18_MONTHS[+p[1]-1]; return m.charAt(0).toUpperCase()+m.slice(1)+" de "+p[0]; }
+function j18Cap(s){ s = String(s||""); return s.charAt(0).toUpperCase()+s.slice(1); }
+function j18Words(s){ s = String(s||"").trim(); return s ? s.split(/\s+/).length : 0; }
+function j18Para(text){ return esc(text).split(/\n{2,}/).map(function(p){ return '<p>'+p.replace(/\n/g, '<br>')+'</p>'; }).join(''); }
+function j18BlockHTML(b){
+  var cls = b.src==="yo" ? 'is-yo' : b.src==="whatsapp" ? 'is-wa' : 'is-sec';
+  var ic = b.src==="yo" ? 'pluma' : b.src==="whatsapp" ? 'message' : 'cuaderno';
+  return '<div class="j18-b '+cls+'"><div class="j18-b-h"><span class="j18-tag">'+iconSVG(ic,12)+'<span>'+esc(b.src==="yo" ? 'Lo que escribiste' : b.title)+'</span></span>'+(b.time ? '<small>'+esc(b.time)+'</small>' : '')+'</div>'+
+    '<div class="j18-b-t">'+j18Para(b.text)+'</div></div>';
+}
+function j18ReadHTML(){
+  if(!state.journalNotesLoaded && state.db && typeof journalNotesFor==="function"){ /* las notas llegan después; se pinta igual */ }
+  var all = j18AllDays(), days = j18Filtered(), per = state.j18Per || "todo", src = state.j18Src || "todo", sec = state.j18Sec || "";
+  var secs = {}; all.forEach(function(d){ j18Blocks(d).forEach(function(b){ if(b.src==="seccion") secs[j18Section(b.title)] = (secs[j18Section(b.title)]||0) + 1; }); });
+  var nSec = days.reduce(function(a, x){ return a + x.blocks.filter(function(b){ return b.src==="seccion"; }).length; }, 0);
+  var nWords = days.reduce(function(a, x){ return a + x.blocks.reduce(function(s, b){ return s + j18Words(b.text); }, 0); }, 0);
+  var tools = '<section class="card j18-tools tv-span-all"><div class="j18-tools-r">'+
+      '<label class="j18-f"><span>Periodo</span><select data-j18="per">'+[["todo","Todo mi diario"],["mes","Este mes"],["30","Últimos 30 días"],["90","Últimos 3 meses"],["rango","Elegir fechas"]].map(function(o){ return '<option value="'+o[0]+'"'+(per===o[0] ? ' selected' : '')+'>'+o[1]+'</option>'; }).join('')+'</select></label>'+
+      (per==="rango" ? '<label class="j18-f"><span>Desde</span><input type="date" data-j18="from" value="'+esc(j18Range()[0])+'"></label><label class="j18-f"><span>Hasta</span><input type="date" data-j18="to" value="'+esc(j18Range()[1])+'"></label>' : '')+
+      '<label class="j18-f"><span>Sección</span><select data-j18="sec"><option value="">Todas</option>'+Object.keys(secs).sort().map(function(s){ return '<option'+(sec===s ? ' selected' : '')+'>'+esc(s)+'</option>'; }).join('')+'</select></label>'+
+      '<label class="j18-f j18-q"><span>Buscar</span><input type="search" data-j18="q" value="'+esc(state.j18Q||'')+'" placeholder="Una palabra, un nombre…"></label>'+
+    '</div>'+
+    '<div class="j18-src" role="radiogroup" aria-label="Origen">'+[["todo","Todo"],["yo","Lo que escribí"],["seccion","De otras secciones"],["whatsapp","WhatsApp"]].map(function(o){ var on = src===o[0]; return '<button type="button" role="radio" class="tv-chip'+(on ? ' active' : '')+'" aria-checked="'+on+'" data-j18-src="'+o[0]+'">'+o[1]+'</button>'; }).join('')+'</div>'+
+    '<div class="j18-sum"><span><b>'+days.length+'</b> '+(days.length===1 ? 'día' : 'días')+'</span><span><b>'+nSec+'</b> desde otras secciones</span><span><b>'+tvKgFmt(nWords)+'</b> palabras</span>'+
+      '<button type="button" class="btn primary" data-j18-pdf'+(days.length ? '' : ' disabled')+'>'+iconSVG('download',14)+'<span>Descargar PDF</span></button></div>'+
+  '</section>';
+  if(!all.length) return tools+'<div class="card community-empty-cta tv-span-all">'+iconSVG('cuaderno',28)+'<p class="sub" style="margin-top:8px;">Tu diario está vacío. Escribe tu primera página o usa «Enviar a mi diario» en cualquier actividad.</p><button type="button" class="btn primary" data-journal-subtab="escribir">'+iconSVG('edit',14)+'<span>Escribir hoy</span></button></div>';
+  if(!days.length) return tools+'<div class="card community-empty-cta tv-span-all">'+iconSVG('search',28)+'<p class="sub" style="margin-top:8px;">No hay nada con estos filtros. Prueba otro periodo u origen.</p></div>';
+  var html = tools, lastYm = "";
+  days.forEach(function(x){
+    var ym = x.d.slice(0,7);
+    if(ym!==lastYm){ if(lastYm) html += '</div>'; html += '<h2 class="j18-month tv-span-all">'+esc(j18MonthLabel(ym))+'</h2><div class="j18-days tv-span-all">'; lastYm = ym; }
+    var w = x.blocks.reduce(function(s, b){ return s + j18Words(b.text); }, 0);
+    html += '<article class="card j18-day"><header class="j18-day-h"><div><b>'+esc(j18Cap(fmtDateLong(x.d)))+'</b><small>'+w+(w===1 ? ' palabra' : ' palabras')+' · '+x.blocks.length+(x.blocks.length===1 ? ' entrada' : ' entradas')+'</small></div>'+
+      '<button type="button" class="btn ghost" data-j18-open="'+x.d+'">'+iconSVG('edit',13)+'<span>Abrir</span></button></header>'+
+      x.blocks.map(j18BlockHTML).join('')+'</article>';
+  });
+  return html + '</div>';
+}
+
+/* ---------- PDF (imprimir → guardar como PDF) ---------- */
+function j18PrintHTML(){
+  var days = j18Filtered().slice().reverse(), acct = (typeof tvAcct==="function" ? tvAcct() : {}) || {}, name = [acct.name, acct.last].filter(Boolean).join(' ');
+  var r = j18Range(), per = state.j18Per || "todo";
+  var range = per==="todo" ? (days.length ? 'Del '+fmtDateLong(days[0].d)+' al '+fmtDateLong(days[days.length-1].d) : '') : 'Del '+fmtDateLong(r[0])+' al '+fmtDateLong(r[1]);
+  var months = {}; days.forEach(function(x){ var ym = x.d.slice(0,7); months[ym] = (months[ym]||0) + 1; });
+  var html = '<section class="j18p-cover"><p class="j18p-k">The Value</p><h1>Mi diario</h1>'+(name ? '<p class="j18p-name">'+esc(name)+'</p>' : '')+'<p class="j18p-range">'+esc(range)+'</p>'+
+    '<p class="j18p-meta">'+days.length+(days.length===1 ? ' día' : ' días')+' · '+days.reduce(function(a, x){ return a + x.blocks.reduce(function(s, b){ return s + j18Words(b.text); }, 0); }, 0)+' palabras</p>'+
+    '<div class="j18p-toc"><h2>Contenido</h2><ul>'+Object.keys(months).map(function(ym){ return '<li><span>'+esc(j18MonthLabel(ym))+'</span><span>'+months[ym]+(months[ym]===1 ? ' día' : ' días')+'</span></li>'; }).join('')+'</ul></div></section>';
+  var lastYm = "";
+  days.forEach(function(x){
+    var ym = x.d.slice(0,7);
+    if(ym!==lastYm){ html += '<h2 class="j18p-month">'+esc(j18MonthLabel(ym))+'</h2>'; lastYm = ym; }
+    html += '<article class="j18p-day"><h3>'+esc(j18Cap(fmtDateLong(x.d)))+'</h3>'+x.blocks.map(function(b){
+      return '<div class="j18p-b'+(b.src==="yo" ? '' : ' is-other')+'">'+(b.src==="yo" ? '' : '<p class="j18p-src">'+esc(b.title)+(b.time ? ' · '+esc(b.time) : '')+'</p>')+j18Para(b.text)+'</div>';
+    }).join('')+'</article>';
+  });
+  return html;
+}
+function j18Print(){
+  var old = document.getElementById('j18-print'); if(old) old.remove();
+  var box = document.createElement('div'); box.id = 'j18-print'; box.setAttribute('aria-hidden', 'true'); box.innerHTML = j18PrintHTML();
+  document.body.appendChild(box);
+  var prevTitle = document.title; document.title = 'Mi diario · The Value';
+  document.documentElement.classList.add('j18-printing');
+  function done(){ document.documentElement.classList.remove('j18-printing'); document.title = prevTitle; var b = document.getElementById('j18-print'); if(b) b.remove(); window.removeEventListener('afterprint', done); }
+  window.addEventListener('afterprint', done);
+  tvToast('Elige «Guardar como PDF» en la ventana que se abre.', 'ok');
+  setTimeout(function(){ try{ window.print(); }catch(e){ done(); } setTimeout(function(){ if(document.documentElement.classList.contains('j18-printing') && !window.matchMedia('print').matches){ /* algunos navegadores no avisan afterprint */ } }, 1000); }, 120);
+}
+
+/* ---------- Vista ---------- */
+var _j18Head = journalHeadHTML;
+journalHeadHTML = function(){
+  return _j18Head().replace('<h1 class="icp-greeting-title">Mi diario</h1>', '<div class="j18-head"><h1 class="icp-greeting-title">Mi diario</h1><button type="button" class="btn" data-j18-gopdf>'+iconSVG('download',14)+'<span>Descargar PDF</span></button></div>')
+    .replace('lo que pensaste y lo que sentiste cada día.', 'lo que pensaste y lo que sentiste cada día. En «Leer mi diario» ves todo, también lo que envías desde otras secciones.');
+};
+var _j18Render = renderJournal;
+renderJournal = function(){
+  if(state.journalSubtab!=="leer" || !state.journalEntriesLoaded) return _j18Render.apply(this, arguments);
+  $("#main").innerHTML = journalHeadHTML() + j18ReadHTML();
+  $all('[data-journal-subtab]').forEach(function(btn){ btn.addEventListener('click', function(){ state.journalSubtab = btn.getAttribute('data-journal-subtab'); renderJournal(); }); });
+};
+document.addEventListener('click', function(e){
+  var t = e.target && e.target.closest ? e.target : null; if(!t || state.activeTab!=="journal") return;
+  var b;
+  if((b = t.closest('[data-j18-src]'))){ state.j18Src = b.getAttribute('data-j18-src'); renderJournal(); return; }
+  if((b = t.closest('[data-j18-open]'))){ state.selectedDate = b.getAttribute('data-j18-open'); state.journalSubtab = "escribir"; renderAll(); window.scrollTo(0, 0); return; }
+  if(t.closest('[data-j18-pdf]')){ j18Print(); return; }
+  if(t.closest('[data-j18-gopdf]')){ if(state.journalSubtab!=="leer"){ state.journalSubtab = "leer"; renderJournal(); } setTimeout(j18Print, 60); return; }
+});
+document.addEventListener('change', function(e){
+  var el = e.target; if(!el || !el.getAttribute || state.activeTab!=="journal") return;
+  var k = el.getAttribute('data-j18'); if(!k || k==="q") return;
+  if(k==="per") state.j18Per = el.value; else if(k==="sec") state.j18Sec = el.value; else if(k==="from") state.j18From = el.value; else if(k==="to") state.j18To = el.value;
+  renderJournal();
+});
+document.addEventListener('input', debounce(function(e){
+  var el = e.target; if(!el || !el.getAttribute || el.getAttribute('data-j18')!=="q") return;
+  state.j18Q = el.value; renderJournal();
+  var q = document.querySelector('[data-j18="q"]'); if(q){ try{ q.focus(); q.setSelectionRange(q.value.length, q.value.length); }catch(err){} }
+}, 350));
+
+/* El calendario marca también los días con entradas de otras secciones */
+var _j18Cal = journalCalendarioHTML;
+journalCalendarioHTML = function(){
+  var h = _j18Cal();
+  return h.replace(/<button type="button" class="(journal-cal-cell[^"]*has-entry[^"]*)" data-journal-cal-day="(\d{4}-\d{2}-\d{2})">/g, function(m, cls, d){
+    var other = j18Blocks(d).some(function(b){ return b.src!=="yo"; });
+    return '<button type="button" class="'+cls+(other ? ' j18-has-other' : '')+'" data-journal-cal-day="'+d+'">';
+  }).replace(/(<p class="sub" style="margin:14px 0 0;">)/, '<p class="sub j18-cal-leg"><span class="j18-dot"></span> = también hay entradas de otras secciones</p>$1');
+};
+/* ==== 18 dic · Catálogo como tienda ====
+   - Se ve el producto: portada, tipo, autor u organizador, precio y un botón claro.
+       Libros → «Ver en Kindle» (su enlace o una búsqueda en Amazon Kindle con título y autor).
+       Talleres → de The Value o de otras personas y escuelas que recomendamos (el enlace del organizador).
+       Cursos → los cursos de The Value (se abren aquí) y otros recomendados.
+   - «Guardar» deja el producto en «Mi lista», como un carrito. En «Mi lista» está también tu
+     seguimiento de siempre (en curso, horas, valoración).
+   - Quien administra añade, edita y quita productos desde el mismo catálogo. Se guardan en
+     cmsStore/<id> (lo leen todos y lo escribe el admin, como el resto del contenido editable).
+   Las portadas sin imagen se dibujan con el título y el color de su tipo. */
+
+var C18_TYPES = {libro:{l:"Libro", pl:"Libros", icon:"book"}, taller:{l:"Taller", pl:"Talleres", icon:"users"}, curso:{l:"Curso", pl:"Cursos", icon:"play"}};
+var C18_DEFAULT_STORE = [
+  {id:"def_frankl", tipo:"libro", title:"El hombre en busca de sentido", by:"Viktor E. Frankl", category:"Propósito", desc:"Un clásico sobre cómo encontrar sentido incluso en las circunstancias más difíciles.", featured:true},
+  {id:"def_covey", tipo:"libro", title:"Los 7 hábitos de la gente altamente efectiva", by:"Stephen R. Covey", category:"Hábitos", desc:"Principios de carácter y efectividad personal: proactividad, prioridades y trabajo en equipo."},
+  {id:"def_clear", tipo:"libro", title:"Hábitos atómicos", by:"James Clear", category:"Hábitos", desc:"Cómo los cambios pequeños, repetidos cada día, construyen resultados grandes.", featured:true},
+  {id:"def_tolle", tipo:"libro", title:"El poder del ahora", by:"Eckhart Tolle", category:"Conciencia", desc:"Una guía para vivir en el presente y salir del ruido de la mente."},
+  {id:"def_goleman", tipo:"libro", title:"Inteligencia emocional", by:"Daniel Goleman", category:"Emociones", desc:"Por qué reconocer y gestionar lo que sientes importa tanto como el intelecto."},
+  {id:"def_dweck", tipo:"libro", title:"Mindset: la actitud del éxito", by:"Carol S. Dweck", category:"Mentalidad", desc:"La diferencia entre una mentalidad fija y una de crecimiento, y cómo cambiar de una a otra."},
+  {id:"def_ruiz", tipo:"libro", title:"Los cuatro acuerdos", by:"Miguel Ruiz", category:"Creencias", desc:"Cuatro compromisos sencillos para soltar creencias que te limitan."},
+  {id:"def_t1", tipo:"taller", title:"Mentalidad de abundancia en 7 días", by:"The Value", category:"Mentalidad", desc:"Un taller corto para empezar a interpretar la vida desde las posibilidades.", price:"Incluido"},
+  {id:"def_t2", tipo:"taller", title:"Fundamentos de inteligencia emocional", by:"The Value", category:"Emociones", desc:"Herramientas básicas para reconocer y gestionar lo que sientes.", price:"Incluido"},
+  {id:"def_c1", tipo:"curso", title:"Diseña tu visión de vida", by:"The Value", category:"Visualización", desc:"Construye una visión clara de tu futuro en todas sus dimensiones.", price:"Incluido"},
+  {id:"def_c2", tipo:"curso", title:"Transformación de creencias limitantes", by:"The Value", category:"Creencias", desc:"Identifica y transforma las creencias que condicionan tus decisiones.", price:"Incluido"}
+];
+function c18Store(){
+  var list = (state.cmsStore && state.cmsStore.length) ? state.cmsStore : C18_DEFAULT_STORE;
+  return list.filter(function(p){ return p && p.published!==false || tvIsAdmin(); });
+}
+function c18StoreLoad(force){
+  if(!state.db || (state.cmsStoreLoaded && !force) || state._cmsStoreLoading) return;
+  state._cmsStoreLoading = true;
+  state.db.collection("cmsStore").get().then(function(s){
+    state.cmsStore = s.docs.map(function(d){ return Object.assign({id:d.id}, d.data()); }).sort(function(a, b){ return ((a.order||0)-(b.order||0)) || String(a.createdAt||"").localeCompare(String(b.createdAt||"")); });
+    state.cmsStoreLoaded = true; state._cmsStoreLoading = false;
+    if(state.activeTab==="catalogo") renderCatalogo();
+  }, function(){ state.cmsStoreLoaded = true; state._cmsStoreLoading = false; });
+}
+function c18Saved(){ var p = (state.settings && state.settings.profile) || {}; return Array.isArray(p.storeSaved) ? p.storeSaved : []; }
+function c18SetSaved(list){ saveSettingsSection('profile', Object.assign({}, (state.settings && state.settings.profile) || {}, {storeSaved:list})); }
+function c18Kindle(p){ return p.link || ('https://www.amazon.com/s?k='+encodeURIComponent(p.title+' '+(p.by||''))+'&i=digital-text'); }
+function c18Cta(p){
+  if(p.tipo==="libro") return {href:c18Kindle(p), label:p.linkLabel || 'Ver en Kindle', ext:true};
+  if(p.link) return {href:p.link, label:p.linkLabel || (p.tipo==="taller" ? 'Ver taller' : 'Ver curso'), ext:/^https?:/i.test(p.link)};
+  return null;
+}
+function c18Hue(s){ return Math.abs(String(s||"").split('').reduce(function(a, ch){ return a*31 + ch.charCodeAt(0) | 0; }, 7)) % 4; }
+function c18CoverHTML(p, big){
+  var img = p.image && /^https?:\/\//i.test(p.image) ? '<img src="'+esc(p.image)+'" alt="" loading="lazy" decoding="async" onerror="this.remove()">' : '';
+  return '<span class="c18s-cover is-'+esc(p.tipo)+' tone-'+c18Hue(p.id)+(big ? ' is-big' : '')+'">'+
+    '<span class="c18s-cover-tx"><small>'+esc((C18_TYPES[p.tipo]||{}).l || '')+'</small><b>'+esc(p.title)+'</b>'+(p.by ? '<em>'+esc(p.by)+'</em>' : '')+'</span>'+img+'</span>';
+}
+function c18CardHTML(p, i){
+  var saved = c18Saved().indexOf(p.id)>=0, cta = c18Cta(p), T = C18_TYPES[p.tipo] || C18_TYPES.libro;
+  var meta = [p.category, p.tipo==="taller" ? [p.mode, p.place, p.date ? fmtDateLong(p.date) : ''].filter(Boolean).join(' · ') : ''].filter(Boolean).join(' · ');
+  return '<article class="c18s-card'+(p.published===false ? ' is-hidden' : '')+'" style="--j:'+Math.min(i||0, 10)+'">'+
+    '<button type="button" class="c18s-open" data-c18s-open="'+esc(p.id)+'" aria-label="'+esc('Ver: '+p.title)+'">'+c18CoverHTML(p)+'</button>'+
+    '<button type="button" class="c18s-save'+(saved ? ' is-on' : '')+'" data-c18s-save="'+esc(p.id)+'" aria-pressed="'+saved+'" aria-label="'+(saved ? 'Quitar de Mi lista' : 'Guardar en Mi lista')+'">'+iconSVG('heart',16)+'</button>'+
+    '<div class="c18s-body"><span class="c18s-type">'+iconSVG(T.icon,12)+'<span>'+esc(T.l)+(p.by && p.by!=="The Value" && p.tipo!=="libro" ? ' · '+esc(p.by) : p.by==="The Value" ? ' · The Value' : '')+'</span></span>'+
+      '<h3><button type="button" data-c18s-open="'+esc(p.id)+'">'+esc(p.title)+'</button></h3>'+
+      (p.tipo==="libro" && p.by ? '<p class="c18s-by">'+esc(p.by)+'</p>' : '')+
+      (meta ? '<p class="c18s-meta">'+esc(meta)+'</p>' : '')+
+      '<div class="c18s-foot"><span class="c18s-price">'+esc(p.price || (p.tipo==="libro" ? 'Precio en Kindle' : 'Consultar'))+'</span>'+
+        (cta ? '<a class="btn primary c18s-cta" href="'+esc(cta.href)+'"'+(cta.ext ? ' target="_blank" rel="noopener"' : '')+'>'+esc(cta.label)+'</a>'
+             : '<button type="button" class="btn c18s-cta" data-c18s-save="'+esc(p.id)+'">'+(saved ? 'En tu lista' : 'Guardar')+'</button>')+'</div>'+
+      (tvIsAdmin() ? '<div class="c18s-admin"><button type="button" class="tv-link" data-c18s-edit="'+esc(p.id)+'">Editar</button>'+(p.published===false ? '<span>Oculto</span>' : '')+'</div>' : '')+
+    '</div></article>';
+}
+function c18StoreHTML(){
+  var tab = state.c18Tab || "todo", q = tvFoodNorm(state.c18Q || ""), all = c18Store();
+  var counts = {todo:all.length, libro:0, taller:0, curso:0}; all.forEach(function(p){ if(counts[p.tipo]!=null) counts[p.tipo]++; });
+  var saved = c18Saved(), nSaved = saved.filter(function(id){ return all.some(function(p){ return p.id===id; }); }).length;
+  var tabs = [["todo","Todo"],["libro","Libros"],["taller","Talleres"],["curso","Cursos"],["lista","Mi lista"]];
+  var html = '<section class="c18s-hero tv-span-all"><div><h1>Catálogo</h1><p>Libros, talleres y cursos para seguir creciendo. Guarda lo que te interesa en Mi lista y ábrelo cuando quieras.</p></div>'+
+    '<label class="c18s-search">'+iconSVG('search',16)+'<span class="tv-sr">Buscar en el catálogo</span><input type="search" data-c18s-q value="'+esc(state.c18Q||'')+'" placeholder="Buscar un libro, un tema, un autor…"></label></section>'+
+    '<div class="c18s-tabs tv-span-all" role="tablist" aria-label="Tipo">'+tabs.map(function(t){
+      var on = t[0]===tab, n = t[0]==="lista" ? nSaved : counts[t[0]];
+      return '<button type="button" role="tab" aria-selected="'+on+'" class="c18s-tab'+(on ? ' is-on' : '')+'" data-c18s-tab="'+t[0]+'">'+(t[0]==="lista" ? iconSVG('heart',13) : '')+'<span>'+t[1]+'</span>'+(n ? '<b>'+n+'</b>' : '')+'</button>';
+    }).join('')+(tvIsAdmin() ? '<button type="button" class="btn c18s-add" data-c18s-edit="">'+iconSVG('plus',14)+'<span>Añadir producto</span></button>' : '')+'</div>';
+  if(tab==="lista") return html + c18ListHTML(all, saved);
+  var list = all.filter(function(p){ return (tab==="todo" || p.tipo===tab) && (!q || tvFoodNorm(p.title+' '+(p.by||'')+' '+(p.category||'')+' '+(p.desc||'')).indexOf(q)>=0); });
+  if(tab==="curso" || tab==="todo"){ var courses = tvCoursesSectionHTML(); if(courses && !q) html += '<div class="tv-span-all c18s-courses">'+courses+'</div>'; }
+  var feat = tab==="todo" && !q ? list.filter(function(p){ return p.featured; }) : [];
+  if(feat.length) html += '<section class="c18s-feat tv-span-all"><h2>Recomendados</h2><div class="c18s-feat-row">'+feat.map(function(p){
+      var cta = c18Cta(p);
+      return '<article class="c18s-fcard">'+c18CoverHTML(p, true)+'<div><span class="c18s-type">'+iconSVG((C18_TYPES[p.tipo]||{}).icon || 'book',12)+'<span>'+esc((C18_TYPES[p.tipo]||{}).l || '')+'</span></span><h3>'+esc(p.title)+'</h3>'+(p.by ? '<p class="c18s-by">'+esc(p.by)+'</p>' : '')+'<p class="c18s-desc">'+esc(p.desc||'')+'</p>'+
+        '<div class="c18s-foot">'+(cta ? '<a class="btn primary" href="'+esc(cta.href)+'" target="_blank" rel="noopener">'+esc(cta.label)+'</a>' : '')+'<button type="button" class="btn" data-c18s-save="'+esc(p.id)+'">'+iconSVG('heart',14)+'<span>'+(c18Saved().indexOf(p.id)>=0 ? 'En tu lista' : 'Guardar')+'</span></button></div></div></article>';
+    }).join('')+'</div></section>';
+  html += list.length ? '<div class="c18s-grid tv-span-all">'+list.map(c18CardHTML).join('')+'</div>'
+    : '<div class="card community-empty-cta tv-span-all">'+iconSVG('search',26)+'<p class="sub" style="margin-top:8px;">No encontramos nada'+(q ? ' con «'+esc(state.c18Q)+'»' : ' aquí todavía')+'.</p></div>';
+  if(tab==="taller" || tab==="todo") html += '<p class="tv-body-note tv-span-all">'+iconSVG('info',13)+'<span>Algunos talleres los organizan otras personas o escuelas que recomendamos. La inscripción y el pago se hacen en su página.</span></p>';
+  if(tab==="libro" || tab==="todo") html += '<p class="tv-body-note tv-span-all">'+iconSVG('info',13)+'<span>«Ver en Kindle» abre la tienda de Amazon; allí ves el precio y lo compras.</span></p>';
+  return html;
+}
+function c18ListHTML(all, saved){
+  var mine = all.filter(function(p){ return saved.indexOf(p.id)>=0; });
+  var html = '<section class="card c18s-list tv-span-all"><div class="c18s-list-h"><div><h2>Mi lista</h2><p class="sub">Lo que guardaste para leer, hacer o comprar más adelante.</p></div><span class="c18s-list-n"><b>'+mine.length+'</b> '+(mine.length===1 ? 'producto' : 'productos')+'</span></div>'+
+    (mine.length ? '<ul class="c18s-lines">'+mine.map(function(p){
+      var cta = c18Cta(p);
+      return '<li>'+c18CoverHTML(p)+'<div class="c18s-line-tx"><span class="c18s-type">'+esc((C18_TYPES[p.tipo]||{}).l || '')+'</span><b>'+esc(p.title)+'</b><small>'+esc(p.by || '')+'</small></div>'+
+        '<span class="c18s-price">'+esc(p.price || (p.tipo==="libro" ? 'Precio en Kindle' : 'Consultar'))+'</span>'+
+        '<div class="c18s-line-act">'+(cta ? '<a class="btn primary" href="'+esc(cta.href)+'" target="_blank" rel="noopener">'+esc(cta.label)+'</a>' : '')+
+          '<button type="button" class="btn" data-c18s-track="'+esc(p.id)+'">'+iconSVG('check',13)+'<span>Lo empecé</span></button>'+
+          '<button type="button" class="tv-iconbtn" data-c18s-save="'+esc(p.id)+'" aria-label="Quitar de Mi lista">'+iconSVG('trash',14)+'</button></div></li>';
+    }).join('')+'</ul>' : '<div class="c18s-empty">'+iconSVG('heart',24)+'<p>Toca el corazón de cualquier libro, taller o curso para guardarlo aquí.</p><button type="button" class="btn primary" data-c18s-tab="todo">Ver el catálogo</button></div>')+
+  '</section>'+
+  '<h2 class="c18s-trk-h tv-span-all">Lo que estás haciendo</h2><p class="sub c18s-trk-s tv-span-all">«Lo empecé» lo pasa aquí para que registres tu avance, tus horas y lo que aprendiste.</p>';
+  var trk = icpCatalogoHTML(); try{ trk = trk.replace(catalogoSugerenciasHTML(), ''); }catch(e){}
+  return html + '<div class="tv-span-all c18s-trk">'+trk+'</div>';
+}
+function c18DetailHTML(p){
+  var cta = c18Cta(p), saved = c18Saved().indexOf(p.id)>=0, T = C18_TYPES[p.tipo] || C18_TYPES.libro;
+  var rows = [['Tipo', T.l], [p.tipo==="libro" ? 'Autor' : 'Organiza', p.by], ['Tema', p.category], ['Modalidad', p.mode], ['Lugar', p.place], ['Fecha', p.date ? fmtDateLong(p.date) : ''], ['Duración', p.duration], ['Precio', p.price || (p.tipo==="libro" ? 'Lo ves en Kindle' : '')]].filter(function(r){ return r[1]; });
+  return '<div class="c18s-detail">'+c18CoverHTML(p, true)+'<div class="c18s-d-tx"><span class="c18s-type">'+iconSVG(T.icon,12)+'<span>'+esc(T.l)+'</span></span>'+
+    '<h2 id="tv-modal-title">'+esc(p.title)+'</h2>'+(p.by ? '<p class="c18s-by">'+esc(p.by)+'</p>' : '')+
+    (p.desc ? '<p class="c18s-desc">'+esc(p.desc)+'</p>' : '')+
+    '<dl class="c18s-dl">'+rows.map(function(r){ return '<div><dt>'+esc(r[0])+'</dt><dd>'+esc(r[1])+'</dd></div>'; }).join('')+'</dl>'+
+    '<div class="c18s-foot">'+(cta ? '<a class="btn primary" href="'+esc(cta.href)+'"'+(cta.ext ? ' target="_blank" rel="noopener"' : '')+'>'+iconSVG('external',14)+'<span>'+esc(cta.label)+'</span></a>' : '')+
+      '<button type="button" class="btn" data-c18s-save="'+esc(p.id)+'">'+iconSVG('heart',14)+'<span>'+(saved ? 'Quitar de Mi lista' : 'Guardar en Mi lista')+'</span></button>'+
+      '<button type="button" class="btn ghost" data-c18s-track="'+esc(p.id)+'">'+iconSVG('check',14)+'<span>Lo empecé</span></button></div>'+
+    (p.by && p.by!=="The Value" && p.tipo!=="libro" ? '<p class="tv-body-note">'+iconSVG('info',13)+'<span>Lo organiza '+esc(p.by)+'. La inscripción y el pago se hacen en su página.</span></p>' : '')+
+  '</div></div>';
+}
+/* Admin: añadir o editar un producto */
+function c18Editor(id){
+  var p = id ? JSON.parse(JSON.stringify(c18Store().filter(function(x){ return x.id===id; })[0] || {})) : {tipo:"libro", published:true};
+  var f = function(n, l, v, type, ph){ return '<label class="field">'+l+'<input name="'+n+'" type="'+(type||'text')+'" value="'+esc(v||'')+'"'+(ph ? ' placeholder="'+esc(ph)+'"' : '')+'></label>'; };
+  var card = tvModalOpen('<form class="c18s-form" id="c18s-form" novalidate><h2 id="tv-modal-title">'+(id ? 'Editar producto' : 'Añadir producto')+'</h2>'+
+    '<div class="c18s-fgrid">'+
+      '<label class="field">Tipo<select name="tipo">'+Object.keys(C18_TYPES).map(function(k){ return '<option value="'+k+'"'+(p.tipo===k ? ' selected' : '')+'>'+C18_TYPES[k].l+'</option>'; }).join('')+'</select></label>'+
+      f('title', 'Título', p.title)+f('by', 'Autor u organizador', p.by, 'text', 'Ej.: James Clear, Escuela X')+f('category', 'Tema', p.category, 'text', 'Mentalidad, Hábitos…')+
+      f('price', 'Precio (texto)', p.price, 'text', 'Ej.: 45.000 COP, Gratis')+f('link', 'Enlace', p.link, 'url', 'https://… (en libros, si lo dejas vacío buscamos en Kindle)')+
+      f('linkLabel', 'Texto del botón', p.linkLabel, 'text', 'Ver en Kindle, Inscribirme…')+f('image', 'Imagen de portada (URL)', p.image, 'url', 'https://…')+
+      f('mode', 'Modalidad', p.mode, 'text', 'Online, Presencial')+f('place', 'Lugar', p.place, 'text', 'Bogotá, Madrid…')+f('date', 'Fecha', p.date, 'date')+f('duration', 'Duración', p.duration, 'text', '4 semanas, 2 horas…')+
+      '<label class="field c18s-span">Descripción<textarea name="desc" rows="3">'+esc(p.desc||'')+'</textarea></label>'+
+      '<label class="c18s-chk"><input type="checkbox" name="featured"'+(p.featured ? ' checked' : '')+'><span>Recomendado (sale arriba)</span></label>'+
+      '<label class="c18s-chk"><input type="checkbox" name="published"'+(p.published!==false ? ' checked' : '')+'><span>Publicado</span></label>'+
+    '</div><p class="tv-co-error" id="c18s-err" role="alert"></p>'+
+    '<div class="tv-aform-foot">'+(id ? '<button type="button" class="btn ghost c18s-del" data-c18s-del="'+esc(id)+'">'+iconSVG('trash',14)+'<span>Eliminar</span></button>' : '')+
+      '<button type="button" class="btn ghost" data-tv-modal-close>Cancelar</button><button type="submit" class="btn primary">'+iconSVG('check',14)+'<span>Guardar</span></button></div></form>', {wide:true});
+  var form = card.querySelector('#c18s-form');
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    var fd = new FormData(form), o = {};
+    ['tipo','title','by','category','price','link','linkLabel','image','mode','place','date','duration','desc'].forEach(function(k){ o[k] = String(fd.get(k)||'').trim(); });
+    o.featured = !!fd.get('featured'); o.published = !!fd.get('published');
+    if(!o.title){ card.querySelector('#c18s-err').textContent = 'Escribe el título.'; return; }
+    if((o.link && !/^https?:\/\//i.test(o.link)) || (o.image && !/^https?:\/\//i.test(o.image))){ card.querySelector('#c18s-err').textContent = 'El enlace y la imagen deben empezar por https://'; return; }
+    if(!state.db){ card.querySelector('#c18s-err').textContent = 'No hay conexión con la base de datos.'; return; }
+    var nid = (id && id.indexOf("def_")!==0) ? id : ("st_"+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36));
+    o.updatedAt = nowISO(); if(!id || id.indexOf("def_")===0) o.createdAt = nowISO();
+    o.order = p.order!=null ? p.order : c18Store().length;
+    var seed = (!state.cmsStore || !state.cmsStore.length) ? C18_DEFAULT_STORE.filter(function(x){ return x.id!==id; }) : [];
+    Promise.all(seed.map(function(x, i){ var d = Object.assign({}, x, {order:i, createdAt:nowISO()}); delete d.id; return state.db.collection("cmsStore").doc(x.id.replace(/^def_/, "st_d_")).set(d); }))
+      .then(function(){ return state.db.collection("cmsStore").doc(nid).set(o); })
+      .then(function(){ tvModalClose(); tvToast('Producto guardado.', 'ok'); c18StoreLoad(true); })
+      .catch(function(err){ console.error(err); card.querySelector('#c18s-err').textContent = 'No se pudo guardar. Revisa que tu cuenta sea de administración.'; });
+  });
+}
+
+/* ---------- Render ---------- */
+renderCatalogo = function(){
+  if(!state.icpWorkshopsLoaded){
+    var catTitle = sectionTitleHTML("Catálogo", "Libros, talleres y cursos para seguir creciendo");
+    var elapsed = state.subscribeStartedAt ? (Date.now()-state.subscribeStartedAt) : 0;
+    $("#main").innerHTML = catTitle + loadingOrStuckCard("Catálogo", elapsed<=10000);
+    wireSubnavDropdowns();
+    if(elapsed<=10000) setTimeout(function(){ if(state.activeTab==="catalogo" && !state.icpWorkshopsLoaded) renderCatalogo(); }, 2000);
+    return;
+  }
+  c18StoreLoad(false);
+  $("#main").innerHTML = c18StoreHTML();
+  wireSubnavDropdowns();
+  if(state.c18Tab==="lista") wireICPCatalogo();
+};
+document.addEventListener('click', function(e){
+  var t = e.target && e.target.closest ? e.target : null; if(!t) return;
+  var b;
+  if((b = t.closest('[data-c18s-tab]')) && state.activeTab==="catalogo"){ state.c18Tab = b.getAttribute('data-c18s-tab'); renderCatalogo(); return; }
+  if((b = t.closest('[data-c18s-save]'))){
+    e.preventDefault(); var id = b.getAttribute('data-c18s-save'), s = c18Saved().slice(), i = s.indexOf(id);
+    if(i>=0) s.splice(i, 1); else s.push(id);
+    c18SetSaved(s); tvToast(i>=0 ? 'Quitado de Mi lista.' : 'Guardado en Mi lista.', 'ok');
+    if(tvModalState.el && b.closest('.c18s-detail')){ var p0 = c18Store().filter(function(x){ return x.id===id; })[0]; if(p0) tvOpenDetail(c18DetailHTML(p0)); }
+    if(state.activeTab==="catalogo") renderCatalogo();
+    return;
+  }
+  if((b = t.closest('[data-c18s-open]'))){ var p = c18Store().filter(function(x){ return x.id===b.getAttribute('data-c18s-open'); })[0]; if(p) tvOpenDetail(c18DetailHTML(p)); return; }
+  if((b = t.closest('[data-c18s-track]'))){
+    var pt = c18Store().filter(function(x){ return x.id===b.getAttribute('data-c18s-track'); })[0]; if(!pt) return;
+    var exists = (state.icpWorkshops||[]).some(function(w){ return w.name===pt.title; });
+    if(!exists){
+      var wid = "icpw_"+Date.now()+"_"+Math.floor(Math.random()*999), w = {name:pt.title, tipo:pt.tipo, description:pt.desc||"", institution:pt.by||"", category:pt.category||"", startDate:todayISO(), endDate:"", status:"en_curso", baseHours:0, targetHours:0, rating:5, learnings:"", dailyLog:[]};
+      state.icpWorkshops.push(Object.assign({id:wid, _localUpdatedAt:Date.now()}, w));
+      if(state.db) uColl("icpWorkshops").doc(wid).set(w).catch(function(err){ console.error(err); });
+    }
+    tvModalClose(); tvToast(exists ? 'Ya lo tienes en «Lo que estás haciendo».' : 'Añadido a «Lo que estás haciendo». Registra ahí tu avance.', 'ok');
+    state.activeTab = "catalogo"; state.c18Tab = "lista"; renderAll(); return;
+  }
+  if((b = t.closest('[data-c18s-edit]')) && tvIsAdmin()){ c18Editor(b.getAttribute('data-c18s-edit')); return; }
+  if((b = t.closest('[data-c18s-del]')) && tvIsAdmin()){
+    var did = b.getAttribute('data-c18s-del');
+    armDangerButton(b, '¿Eliminar?', function(){
+      if(did.indexOf("def_")===0){ tvToast('Este es un producto de ejemplo: edítalo o desmárcalo como publicado.'); return; }
+      state.db.collection("cmsStore").doc(did).delete().then(function(){ tvModalClose(); tvToast('Producto eliminado.', 'ok'); c18StoreLoad(true); }).catch(function(err){ console.error(err); });
+    });
+  }
+});
+document.addEventListener('input', debounce(function(e){
+  if(!e.target || !e.target.hasAttribute || !e.target.hasAttribute('data-c18s-q')) return;
+  state.c18Q = e.target.value; renderCatalogo();
+  var q = document.querySelector('[data-c18s-q]'); if(q){ try{ q.focus(); q.setSelectionRange(q.value.length, q.value.length); }catch(err){} }
+}, 300));
 /* ---- Planes: cada módulo comprueba el acceso también cuando se pinta desde dentro
    (botones internos que llaman a su render sin pasar por renderTab). ---- */
 function tvGateWrap(fn, tab){

@@ -1,0 +1,12 @@
+/* ==== 18 dic · Retos que se llenan ==== */
+.rt18-where{display:flex; align-items:flex-start; gap:6px; margin:10px 0 0; padding:8px 10px; border-radius:10px; background:var(--surface-2); font-size:12.5px; line-height:1.45; color:var(--muted);}
+.rt18-where svg{flex:none; margin-top:2px; color:var(--rt-c, var(--accent));}
+.rt18-where b{color:var(--fg); font-weight:700;}
+.rt18-banner{display:flex; align-items:center; gap:12px; margin-bottom:14px; padding:12px 14px; border-radius:16px; background:var(--surface); border:1px solid var(--accent-dim); box-shadow:var(--shadow-sm); animation:rt18In .4s cubic-bezier(.23,1,.32,1) both;}
+.rt18-banner-ic{flex:none; width:36px; height:36px; border-radius:11px; display:grid; place-items:center; background:var(--accent-soft); color:var(--accent);}
+.rt18-banner > div{flex:1; min-width:0;}
+.rt18-banner small{display:block; font-size:11.5px; font-weight:700; color:var(--accent);}
+.rt18-banner b{display:block; font-size:14.5px; line-height:1.35;}
+.rt18-banner p{margin:2px 0 0; font-size:12.5px; color:var(--muted);}
+@keyframes rt18In{from{opacity:0; transform:translateY(-6px);} to{opacity:1; transform:none;}}
+@media (prefers-reduced-motion:reduce){ .rt18-banner{animation:none;} }
