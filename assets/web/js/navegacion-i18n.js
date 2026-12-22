@@ -180,12 +180,16 @@
   }
   var dd = tvPopover(ddBtn, ddPanel, true), lg = tvPopover(langBtn, langPanel, false);
   window.tvMenus = {dd: dd, lang: lg};
-  function closeMenus(){ dd.close(true); lg.close(true); mobile.hidden = true; burger.setAttribute('aria-expanded','false'); }
-  burger.addEventListener('click', function(){ var open = mobile.hidden; mobile.hidden = !open; burger.setAttribute('aria-expanded', String(open)); });
+  /* Menú de móvil: los submenús empiezan recogidos y se abren con su botón */
+  var mAboutBtn = document.getElementById('m-about-btn'), mAbout = document.getElementById('m-about');
+  function setSub(open){ if(!mAboutBtn) return; mAbout.hidden = !open; mAboutBtn.setAttribute('aria-expanded', String(open)); }
+  if(mAboutBtn) mAboutBtn.addEventListener('click', function(){ setSub(mAbout.hidden); });
+  function closeMenus(){ dd.close(true); lg.close(true); mobile.hidden = true; burger.setAttribute('aria-expanded','false'); setSub(false); }
+  burger.addEventListener('click', function(){ var open = mobile.hidden; mobile.hidden = !open; burger.setAttribute('aria-expanded', String(open)); if(open){ setSub(false); mobile.scrollTop = 0; } });
   document.addEventListener('keydown', function(e){
     if(e.key !== 'Escape') return;
     var d = dd.close(), l = lg.close(), m = !mobile.hidden;
-    mobile.hidden = true; burger.setAttribute('aria-expanded','false');
+    mobile.hidden = true; burger.setAttribute('aria-expanded','false'); setSub(false);
     if(d !== 'closed') ddBtn.focus(); else if(l !== 'closed') langBtn.focus(); else if(m) burger.focus();
   });
   document.querySelectorAll('a[target="_blank"]').forEach(function(a){ a.addEventListener('click', closeMenus); });
@@ -214,7 +218,7 @@
     'inc.3t':'Inspiration','inc.3':'A methodology built on the teachings of great philosophers, thinkers and leaders in personal and spiritual growth. The best of each one, brought together in a single platform.',
     'ka.t':'days. 1% better every day.','ka.l':'Small daily changes can transform your life. Commit to yourself, discover your purpose and build, step by step, the person you have always wanted to be.','ka.c':'Your transformation starts today.',
     'hw.end':'Become the best version of yourself.','ft.s':'Become the version of yourself you always dreamed of.','hv.h':'Discover your purpose. Become the version of yourself you always <span class="hl">dreamed of.</span>','hv.1':'Beliefs','hv.2':'Purpose','hv.3':'Forgiveness','hv.4':'Emotions','hv.5':'Abundance',
-    'nav.insp':'Inspiration','nav.help':'Help','nav.login':'Log in','nav.cta':'Get started',
+    'nav.insp':'Inspiration','nav.mem':'Membership','nav.help':'Help','nav.login':'Log in','nav.cta':'Get started',
     'ab.3s':'How we see the world and our values','va.c2':'Our values',
     'hw.t':'How the app works','hw.1t':'Complete your ICP','hw.1':'Answer the questions of your Personal Growth Index.',
     'hw.2t':'Work on your areas','hw.2':'Start working on the different areas, wherever you like.',
@@ -348,8 +352,38 @@
     try { localStorage.setItem('by-lang', lang); } catch(e){}
     try{ window.dispatchEvent(new CustomEvent('tv:lang',{detail:lang})); }catch(e){}
   }
-  document.getElementById('lang-es').addEventListener('click', function(){ setLang('es'); });
-  document.getElementById('lang-en').addEventListener('click', function(){ setLang('en'); });
+  /* Cambio de idioma: una precarga breve tapa el cambio de textos y que la historia del inicio se rehaga */
+  var langBusy = false;
+  function switchLang(lang){
+    var html = document.documentElement;
+    if(langBusy) return;
+    if(html.lang === lang){ lg.close(); return; }
+    langBusy = true; lg.close(true); closeMenus();
+    var en = lang === 'en', reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var ov = document.createElement('div');
+    ov.className = 'tv-langov'; ov.setAttribute('role', 'status'); ov.setAttribute('aria-live', 'polite');
+    ov.innerHTML = '<div class="tv-langov-in"><span class="tv-langov-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>' +
+      '<b>' + (en ? 'Changing language' : 'Cambiando idioma') + '</b><small>' + (en ? 'English' : 'Español') + '</small></div>';
+    document.body.appendChild(ov);
+    void ov.offsetWidth; ov.classList.add('in');
+    var t0 = performance.now();
+    setTimeout(function(){
+      var story = html.classList.contains('tv3d-home') && html.classList.contains('tv3d-on'), done = false;
+      function hide(){
+        if(done) return; done = true;
+        var wait = Math.max(0, 700 - (performance.now() - t0));
+        setTimeout(function(){
+          ov.classList.remove('in');
+          setTimeout(function(){ ov.remove(); langBusy = false; }, reduce ? 0 : 420);
+        }, wait);
+      }
+      if(story){ addEventListener('tv3d:ready', function(){ setTimeout(hide, 250); }, {once:true}); setTimeout(hide, 3000); }
+      setLang(lang);
+      if(!story) requestAnimationFrame(function(){ requestAnimationFrame(hide); });
+    }, reduce ? 0 : 240);
+  }
+  document.getElementById('lang-es').addEventListener('click', function(){ switchLang('es'); });
+  document.getElementById('lang-en').addEventListener('click', function(){ switchLang('en'); });
   var saved = 'es'; try { saved = localStorage.getItem('by-lang') || 'es'; } catch(e){}
   setLang(saved);
   route();

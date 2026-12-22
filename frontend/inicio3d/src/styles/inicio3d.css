@@ -5,7 +5,7 @@
 .tv3d{
   --ink:#17161A; --ink2:#6E6A72; --line:rgba(23,22,26,.08);
   --grad:linear-gradient(100deg,#F39143 0%,#E2687A 50%,#7A3FB0 100%);
-  --gx:calc(clamp(24px,4vw,64px) + env(safe-area-inset-left,0px));
+  --gx:calc(clamp(24px,6.5vw,128px) + env(safe-area-inset-left,0px));
   --tv3d-font:var(--f,"Plus Jakarta Sans"),system-ui,-apple-system,"Segoe UI",sans-serif;
   --ease:cubic-bezier(.23,1,.32,1);
   position:relative; font-family:var(--tv3d-font); color:var(--ink);
@@ -284,8 +284,8 @@ html.g-inhero .tv3d-snd{background:rgba(255,255,255,.1); color:#F3EAF0;}
 
 /* ---------- Móvil y tableta vertical ---------- */
 @media (max-width:900px){
-  .pos-bl, .pos-ml, .pos-mr, .pos-tl{left:20px; right:20px; width:auto; top:auto; bottom:calc(26px + env(safe-area-inset-bottom,0px)); translate:none;}
-  .pos-cc{width:calc(100% - 40px);}
+  .pos-bl, .pos-ml, .pos-mr, .pos-tl{left:calc(24px + env(safe-area-inset-left,0px)); right:calc(24px + env(safe-area-inset-right,0px)); width:auto; top:auto; bottom:calc(26px + env(safe-area-inset-bottom,0px)); translate:none;}
+  .pos-cc{width:calc(100% - 48px);}
   .tv3d-d{font-size:clamp(34px,9.6vw,52px);}
   .c-close .tv3d-d{font-size:clamp(40px,11vw,60px);}
   .tv3d-h{font-size:clamp(32px,9vw,46px);}
@@ -296,13 +296,19 @@ html.g-inhero .tv3d-snd{background:rgba(255,255,255,.1); color:#F3EAF0;}
   .tv3d-btn{min-height:48px;}
   .c-hero .tv3d-acts{flex-direction:column; align-items:stretch;}
   .tv3d-hold, .tv3d-hold-l{left:50%;}
-  .tv3d-hold{top:37%; width:54px; height:54px; margin:-27px 0 0 -27px;} .tv3d-hold-l{display:none;} .tv3d-hold-l b{font-size:12.5px;} .tv3d-hold-l span{display:none;}
+  .tv3d-hold{top:55%; width:54px; height:54px; margin:-27px 0 0 -27px;} .tv3d-hold-l{top:calc(55% + 34px);} .tv3d-hold-l b{font-size:12.5px;} .tv3d-hold-l span{display:none;}
   .tv3d-cue{display:none;}
+}
+/* Teléfono: no hay sitio para «Mantén pulsado» sin pisar el título; el logo se abre deslizando */
+@media (max-width:600px){
+  .tv3d-hold, .tv3d-hold-l{display:none;}
+}
+@media (max-width:900px){
   .tv3d-piece{font-size:12.5px; padding:8px 11px;}
   .tv3d-piece.p0{left:6%; top:13%;} .tv3d-piece.p1{left:56%; top:11%;}
   .tv3d-piece.p2{left:8%; top:38%;} .tv3d-piece.p3{left:58%; top:41%;}
   .tv3d-meter-card{display:none;}
-  .tv3d-ring{--cx:50%; --cy:26%; --R:min(150px,36vw);}
+  .tv3d-ring{--cx:50%; --cy:31%; --R:min(132px,33vw);}
   .tv3d-mod{width:62px;} .tv3d-mod-in{padding:5px 4px 6px; border-radius:12px;}
   .tv3d-mod img{width:34px; height:34px;}
   .tv3d-mod figcaption{font-size:9px;}

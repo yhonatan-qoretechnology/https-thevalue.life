@@ -82,6 +82,14 @@ Sustituye la portada y las secciones que cuenta la historia. Después siguen Lec
 - Sin WebGL: logo plano que sigue el mismo recorrido. Sin JavaScript: portada HTML sencilla.
 - Fondo en movimiento con el scroll (22 dic): luces, sol, colinas en bucle y polvo se desplazan y giran a distintas velocidades; en 3D las partículas y piedras suben por capas (más cerca, más rápido) y vuelven a entrar por abajo. Tras la historia, soles, colinas y destellos del escenario fijo siguen moviéndose con el scroll. Con «reducir movimiento» el fondo queda quieto.
 
+## Ajustes del inicio (22 dic)
+
+- Márgenes laterales de la historia: --gx = clamp(24px, 6.5vw, 128px); en teléfono 24px a cada lado (también en las secciones de después).
+- Los desplegables del menú (Nosotros, idioma) van por encima de la promoción.
+- Cambiar de idioma muestra una precarga breve («Cambiando idioma») mientras se cambian los textos y se rehace la historia.
+- Menú de móvil: «Nosotros» es un botón que abre y cierra su submenú; empieza recogido cada vez que se abre el menú.
+- Teléfono (≤600px): sin «Mantén pulsado» (el logo se abre deslizando); el objeto 3D es algo más pequeño y alto, el anillo de módulos baja para no quedar bajo el menú, y en «300 días» el conjunto sube para no pisar el texto.
+
 ## Interiores (21 dic) — 16-interiores.css + interiores.js
 
 - Menú en píldora igual en toda la web; la página activa se marca.

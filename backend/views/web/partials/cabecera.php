@@ -16,7 +16,7 @@
       <a href="#programa" data-i18n="nav.1">Programa</a>
       <a href="#ipc"><span class="ipc-l">ICP<small>Índice de Crecimiento Personal</small></span></a>
       <a href="#inspiracion" data-i18n="nav.insp">Inspiración</a>
-      <a href="#planes">Membresía</a>
+      <a href="#planes" data-i18n="nav.mem">Membresía</a>
     </nav>
     <div class="right">
       <a class="icon-btn" href="https://wa.me/34614468987" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp" title="Escríbenos por WhatsApp"><svg viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/><path d="M19 19c0 1.5-2 2.5-5 2.5"/></svg></a>
@@ -47,16 +47,18 @@
   <div class="mobile" id="mobile" hidden>
     <div class="wrap">
       <a href="#inicio" data-i18n="nav.0">Inicio</a>
-      <p class="grp" data-i18n="nav.about">Nosotros</p>
-      <a class="sub" href="#proposito" data-i18n="ab.1">Propósito</a>
-      <a class="sub" href="#historia" data-i18n="ab.2">Historia</a>
-      <a class="sub" href="#creencias" data-i18n="ab.3">Creencias</a>
-      <a class="sub" href="#calidad" data-i18n="ab.4">Política de calidad</a>
-      <a class="sub" href="https://vdnvalue.com" target="_blank" rel="noopener">VDN Value ↗</a>
+      <button type="button" class="grp" id="m-about-btn" aria-expanded="false" aria-controls="m-about"><span data-i18n="nav.about">Nosotros</span><svg aria-hidden="true"><use href="#chev"/></svg></button>
+      <div class="m-sub" id="m-about" hidden>
+        <a class="sub" href="#proposito" data-i18n="ab.1">Propósito</a>
+        <a class="sub" href="#historia" data-i18n="ab.2">Historia</a>
+        <a class="sub" href="#creencias" data-i18n="ab.3">Creencias</a>
+        <a class="sub" href="#calidad" data-i18n="ab.4">Política de calidad</a>
+        <a class="sub" href="https://vdnvalue.com" target="_blank" rel="noopener">VDN Value ↗</a>
+      </div>
       <a href="#programa" data-i18n="nav.1">Programa</a>
       <a href="#ipc">ICP <span class="ipc-s">(Índice de Crecimiento Personal)</span></a>
       <a href="#inspiracion" data-i18n="nav.insp">Inspiración</a>
-      <a href="#planes">Membresía</a>
+      <a href="#planes" data-i18n="nav.mem">Membresía</a>
       <a href="#ayuda" data-i18n="nav.help">Ayuda</a>
       <div class="m-acts"><a href="app/" data-app-link data-i18n="nav.login">Iniciar sesión</a><a class="m-cta" href="#membresia" data-i18n="nav.cta">Empieza ahora</a></div>
     </div>

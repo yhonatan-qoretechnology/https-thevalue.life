@@ -46,7 +46,7 @@ export default function Story({ content: T, reduce, onSceneReady, active, ready 
     try { sc = new StageScene(canvas.current, { small, reduce }); }
     catch (e) { onSceneReady && onSceneReady(false); return; }
     scene.current = sc;
-    const fit = () => { const r = canvas.current.parentElement.getBoundingClientRect(); sc.resize(r.width, r.height); };
+    const fit = () => { if (!canvas.current || !canvas.current.parentElement) return; const r = canvas.current.parentElement.getBoundingClientRect(); sc.resize(r.width, r.height); };
     fit();
     const ro = new ResizeObserver(fit); ro.observe(canvas.current.parentElement);
     onSceneReady && onSceneReady(true);

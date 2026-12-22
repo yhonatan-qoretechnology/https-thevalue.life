@@ -174,7 +174,9 @@ export default class StageScene {
     const inLevel = live ? 1 : 0;
 
     /* Móvil: el objeto vive en la mitad de arriba y más pequeño */
-    const mx = this.small ? 0.22 : 1, my = this.small ? 0.5 : 1, oy = this.small ? 1.45 : 0, ms = this.small ? 0.62 : 1;
+    /* En móvil, con las capas de «300 días» el conjunto es más alto: sube y se encoge para no pisar el texto */
+    const lay = this.small ? clamp(S.layers, 0, 3) / 3 : 0;
+    const mx = this.small ? 0.22 : 1, my = this.small ? 0.5 : 1, oy = this.small ? 1.62 + lay * 0.8 : 0, ms = this.small ? 0.55 * (1 - lay * 0.15) : 1;
     const idle = this.reduce ? 0 : 1;
     const bob = Math.sin(this.t * 0.8) * 0.08 * idle;
 
