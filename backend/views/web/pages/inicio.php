@@ -15,6 +15,15 @@ $alb = [
   ['visualizacion', 'Visualización', 'visualizacion-2', 'Ve, siente y prepara la vida que quieres.'],
 ];
 $obj = function ($f) { return 'app/dev/Assets/objetos/' . $f . '.webp'; };
+/* Objetos 3D que flotan alrededor de cada capítulo: [objeto, x, y, tamaño px, profundidad 0-1] */
+$fl = function (array $items) use ($obj) {
+  $h = '<div class="g-floats" aria-hidden="true">';
+  foreach ($items as $it) {
+    [$f, $x, $y, $s, $z] = $it;
+    $h .= '<span class="g-fl" style="--x:' . $x . '%;--y:' . $y . '%;--s:' . $s . 'px;--z:' . $z . '"><img src="' . $obj($f) . '" alt="" width="160" height="160" loading="lazy" decoding="async"></span>';
+  }
+  return $h . '</div>';
+};
 ?>
 <div class="view tv-home" data-view="inicio">
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -31,122 +40,28 @@ $obj = function ($f) { return 'app/dev/Assets/objetos/' . $f . '.webp'; };
     <symbol id="alb-i-camino" viewBox="0 0 24 24"><path d="M5 21c0-4 3-5 7-5s7-1 7-5-3-5-7-5"/><circle cx="9" cy="6" r="3"/></symbol>
   </svg>
 
-  <div class="alb">
-  <!-- Portada: el video de siempre, la promesa y la primera página del álbum -->
-  <section class="hero-video alb-hero" aria-labelledby="alb-h1">
-    <div class="hv-media" aria-hidden="true">
+  <!-- Historia 3D del inicio (isla React: frontend/inicio3d → assets/web/inicio3d).
+       Lo de dentro de #tv3d es el respaldo si el script no carga; React lo sustituye. -->
+  <div id="tv3d" class="tv3d-host">
+    <section class="tv3d-static" aria-labelledby="tv3d-h1">
+      <div class="wrap">
+        <h1 id="tv3d-h1" data-i18n-html="hv.h">Descubre tu propósito. Sé la versión de ti que siempre <span class="hl">soñaste.</span></h1>
+        <p data-i18n="hv.s">Un programa de 300 días para conocerte, cambiar tu forma de pensar y medir tu crecimiento con tus propios datos.</p>
+        <p class="tv3d-static-act"><a class="btn primary" href="#membresia">Empieza gratis</a> <a class="btn" href="#planes">Ver planes</a></p>
+      </div>
+    </section>
+  </div>
+  <!-- El video de la portada (lo rota navegacion-i18n.js); la historia lo pasa a su fondo -->
+  <div class="tv3d-bin" hidden>
+    <div class="hv-media" id="tv3d-video" aria-hidden="true">
       <div class="hv-fallback"><i class="o1"></i><i class="o2"></i><i class="o3"></i></div>
       <video id="hv-a" muted playsinline preload="auto"></video>
       <video id="hv-b" muted playsinline preload="auto"></video>
     </div>
-    <div class="hv-shade alb-shade" aria-hidden="true"></div>
-    <div class="alb-hero-in">
-      <h1 id="alb-h1" data-i18n-html="hv.h">Descubre tu propósito. Sé la versión de ti que siempre <span class="hl">soñaste.</span></h1>
-      <p class="alb-hero-sub" data-i18n="hv.s">Un programa de 300 días para conocerte, cambiar tu forma de pensar y medir tu crecimiento con tus propios datos.</p>
-      <div class="alb-hero-act">
-        <a class="alb-btn alb-btn-main" href="#membresia">Empieza gratis</a>
-        <a class="alb-btn alb-btn-ghost" href="#inicio" data-scroll-to="#album">Cómo funciona</a>
-      </div>
-      <p class="alb-hero-note" data-trial-only><span data-trial-days>10</span> días de Pro gratis, sin tarjeta.</p>
-    </div>
-    <div class="alb-strip" aria-label="Tu álbum: 1 de 11 módulos">
-      <span class="alb-strip-l">Tu álbum <b>1</b> de 11</span>
-      <ol class="alb-strip-s">
-        <?php foreach ($alb as $i => $m): ?>
-        <li class="<?= $i === 0 ? 'is-on' : '' ?>" title="<?= htmlspecialchars($m[1]) ?>"><?php if ($i === 0): ?><img src="<?= $obj($m[2]) ?>" alt="" width="64" height="64"><?php else: ?><span><?= $i + 1 ?></span><?php endif; ?></li>
-        <?php endforeach; ?>
-      </ol>
-    </div>
-  </section>
   </div>
 
-  <section class="block inc-white">
-    <div class="wrap included">
-      <div>
-        <h2 class="h2" data-i18n="inc.t">Todo tu crecimiento personal, en un solo lugar.</h2>
-        <p class="inc-sub" data-i18n="inc.s">300 días. Un 1 % mejor cada día.</p>
-        <p class="lede" style="margin-top:16px" data-i18n="inc.l">Por primera vez, todo tu crecimiento personal en un solo lugar. Una metodología integral que reúne formación, análisis, tareas diarias, nutrición, ejercicio, sueño y comunidad para ayudarte a transformar tu vida.</p>
-        <dl class="inc-facts">
-          <div><dt>300</dt><dd data-i18n="inc.f1">días de programa</dd></div>
-          <div><dt>11</dt><dd data-i18n="inc.f2">programas en 4 etapas</dd></div>
-          <div><dt>1</dt><dd data-i18n="inc.f3">ICP cada semana</dd></div>
-        </dl>
-      </div>
-      <div class="keyart">
-        <div class="tvx-dial" aria-hidden="true"><svg viewBox="0 0 150 150" focusable="false"><defs><linearGradient id="tvxDialG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFC58F"/><stop offset=".5" stop-color="#F28BA2"/><stop offset="1" stop-color="#D6B4F4"/></linearGradient><mask id="tvxDialM" maskUnits="userSpaceOnUse" x="0" y="0" width="150" height="150"><circle class="tvx-dial-p" cx="75" cy="75" r="62" fill="none" stroke="#fff" stroke-width="18" pathLength="100" stroke-dasharray="100 100" transform="rotate(-90 75 75)"/></mask></defs><circle cx="75" cy="75" r="62" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="11" pathLength="100" stroke-dasharray=".42 .58" transform="rotate(-90 75 75)"/><g class="tvx-dial-lit" mask="url(#tvxDialM)"><circle cx="75" cy="75" r="62" fill="none" stroke="url(#tvxDialG)" stroke-width="11" pathLength="100" stroke-dasharray=".42 .58" transform="rotate(-90 75 75)"/></g><circle cx="75" cy="75" r="48" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="1"/><g class="tvx-dial-h" transform="rotate(360 75 75)"><circle cx="75" cy="13" r="4.5" fill="#FFFFFF"/></g><text class="tvx-dial-k" x="75" y="66" text-anchor="middle" data-tvx="dial.k">día</text><text class="tvx-dial-n" x="75" y="97" text-anchor="middle">300</text></svg></div>
-        <span class="huge" data-count="300">300</span>
-        <p class="ka-t">días. Para dejar de repetir y empezar a examinar.</p>
-        <p class="ka-l">Cada creencia que no has cuestionado puede estar dirigiendo tu vida sin que lo sepas. Este recorrido te enseña a mirarla de frente, entenderla y decidir si todavía te sirve.</p>
-        <p class="ka-c">No es motivación. Es claridad.</p>
-        <a class="btn light" href="#membresia" data-i18n="nav.cta">Empieza ahora</a>
-      </div>
-    </div>
-  </section>
-
-  <div class="alb">
-  <!-- El álbum: once módulos, uno por hueco -->
-  <section class="alb-album" id="album" aria-labelledby="alb-album-t" data-no-reveal>
-    <div class="alb-album-pin">
-      <div class="alb-wrap alb-album-in">
-        <header class="alb-head">
-          <h2 id="alb-album-t">Once módulos. Un álbum que completas en 300 días.</h2>
-          <p>Cada módulo trabaja una parte de ti. Empiezas con su test, practicas un poco cada día y lo ves completarse en tu camino.</p>
-        </header>
-        <ol class="alb-grid">
-          <?php foreach ($alb as $i => $m): ?>
-          <li class="alb-slot" style="--i:<?= $i ?>">
-            <span class="alb-slot-n"><?= str_pad((string)($i + 1), 2, '0', STR_PAD_LEFT) ?></span>
-            <span class="alb-card">
-              <img src="<?= $obj($m[2]) ?>" alt="" width="160" height="160" loading="lazy" decoding="async">
-              <b><?= htmlspecialchars($m[1]) ?></b>
-              <small><?= htmlspecialchars($m[3]) ?></small>
-            </span>
-          </li>
-          <?php endforeach; ?>
-          <li class="alb-slot alb-slot-end">
-            <span class="alb-end"><b>+ Cuerpo</b><small>Ejercicio, nutrición y sueño, en la misma app.</small></span>
-          </li>
-        </ol>
-      </div>
-    </div>
-  </section>
-  </div>
-
-  <section class="block cur" id="curva" aria-labelledby="cur-t">
-    <div class="wrap">
-      <div class="cur-head">
-        <div>
-          <h2 class="h2" id="cur-t" data-i18n="cu.t">Un 1 % al día no se nota. En 300 días, lo cambia todo.</h2>
-          <p class="lede" data-i18n="cu.l">Así crece lo que repites. Mejorar un 1 % cada día te deja 19,8 veces por encima de tu punto de partida el día 300. The Value está hecho para que cada día sume.</p>
-        </div>
-        <div class="cur-read" aria-live="polite">
-          <span class="cur-day"><span data-i18n="cu.day">Día</span> <b id="cur-d">300</b></span>
-          <span class="cur-up"><b id="cur-up">×19,79</b><small data-i18n="cu.up">mejorando un 1 % al día</small></span>
-          <span class="cur-dn"><b id="cur-dn">×0,05</b><small data-i18n="cu.dn">empeorando un 1 % al día</small></span>
-        </div>
-      </div>
-      <div class="cur-chart">
-        <div class="cur-y" aria-hidden="true"><span style="top:95.00%">×1</span><span style="top:75.00%">×5</span><span style="top:50.00%">×10</span><span style="top:25.00%">×15</span><span style="top:0.00%">×20</span></div>
-        <div class="cur-plot">
-          <svg id="cur-svg" viewBox="0 0 1000 360" preserveAspectRatio="none" role="img" aria-labelledby="cur-t">
-            <defs>
-              <linearGradient id="cur-grad" x1="0" y1="0" x2="1000" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#F39143"/><stop offset=".55" stop-color="#E2687A"/><stop offset="1" stop-color="#7A3FB0"/></linearGradient>
-              <linearGradient id="cur-fill" x1="0" y1="0" x2="0" y2="360" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#7A3FB0" stop-opacity=".16"/><stop offset="1" stop-color="#7A3FB0" stop-opacity="0"/></linearGradient>
-            </defs>
-            <g class="cur-grid"><line x1="0" x2="1000" y1="342.0" y2="342.0" class="base"/><line x1="0" x2="1000" y1="270.0" y2="270.0"/><line x1="0" x2="1000" y1="180.0" y2="180.0"/><line x1="0" x2="1000" y1="90.0" y2="90.0"/><line x1="0" x2="1000" y1="0.0" y2="0.0"/></g>
-            <path class="cur-ghost u"/><path class="cur-ghost d"/>
-            <path class="cur-area"/><path class="cur-dnl"/><path class="cur-upl"/>
-          </svg>
-          <span class="cur-mark" aria-hidden="true"></span><span class="cur-dot dn" aria-hidden="true"></span><span class="cur-dot up" aria-hidden="true"></span>
-        </div>
-        <div class="cur-x" aria-hidden="true"><span style="left:0.333%"><span data-i18n="cu.day">Día</span> 1</span><span style="left:33.333%"><span data-i18n="cu.day">Día</span> 100</span><span style="left:66.667%"><span data-i18n="cu.day">Día</span> 200</span><span style="left:100.000%"><span data-i18n="cu.day">Día</span> 300</span></div>
-      </div>
-      <label class="cur-range"><span class="tv-sr" data-i18n="cu.sl">Elige un día</span><input type="range" id="cur-r" min="1" max="300" value="300" step="1"></label>
-      <div class="cur-ms"><button type="button" data-day="30" aria-pressed="false"><small><span data-i18n="cu.day">Día</span> 30</small><b>×</b></button><button type="button" data-day="100" aria-pressed="false"><small><span data-i18n="cu.day">Día</span> 100</small><b>×</b></button><button type="button" data-day="200" aria-pressed="false"><small><span data-i18n="cu.day">Día</span> 200</small><b>×</b></button><button type="button" data-day="300" aria-pressed="false"><small><span data-i18n="cu.day">Día</span> 300</small><b>×</b></button></div>
-    </div>
-  </section>
-
-  <section class="block" id="como-funciona" style="background:#FFFFFF">
+  <section class="block" id="como-funciona" style="background:#FFFFFF" data-ch="Lecciones" data-tone="dusk">
+    <?= $fl([['proposito-12',1,3,100,.85],['creencias-6',90,12,88,.5]]) ?>
     <div class="wrap">
       <div class="head center">
         <span class="kicker" data-i18n="su.k">¿Cómo funciona?</span>
@@ -170,75 +85,9 @@ $obj = function ($f) { return 'app/dev/Assets/objetos/' . $f . '.webp'; };
       <div class="sit-nav" id="sit-nav"><button type="button" class="c-prev" aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button type="button" class="c-next" aria-label="Siguiente"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>
   </section>
 
-  <div class="alb">
-  <!-- La app, de verdad -->
-  <section class="alb-app" id="app" aria-labelledby="alb-app-t" data-no-reveal>
-    <div class="alb-wrap">
-      <header class="alb-head alb-head-c">
-        <h2 id="alb-app-t">Así se ve tu día en la app.</h2>
-        <p>Cada mañana sabes qué toca. Cada noche ves lo que avanzaste.</p>
-      </header>
-    </div>
-    <div class="alb-phones" id="alb-phones" tabindex="0" aria-label="Pantallas de la app">
-      <?php
-      $phones = [
-        ['inicio', 'Tu siguiente paso', 'La app te dice qué hacer hoy, en el orden correcto.'],
-        ['creencias', 'Tareas diarias', 'Cada módulo, con su test, sus pasos y su registro.'],
-        ['evolucion', 'Mi evolución', 'Cómo estás cambiando, con lo que tú registras.'],
-        ['sueno', 'Tu sueño', 'Horario, horas, calidad y lo que más te ayuda a descansar.'],
-        ['diario', 'Mi diario', 'Todo lo que escribes y envías desde cada módulo, para leerlo o guardarlo en PDF.'],
-      ];
-      foreach ($phones as $p): ?>
-      <figure class="alb-phone">
-        <span class="alb-device"><img src="assets/web/img/app/<?= $p[0] ?>.webp" alt="Pantalla de la app: <?= htmlspecialchars($p[1]) ?>" width="390" height="844" loading="lazy" decoding="async"></span>
-        <figcaption><b><?= htmlspecialchars($p[1]) ?></b><span><?= htmlspecialchars($p[2]) ?></span></figcaption>
-      </figure>
-      <?php endforeach; ?>
-    </div>
-    <div class="alb-wrap alb-phones-f">
-      <p class="alb-fine">Pantallas reales de The Value con datos de ejemplo.</p>
-      <div class="alb-arrows"><button type="button" class="alb-arrow" data-alb-scroll="-1" aria-label="Anterior"><svg viewBox="0 0 24 24"><use href="#alb-i-atras"/></svg></button><button type="button" class="alb-arrow" data-alb-scroll="1" aria-label="Siguiente"><svg viewBox="0 0 24 24"><use href="#alb-i-sigue"/></svg></button></div>
-    </div>
-  </section>
-  </div>
 
-  <section class="block hb" id="cuerpo-mente" aria-labelledby="hb-t">
-    <div class="wrap">
-      <div class="hb-grid">
-        <div class="hb-media">
-          <img src="assets/web/img/cuerpo-mente.jpg" alt="Mujer entrenando con mancuernas al aire libre" loading="lazy" width="1400" height="933">
-          <div class="hb-today" aria-hidden="true">
-            <small>Tu programa de hoy</small>
-            <div class="hb-row"><span><i class="hb-ic g">✦</i>Crecimiento</span><b>20 / 30 min</b><span class="mbar"><i style="--w:66%"></i></span></div>
-            <div class="hb-row"><span><i class="hb-ic e">◆</i>Entrenamientos</span><b>2 / 3</b><span class="mbar"><i style="--w:66%"></i></span></div>
-            <div class="hb-row"><span><i class="hb-ic n">●</i>Calorías</span><b>1.450 / 2.100</b><span class="mbar"><i style="--w:69%"></i></span></div>
-            <div class="hb-row"><span><i class="hb-ic s">☾</i>Sueño</span><b>7,5 h</b><span class="mbar"><i style="--w:90%"></i></span></div>
-          </div>
-          <div class="hb-coach" aria-hidden="true"><b>Coach</b><span>Hoy toca piernas 💪 y te faltan 2 vasos de agua.</span></div>
-        </div>
-        <div class="hb-tx">
-          <span class="kicker">Cuerpo y mente</span>
-          <h2 class="h2" id="hb-t">Entrena, come mejor y crece, <span class="hl">todo en un solo lugar</span></h2>
-          <p class="lede">No necesitas una app para entrenar, otra para comer y otra para crecer. En The Value todo vive junto y se conecta con tu día.</p>
-          <ul class="hb-list">
-            <li><span class="hb-k" style="--c:#E26A1E"><svg viewBox="0 0 24 24"><path d="M6 7v10M18 7v10M3 9.5v5M21 9.5v5M6 12h12"/></svg></span><div><h3>Ejercicios</h3><p>Rutinas guiadas para mujer, hombre o para todos, con fotos de cada ejercicio, cuenta atrás, música y calorías en vivo.</p></div></li>
-            <li><span class="hb-k" style="--c:#12A37A"><svg viewBox="0 0 24 24"><path d="M12 21c-4.5 0-8-3.6-8-8.2C4 8.6 7 6 10 6c1 0 1.5.4 2 .4s1-.4 2-.4c3 0 6 2.6 6 6.8 0 4.6-3.5 8.2-8 8.2z"/><path d="M12 6c0-2 1-3.5 3-4"/></svg></span><div><h3>Nutrición</h3><p>Calorías y macros calculados para tu objetivo, planes diarios, recetas con sus valores y tu dieta personalizada.</p></div></li>
-            <li><span class="hb-k" style="--c:#6A47B8"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></span><div><h3>Sueño y medidas</h3><p>Registra tus horas de descanso, tu peso y tus medidas, y mira tu tendencia en el tiempo.</p></div></li>
-            <li><span class="hb-k" style="--c:#C2566F"><svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M9.5 8.5h5M9.5 12h3"/></svg></span><div><h3>Un coach que te conoce</h3><p>Te dice qué entrenar y qué comer, te recuerda beber agua y celebra tus logros, con tus datos reales.</p></div></li>
-          </ul>
-        </div>
-      </div>
-      <ol class="hb-flow" aria-label="Cómo se conecta todo">
-        <li><b>Entrenas</b><span>Se guarda en tu registro y suma experiencia.</span><em class="tvx-pill" aria-hidden="true" data-tvx="flow.1">+120 EXP</em><i class="tvx-sweep" aria-hidden="true" style="--i:0"></i></li>
-        <li><b>Comes</b><span>Tus calorías y macros del día se actualizan.</span><em class="tvx-pill" aria-hidden="true" data-tvx="flow.2">1.450 kcal</em><i class="tvx-sweep" aria-hidden="true" style="--i:1"></i></li>
-        <li><b>Descansas</b><span>Ves si llegas a tus 7 a 9 horas.</span><em class="tvx-pill" aria-hidden="true" data-tvx="flow.3">7,5 h</em><i class="tvx-sweep" aria-hidden="true" style="--i:2"></i></li>
-        <li><b>Practicas</b><span>Tu ICP y tu racha crecen.</span><em class="tvx-pill" aria-hidden="true" data-tvx="flow.4">Racha de 12 días</em><i class="tvx-sweep" aria-hidden="true" style="--i:3"></i></li>
-        <li class="hb-end"><b>Un solo panel</b><span>Cuerpo y mente, en tu programa de hoy.</span><em class="tvx-pill" aria-hidden="true" data-tvx="flow.5">ICP 74</em><i class="tvx-sweep" aria-hidden="true" style="--i:4"></i></li>
-      </ol>
-    </div>
-  </section>
-
-  <section class="block soft">
+  <section class="block soft" data-ch="Explora" data-tone="dusk">
+    <?= $fl([['emociones-9',1,4,100,.85],['perdon-1',90,2,104,.55]]) ?>
     <div class="wrap">
       <div class="head center">
         <span class="kicker">Explora The Value</span>
@@ -258,7 +107,8 @@ $obj = function ($f) { return 'app/dev/Assets/objetos/' . $f . '.webp'; };
     </div>
   </section>
 
-  <section class="block tvd-sec" aria-labelledby="tvd-t">
+  <section class="block tvd-sec" aria-labelledby="tvd-t" data-ch="Tu ICP" data-tone="dawn">
+    <?= $fl([['capacidades-5',92,4,104,.85],['valores-5',1,76,92,.5]]) ?>
     <div class="wrap">
       <div class="head center">
         <span class="kicker">Así se ve tu avance</span>
@@ -301,7 +151,8 @@ $obj = function ($f) { return 'app/dev/Assets/objetos/' . $f . '.webp'; };
     </div>
   </section>
 
-  <section class="block" style="padding-top:0">
+  <section class="block" style="padding-top:0" data-ch="Planes" data-tone="dusk">
+    <?= $fl([['proposito-7',92,6,104,.85],['abundancia-11',1,82,96,.55]]) ?>
     <div class="wrap">
       <div class="idea">
         <div>
@@ -328,7 +179,7 @@ $obj = function ($f) { return 'app/dev/Assets/objetos/' . $f . '.webp'; };
     </div>
   </section>
 
-  <section class="apps apps-x" aria-label="Descarga la app">
+  <section class="apps apps-x" aria-label="Descarga la app" data-ch="Descarga" data-tone="dusk">
     <div class="apps-bg" aria-hidden="true"><picture><source media="(max-width:760px)" srcset="assets/web/img/transformacion-movil.jpg"><img data-parallax="0.07" src="assets/web/img/transformacion.jpg" alt="" loading="lazy" decoding="async"></picture></div>
     <div class="wrap apps-in">
       <div class="apps-tx">
@@ -349,7 +200,8 @@ $obj = function ($f) { return 'app/dev/Assets/objetos/' . $f . '.webp'; };
     </div>
   </section>
 
-  <section class="cmx" aria-label="Comunidad">
+  <section class="cmx" aria-label="Comunidad" data-ch="Comunidad" data-tone="dawn">
+    <?= $fl([['gratitud-4',93,8,92,.7],['mapaVida-6',1,80,96,.5]]) ?>
     <div class="wrap">
       <div class="cmx-card">
         <img class="cmx-img" src="assets/web/img/comunidad-amigos.jpg" alt="Un grupo de personas sonriendo y ayudando juntas" loading="lazy">
@@ -370,7 +222,8 @@ $obj = function ($f) { return 'app/dev/Assets/objetos/' . $f . '.webp'; };
     </div>
   </section>
 
-  <section class="block" style="padding-top:clamp(64px,8vw,112px)">
+  <section class="block" style="padding-top:clamp(64px,8vw,112px)" data-ch="Por qué The Value" data-tone="dusk">
+    <?= $fl([['valores-11',1,4,100,.85],['valores-1',92,60,96,.5]]) ?>
     <div class="wrap">
       <div class="head">
         <span class="kicker" data-i18n="cp.k">Por qué The Value</span>
@@ -387,7 +240,8 @@ $obj = function ($f) { return 'app/dev/Assets/objetos/' . $f . '.webp'; };
     </div>
   </section>
 
-  <section class="block hfaq-sec" aria-labelledby="hfaq-t">
+  <section class="block hfaq-sec" aria-labelledby="hfaq-t" data-ch="Preguntas" data-tone="dawn">
+    <?= $fl([['capacidades-4',92,4,104,.85],['emociones-11',1,70,84,.5]]) ?>
     <div class="wrap hfaq-in">
       <div class="hfaq-head">
         <h2 class="h2" id="hfaq-t" data-i18n="hq.t">Preguntas frecuentes</h2>
@@ -407,12 +261,13 @@ $obj = function ($f) { return 'app/dev/Assets/objetos/' . $f . '.webp'; };
     </div>
   </section>
 
-  <section class="block fcta" aria-labelledby="fcta-t">
+  <section class="block fcta" aria-labelledby="fcta-t" data-ch="Empieza" data-tone="dusk">
+    <?= $fl([['proposito-9',10,14,124,.95],['visualizacion-7',80,8,132,.7],['ui-llama',85,64,96,.85],['gratitud-1',7,66,104,.6]]) ?>
     <canvas class="tvx-days" aria-hidden="true"></canvas>
     <div class="wrap fcta-in">
       <h2 id="fcta-t" data-i18n="fc.t">Tu día 1 empieza con una decisión.</h2>
       <p data-i18n="fc.l">300 días para conocerte, cambiar tu forma de pensar y ver tu avance con tus propios datos.</p>
-      <div class="fcta-b"><a class="btn primary" href="#membresia" data-i18n="fc.c">Empieza ahora</a></div>
+      <div class="fcta-b"><a class="btn primary" href="#membresia" data-i18n="fc.c">Empieza ahora</a><a class="btn g-ghost" href="#planes">Ver planes</a></div>
       <ul class="tv-trust"><li data-trial-only><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><span data-trial-days>10</span> <span data-i18n="hv.t1">días de Pro gratis, sin tarjeta</span></span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span data-i18n="hv.t3">Pago seguro con Stripe o PayPal</span></li></ul>
     </div>
   </section>

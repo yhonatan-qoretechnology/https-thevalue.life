@@ -169,7 +169,7 @@
     album.style.height = '';
     pin.on = false;
     if(wantPin){
-      pin.navH = nav ? nav.offsetHeight : 64;
+      pin.navH = document.documentElement.classList.contains('tvh') ? 80 : (nav ? nav.offsetHeight : 64);
       album.style.setProperty('--fx-top', pin.navH + 'px');
       var inner = album.querySelector('.alb-album-in');
       if(inner.offsetHeight + 56 <= innerHeight - pin.navH){

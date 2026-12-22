@@ -8,6 +8,16 @@
     <div class="ctas"><a class="btn primary" href="#membresia">Comienza tu transformación →</a></div>
   </div></section>
 
+  <!-- Marquesina infinita: los 11 programas -->
+  <div class="ix-marq" aria-label="Los 11 programas de The Value">
+    <div class="ix-track">
+      <ul class="ix-set">
+        <li><b>Creencias</b></li><li><span>Mapa de tu vida</span></li><li><b>Perdón</b></li><li><span>Capacidades</span></li><li><b>Emociones</b></li><li><span>Valores</span></li>
+        <li><b>Propósito</b></li><li><span>Nivel de conciencia</span></li><li><b>Abundancia</b></li><li><span>Gratitud</span></li><li><b>Visualización</b></li>
+      </ul>
+    </div>
+  </div>
+
   <section class="pg-sec"><div class="wrap pg-split">
     <h2 class="pg-h">No confundas <s>estar ocupado</s> con <em>estar evolucionando.</em></h2>
     <p class="pg-p">Meditar, escribir o cumplir hábitos no significa necesariamente cambiar. The Value va más allá de registrar actividades: te ayuda a cuestionar tus creencias, comprender tus emociones y transformar tu manera de pensar y actuar.</p>
@@ -18,6 +28,63 @@
     <div class="pg-head"><span class="kicker">El método</span><h2 class="pg-h">Un método. Una transformación. 300 días.</h2><p class="pg-p">Cuatro etapas y 11 programas que construyen tu ICP. Cada etapa se apoya en la anterior: primero entiendes de dónde vienes, luego quién eres, hacia dónde vas y cómo piensas.</p></div>
     <ol class="pg-path pg-path4"><li style="--li:0"><span>01</span><b>Origen</b><small><i>Creencias</i><i>Mapa de tu vida</i><i>Perdón</i></small></li><li style="--li:1"><span>02</span><b>Quién eres</b><small><i>Capacidades</i><i>Emociones</i><i>Valores</i></small></li><li style="--li:2"><span>03</span><b>Propósito</b><small><i>Descubre y diseña tu propósito</i></small></li><li style="--li:3"><span>04</span><b>Tu mentalidad</b><small><i>Nivel de conciencia</i><i>Abundancia</i><i>Gratitud</i><i>Visualización</i></small></li></ol>
     <p class="pg-note">136 lecciones y tareas diarias. No son ejercicios aislados. <b>Es un proceso de evolución personal.</b></p>
+  </div></section>
+
+
+  <!-- Producto fijo: la columna izquierda avanza y la derecha cambia según la etapa -->
+  <section class="ix-show" aria-labelledby="ix-show-t"><div class="wrap">
+    <div class="ix-show-h"><span class="kicker">Las cuatro etapas</span><h2 class="pg-h" id="ix-show-t">Cada etapa se apoya en la anterior.</h2></div>
+    <div class="ix-show-grid">
+      <ol class="ix-steps">
+        <li class="ix-step is-on" data-i="0">
+          <span class="ix-num" aria-hidden="true">01</span>
+          <span class="ix-kick">Etapa 1</span>
+          <h3>Origen</h3>
+          <p>Entiendes de dónde vienes: lo que crees, lo que has vivido y lo que todavía te pesa.</p>
+          <hr>
+          <p class="ix-data"><b>3 programas</b><span>Creencias · Mapa de tu vida · Perdón</span></p>
+          <span class="ix-step-objs" aria-hidden="true"><img src="app/dev/Assets/objetos/creencias-8.webp" alt="" width="160" height="160" loading="lazy" decoding="async"><img src="app/dev/Assets/objetos/mapaVida-7.webp" alt="" width="160" height="160" loading="lazy" decoding="async"><img src="app/dev/Assets/objetos/perdon-3.webp" alt="" width="160" height="160" loading="lazy" decoding="async"></span>
+        </li>
+        <li class="ix-step" data-i="1">
+          <span class="ix-num" aria-hidden="true">02</span>
+          <span class="ix-kick">Etapa 2</span>
+          <h3>Quién eres</h3>
+          <p>Conoces a la persona que eres hoy: tus fortalezas, lo que sientes y lo que de verdad te importa.</p>
+          <hr>
+          <p class="ix-data"><b>3 programas</b><span>Capacidades · Emociones · Valores</span></p>
+          <span class="ix-step-objs" aria-hidden="true"><img src="app/dev/Assets/objetos/capacidades-11.webp" alt="" width="160" height="160" loading="lazy" decoding="async"><img src="app/dev/Assets/objetos/emociones-4.webp" alt="" width="160" height="160" loading="lazy" decoding="async"><img src="app/dev/Assets/objetos/valores-12.webp" alt="" width="160" height="160" loading="lazy" decoding="async"></span>
+        </li>
+        <li class="ix-step" data-i="2">
+          <span class="ix-num" aria-hidden="true">03</span>
+          <span class="ix-kick">Etapa 3</span>
+          <h3>Propósito</h3>
+          <p>Decides hacia dónde vas y conviertes tu propósito en metas y acciones.</p>
+          <hr>
+          <p class="ix-data"><b>1 programa</b><span>Propósito</span></p>
+          <span class="ix-step-objs" aria-hidden="true"><img src="app/dev/Assets/objetos/proposito-9.webp" alt="" width="160" height="160" loading="lazy" decoding="async"></span>
+        </li>
+        <li class="ix-step" data-i="3">
+          <span class="ix-num" aria-hidden="true">04</span>
+          <span class="ix-kick">Etapa 4</span>
+          <h3>Tu mentalidad</h3>
+          <p>Entrenas cómo piensas: desde dónde decides, cómo miras lo que tienes y cómo preparas lo que quieres.</p>
+          <hr>
+          <p class="ix-data"><b>4 programas</b><span>Nivel de conciencia · Abundancia · Gratitud · Visualización</span></p>
+          <span class="ix-step-objs" aria-hidden="true"><img src="app/dev/Assets/objetos/principios-3.webp" alt="" width="160" height="160" loading="lazy" decoding="async"><img src="app/dev/Assets/objetos/abundancia-3.webp" alt="" width="160" height="160" loading="lazy" decoding="async"><img src="app/dev/Assets/objetos/gratitud-12.webp" alt="" width="160" height="160" loading="lazy" decoding="async"><img src="app/dev/Assets/objetos/visualizacion-2.webp" alt="" width="160" height="160" loading="lazy" decoding="async"></span>
+        </li>
+      </ol>
+      <div class="ix-vis" aria-hidden="true">
+        <div class="ix-vis-in">
+          <div class="ix-pane is-on" data-i="0"><span class="ix-pane-l">Etapa 1 · Origen</span><div class="ix-objs n3"><img src="app/dev/Assets/objetos/creencias-8.webp" alt="" width="160" height="160" loading="lazy" decoding="async"><img src="app/dev/Assets/objetos/mapaVida-7.webp" alt="" width="160" height="160" loading="lazy" decoding="async"><img src="app/dev/Assets/objetos/perdon-3.webp" alt="" width="160" height="160" loading="lazy" decoding="async"></div><span class="ix-chip c0">Creencias</span><span class="ix-chip c1">Mapa de tu vida</span><span class="ix-chip c2">Perdón</span></div>
+          <div class="ix-pane" data-i="1"><span class="ix-pane-l">Etapa 2 · Quién eres</span><div class="ix-objs n3"><img src="app/dev/Assets/objetos/capacidades-11.webp" alt="" width="160" height="160" loading="lazy" decoding="async"><img src="app/dev/Assets/objetos/emociones-4.webp" alt="" width="160" height="160" loading="lazy" decoding="async"><img src="app/dev/Assets/objetos/valores-12.webp" alt="" width="160" height="160" loading="lazy" decoding="async"></div><span class="ix-chip c0">Capacidades</span><span class="ix-chip c1">Emociones</span><span class="ix-chip c2">Valores</span></div>
+          <div class="ix-pane" data-i="2"><span class="ix-pane-l">Etapa 3 · Propósito</span><div class="ix-objs n1"><img src="app/dev/Assets/objetos/proposito-9.webp" alt="" width="160" height="160" loading="lazy" decoding="async"></div><span class="ix-chip c0">Propósito</span></div>
+          <div class="ix-pane" data-i="3"><span class="ix-pane-l">Etapa 4 · Tu mentalidad</span><div class="ix-objs n4"><img src="app/dev/Assets/objetos/principios-3.webp" alt="" width="160" height="160" loading="lazy" decoding="async"><img src="app/dev/Assets/objetos/abundancia-3.webp" alt="" width="160" height="160" loading="lazy" decoding="async"><img src="app/dev/Assets/objetos/gratitud-12.webp" alt="" width="160" height="160" loading="lazy" decoding="async"><img src="app/dev/Assets/objetos/visualizacion-2.webp" alt="" width="160" height="160" loading="lazy" decoding="async"></div><span class="ix-chip c0">Nivel de conciencia</span><span class="ix-chip c1">Abundancia</span><span class="ix-chip c2">Gratitud</span></div>
+          <div class="ix-bars"><i class="is-on"></i><i></i><i></i><i></i></div>
+          <div class="ix-card ix-card-a"><b>Test inicial</b><small>Empiezas cada programa sabiendo dónde estás</small></div>
+          <div class="ix-card ix-card-b"><b>Lecciones · Tareas · Registro</b><small>En el mismo orden, cada día</small></div>
+        </div>
+      </div>
+    </div>
   </div></section>
 
   <section class="pg-sec"><div class="wrap">

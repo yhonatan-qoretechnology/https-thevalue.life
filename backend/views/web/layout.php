@@ -34,8 +34,10 @@
 <link rel="stylesheet" href="<?= $asset('assets/web/css/11-menu-adaptable.css') ?>">
 <link rel="stylesheet" id="tvx-css" href="<?= $asset('assets/web/css/10-animaciones-cuadros.css') ?>">
 <link rel="stylesheet" href="<?= $asset('assets/web/css/12-diseno-14-dic.css') ?>">
-<link rel="stylesheet" href="<?= $asset('assets/web/css/13-inicio-album.css') ?>">
 <link rel="stylesheet" href="<?= $asset('assets/web/css/14-inicio-scroll.css') ?>">
+<link rel="stylesheet" href="<?= $asset('assets/web/css/15-inicio-geode.css') ?>">
+<link rel="stylesheet" href="<?= $asset('assets/web/inicio3d/inicio3d.css') ?>">
+<link rel="stylesheet" href="<?= $asset('assets/web/css/16-interiores.css') ?>">
 </head>
 <body>
 
@@ -80,7 +82,9 @@
 <svg class="tvx-defs" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden"><defs><linearGradient id="tvxG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#F39143"/><stop offset=".55" stop-color="#E2687A"/><stop offset="1" style="stop-color:var(--tvx-g3)"/></linearGradient><linearGradient id="tvxGv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E2687A" stop-opacity=".26"/><stop offset="1" stop-color="#7A3FB0" stop-opacity="0"/></linearGradient></defs></svg>
 <script id="tvx-js" src="<?= $asset('assets/web/js/animaciones-cuadros.js') ?>"></script>
 <script src="<?= $asset('assets/web/js/movimiento-scroll.js') ?>"></script>
-<script src="<?= $asset('assets/web/js/inicio-album.js') ?>"></script>
 <script src="<?= $asset('assets/web/js/inicio-scroll.js') ?>"></script>
+<script src="<?= $asset('assets/web/js/inicio-geode.js') ?>"></script>
+<script src="<?= $asset('assets/web/js/interiores.js') ?>"></script>
+<script type="module" src="<?= $asset('assets/web/inicio3d/inicio3d.js') ?>"></script>
 </body>
 </html>

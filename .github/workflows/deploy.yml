@@ -44,3 +44,4 @@ jobs:
             install.php
             uploads/**
             app/dev/Assets/meditaciones/**
+            frontend/**

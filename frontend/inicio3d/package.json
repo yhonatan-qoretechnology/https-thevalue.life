@@ -1,0 +1,22 @@
+{
+  "name": "thevalue-inicio3d",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Inicio 3D de The Value (isla React dentro de la web PHP). Compila a assets/web/inicio3d/.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "gsap": "3.13.0",
+    "lenis": "1.1.20",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "4.3.4",
+    "vite": "5.4.11"
+  }
+}

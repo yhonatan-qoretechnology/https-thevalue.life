@@ -4,6 +4,14 @@
     <span class="crumb" data-i18n="po.c">Nosotros · Propósito</span>
     <h1 data-i18n-html="po.h">Por qué existe <span class="hl">The Value</span></h1>
   </div></section>
+
+  <div class="ix-marq ix-marq-b" aria-label="Lo que conecta The Value">
+    <div class="ix-track">
+      <ul class="ix-set">
+        <li><b>Propósito</b></li><li><span>Conciencia</span></li><li><b>Crecimiento</b></li><li><span>Acción</span></li><li><b>Evolución</b></li><li><span>Método ICP</span></li>
+      </ul>
+    </div>
+  </div>
   <section class="block"><div class="wrap">
     <span class="kicker" data-i18n="po.k">Nuestro propósito</span>
     <p class="statement" style="margin-top:14px" data-i18n="po.s">Existimos para que ninguna persona viva sin saber quién es, por qué es así ni hacia dónde va.</p>

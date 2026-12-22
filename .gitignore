@@ -19,3 +19,6 @@ uploads/*
 # Vídeos y audios de las meditaciones (se suben al servidor aparte)
 app/dev/Assets/meditaciones/*
 !app/dev/Assets/meditaciones/LEEME.txt
+
+# Dependencias del inicio 3D (se instalan con npm install en frontend/inicio3d)
+node_modules/
