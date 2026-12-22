@@ -1,7 +1,7 @@
 /* Tiempos y curvas. Cambia aquí cómo se siente el movimiento. */
 export const MOTION = {
-  scrub: 1,                         // segundos que tarda la animación en alcanzar al scroll
-  lenis: { lerp: 0.09, wheelMultiplier: 1, smoothWheel: true },
+  scrub: 0.5,                       // segundos que tarda la animación en alcanzar al scroll (más bajo = más ágil)
+  lenis: { lerp: 0.12, wheelMultiplier: 1, smoothWheel: true },
   title: { in: 'power3.out', out: 'power2.in', inY: 105, outY: -80 },
   text:  { inY: 12 },
   holdSeconds: 1.1,                 // mantener pulsado para abrir
