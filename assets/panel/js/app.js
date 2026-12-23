@@ -42331,22 +42331,32 @@ function tvCreateApiUserApi(){
       return Promise.resolve({id:u.id, name:u.name, avatarUrl:u.avatarUrl||"", color:u.color, email:u.email, isOwner:u.role==="admin", canEdit:true});
     },
     profiles: function(ids){
-      var map = {}, missing = [];
-      (ids||[]).forEach(function(id){ if(cache[id]) map[id] = cache[id]; else if(/^u_[a-f0-9]{24}$/.test(id) && !profilesInflight[id]) missing.push(id); });
-      if(!missing.length) return Promise.resolve(map);
-      var sent = missing.slice(0, 200);
-      sent.forEach(function(id){ profilesInflight[id] = 1; });
-      return tvApiFetch("users/profiles&ids=" + sent.join(",")).then(function(j){
-        var got = j.map || {};
-        sent.forEach(function(id){
-          delete profilesInflight[id];
-          // El servidor respondió: si no trae el perfil (invitado/borrado/privado), lo cacheamos
-          // como "sin perfil" para no volver a pedirlo en cada render (evita el bucle infinito).
-          cache[id] = got[id] || {name:"", avatarUrl:"", color:"#7A3FB0", guest:true};
-          map[id] = cache[id];
-        });
-        return map;
-      }, function(){ sent.forEach(function(id){ delete profilesInflight[id]; }); return map; });
+      var out = {}, need = [];
+      (ids||[]).forEach(function(id){ if(cache[id]) out[id] = cache[id]; else if(/^u_[a-f0-9]{24}$/.test(id)) need.push(id); });
+      if(!need.length) return Promise.resolve(out);
+      // Lanza UNA sola petición por los ids que aún no se han pedido; los que ya están en curso
+      // reutilizan su promesa. La promesa SOLO se resuelve cuando la respuesta llegó (no al
+      // instante con vacío), evitando tanto la inundación de peticiones como el bucle de render.
+      var fresh = need.filter(function(id){ return !profilesInflight[id]; });
+      if(fresh.length){
+        var sent = fresh.slice(0, 200);
+        var p = tvApiFetch("users/profiles&ids=" + sent.join(",")).then(function(j){
+          var got = j.map || {};
+          sent.forEach(function(id){
+            // Si el servidor no trae el perfil (invitado/borrado/privado), se cachea como
+            // "sin perfil" para no volver a pedirlo en cada render.
+            cache[id] = got[id] || {name:"", avatarUrl:"", color:"#7A3FB0", guest:true};
+            delete profilesInflight[id];
+          });
+        }, function(){ sent.forEach(function(id){ delete profilesInflight[id]; }); });
+        sent.forEach(function(id){ profilesInflight[id] = p; });
+      }
+      var waiting = [];
+      need.forEach(function(id){ var pp = profilesInflight[id]; if(pp && waiting.indexOf(pp)<0) waiting.push(pp); });
+      return Promise.all(waiting).then(function(){
+        need.forEach(function(id){ if(cache[id]) out[id] = cache[id]; });
+        return out;
+      });
     },
     search: function(q){
       return tvApiFetch("users/search&q=" + encodeURIComponent(String(q||""))).then(function(j){ return j.users || []; }, function(){ return []; });
