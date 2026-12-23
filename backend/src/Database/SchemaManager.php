@@ -116,7 +116,7 @@ final class SchemaManager
         $t = ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
         return [
             "CREATE TABLE IF NOT EXISTS `tv_meta` (
-              `k` VARCHAR(64) NOT NULL,
+              `k` VARCHAR(191) NOT NULL,
               `v` TEXT NOT NULL,
               PRIMARY KEY (`k`)
             )$t",
