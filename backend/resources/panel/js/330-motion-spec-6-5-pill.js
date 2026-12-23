@@ -629,7 +629,7 @@ function tvCreateRemoteDb(uid){
   return db;
 }
 function tvCreateApiUserApi(){
-  var cache = {};
+  var cache = {}, profilesInflight = {};
   return {
     me: function(){
       var u = TV_API.user || {};
@@ -637,12 +637,21 @@ function tvCreateApiUserApi(){
     },
     profiles: function(ids){
       var map = {}, missing = [];
-      (ids||[]).forEach(function(id){ if(cache[id]) map[id] = cache[id]; else if(/^u_[a-f0-9]{24}$/.test(id)) missing.push(id); });
+      (ids||[]).forEach(function(id){ if(cache[id]) map[id] = cache[id]; else if(/^u_[a-f0-9]{24}$/.test(id) && !profilesInflight[id]) missing.push(id); });
       if(!missing.length) return Promise.resolve(map);
-      return tvApiFetch("users/profiles&ids=" + missing.slice(0, 200).join(",")).then(function(j){
-        Object.keys(j.map || {}).forEach(function(id){ cache[id] = j.map[id]; map[id] = j.map[id]; });
+      var sent = missing.slice(0, 200);
+      sent.forEach(function(id){ profilesInflight[id] = 1; });
+      return tvApiFetch("users/profiles&ids=" + sent.join(",")).then(function(j){
+        var got = j.map || {};
+        sent.forEach(function(id){
+          delete profilesInflight[id];
+          // El servidor respondió: si no trae el perfil (invitado/borrado/privado), lo cacheamos
+          // como "sin perfil" para no volver a pedirlo en cada render (evita el bucle infinito).
+          cache[id] = got[id] || {name:"", avatarUrl:"", color:"#7A3FB0", guest:true};
+          map[id] = cache[id];
+        });
         return map;
-      }, function(){ return map; });
+      }, function(){ sent.forEach(function(id){ delete profilesInflight[id]; }); return map; });
     },
     search: function(q){
       return tvApiFetch("users/search&q=" + encodeURIComponent(String(q||""))).then(function(j){ return j.users || []; }, function(){ return []; });
