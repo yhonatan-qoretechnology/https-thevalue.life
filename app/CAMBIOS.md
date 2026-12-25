@@ -1,5 +1,20 @@
 # The Value — rediseño del panel
 
+## 25 dic · Registro corto, perfil guiado, bienvenida y recorrido
+
+- **Registro corto y obligatorio:** nombre, usuario, fecha de nacimiento y sexo, ubicación y programa. Lo demás pasa a «Completa tu perfil».
+- **Ubicación con desplegables:** país, provincia o departamento, ciudad y código postal. España (8.132 municipios con sus códigos postales, INE) y Colombia (1.110 municipios, DANE) salen de `assets/panel/data/geo-es.json` y `geo-co.json`, que se cargan solo al abrir la ubicación. Si escribes un código postal de España, la provincia y la ciudad se eligen solas. Otros países: se escriben a mano y los alimentos son los del país más parecido.
+- **Completa tu perfil, en 7 pasos:** datos básicos, tu cuerpo, nutrición, actividad física, descanso, crecimiento personal y comunidad. Hay porcentaje, barra, botón «Completar mi perfil» y una guía paso a paso (en Inicio, en Mi perfil y en la bienvenida).
+- **Tu cuerpo:** la altura y el peso son obligatorios y las calorías salen al momento. Si eliges «Prefiero no decirlo» en el sexo, se usa el término medio de las dos fórmulas.
+- **Días de entreno y minutos por sesión** en desplegables, con sesiones de 10 minutos a 3 horas.
+- **Comunidad:** pregunta si quieres formar parte y qué te gustaría (conocer gente cerca, retos en grupo, personas con tus objetivos). También pregunta si quieres mostrar tu nivel, que activa tu nivel en la clasificación.
+- **Retos ya no repite preguntas:** el plan de 300 días se crea con tus respuestas del perfil. «Cambiar mi compromiso» abre tu perfil, y si cambias esas respuestas el plan se recalcula.
+- **Bienvenida al entrar** por primera vez: tu siguiente paso es completar tu perfil, después tu Ruta de la Maestría y después tu programa de hoy. Si el perfil no está completo, el aviso vuelve como mucho una vez al día. Al terminar el perfil te lleva a la Ruta de la Maestría.
+- **Recorrido por The Value:** 11 paradas por las secciones. Cada una explica qué es la sección, cómo se usa y qué te aporta. Puedes seguir, volver o saltar una sección. Se puede volver a ver desde Inicio, Mi perfil, Ayuda y soporte y el menú de tu cuenta.
+- **Mi perfil rediseñado:** cabecera con el avance alrededor de la foto, tarjeta «Tu perfil, paso a paso», sexo en Información personal (ya no hay «Género (opcional)») y ubicación con desplegables.
+- **Correo ya validado:** quien se registra en la web con el código ya no tiene que volver a validar el correo en el panel. Arreglado en el servidor (`AuthController::register`, `VerificationService::verifiedAt`). Las cuentas creadas en la web desde el 13 dic también cuentan como validadas.
+- Código: `backend/resources/panel/js/39892-25dic-perfil-guiado.js` y `css/260-25dic-perfil-guiado.css`.
+
 ## 11 y 12 dic · Partes 18 a 22
 
 - Parte 18: Creencias en positivo y cuestionario único (afirmaciones 0-100 %). Parte 19 (web): titular nuevo, Historia interactiva, ICP con nombre completo, menú móvil y meditaciones que no se cortan. Parte 20: Visualización (Registro, Tareas, Evolución y Técnicas). Parte 21: cursos del ICP estilo Mindvalley (portadas, estrellas, insignias, porcentajes). Parte 22: ajustes de la auditoría (reto desde el día de alta, prueba gratis primero, precio en pesos, accesibilidad, carga y compresión).

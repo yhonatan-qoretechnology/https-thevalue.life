@@ -25,10 +25,42 @@ final class VerificationService
     ) {
     }
 
+    /** Desde este día el registro web exige el código por correo antes de crear la cuenta. */
+    public const SIGNUP_CODE_SINCE = '2026-12-13';
+
     public function isVerified(array $user): bool
     {
-        $p = $this->users->profile($user);
-        return !empty($p['emailVerifiedAt']) && ($p['emailVerifiedFor'] ?? '') === $user['email'];
+        return self::verifiedAt($this->users->profile($user), (string) $user['email']) !== null;
+    }
+
+    /**
+     * Fecha en que se validó el correo, o null. Cuenta tanto el código del panel como el del
+     * registro web: quien se registró con código ya validó su correo y no se le vuelve a pedir.
+     */
+    public static function verifiedAt(array $p, string $email): ?string
+    {
+        if (!empty($p['emailVerifiedAt']) && ($p['emailVerifiedFor'] ?? '') === $email) {
+            return (string) $p['emailVerifiedAt'];
+        }
+        /* Cuentas creadas en la web con código antes de guardar la marca (desde el 13 dic). */
+        $terms = is_string($p['termsAt'] ?? null) ? $p['termsAt'] : '';
+        if ($terms !== '' && ($p['signupVerified'] ?? null) !== false && substr($terms, 0, 10) >= self::SIGNUP_CODE_SINCE
+            && ($p['signupEmail'] ?? $email) === $email) {
+            return $terms;
+        }
+        return null;
+    }
+
+    /** Lo que se guarda en el perfil al crear la cuenta con el correo ya verificado por código. */
+    public function signupProfile(string $email, Request $request): array
+    {
+        $now = Time::isoFromTs(time());
+        return [
+            'signupVerified' => true, 'signupEmail' => $email,
+            'emailVerifiedAt' => $now, 'emailVerifiedFor' => $email,
+            'policyAcceptedAt' => $now, 'policyVersion' => $this->policyVersion(), 'policyIp' => $request->ip(),
+            'policyUa' => $request->userAgent(200),
+        ];
     }
 
     /** @return array{sentTo:string,expiresIn:int,retryIn:int} */

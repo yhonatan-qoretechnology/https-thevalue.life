@@ -1,0 +1,12 @@
+Ubicaciones del registro y del perfil (geo-es.json y geo-co.json)
+
+España (geo-es.json): 52 provincias, 8.132 municipios y sus códigos postales.
+  Datos del INE (Instituto Nacional de Estadística), tomados del paquete npm
+  spanish-cities-info 2.4.2 (licencia ISC, (c) 2026 Manuel Cebreiro).
+
+Colombia (geo-co.json): 33 departamentos (con Bogotá D.C.) y 1.110 municipios.
+  Datos del DANE (códigos DIVIPOLA), tomados del paquete npm colombia-territorial 1.1.0
+  (licencia MIT).
+
+Formato: {"v":1, "p":[{"c":código, "n":nombre, "m":[[municipio, código, [códigos postales]]]}]}.
+Para regenerarlos: script en el historial del 25 dic (build.py), a partir de esos paquetes.

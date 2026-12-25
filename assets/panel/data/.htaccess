@@ -1,4 +1,4 @@
-# Alimentos por país (assets/panel/data/alimentos-co.json y -es.json): se sirven comprimidos
+# Alimentos por país (alimentos-co.json y -es.json) y ubicaciones (geo-co.json y geo-es.json): se sirven comprimidos
 # y el navegador los guarda una semana. La app pide ?v=... y lo cambia si se actualizan.
 <IfModule mod_mime.c>
   AddType application/json .json

@@ -73,6 +73,10 @@ final class AuthController extends Controller
             'mkt' => $request->flag('mkt'), 'health' => $request->flag('health'), 'lang' => $request->str('lang', 5),
             'termsAt' => Time::isoFromTs(time()),
         ];
+        /* El correo ya se verificó con el código del registro: no se vuelve a pedir en el panel. */
+        $profile += $signup->enabled()
+            ? $this->app->get(VerificationService::class)->signupProfile($email, $request)
+            : ['signupVerified' => false];
         try {
             $id = $this->accounts->create($email, $password, $name, 'user', $this->app->get(PlanService::class)->trialForNewUser(), $profile);
         } catch (\PDOException $e) {

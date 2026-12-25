@@ -5,6 +5,7 @@ namespace TheValue\Views;
 
 use TheValue\Models\User;
 use TheValue\Services\PlanService;
+use TheValue\Services\VerificationService;
 use TheValue\Support\Time;
 
 /**
@@ -20,13 +21,13 @@ final class UserView
     public function present(array $u): array
     {
         $p = $this->users->profile($u);
-        $verified = (!empty($p['emailVerifiedAt']) && ($p['emailVerifiedFor'] ?? '') === $u['email']) ? $p['emailVerifiedAt'] : null;
+        $verified = VerificationService::verifiedAt($p, (string) $u['email']);
         return [
             'id' => $u['id'], 'email' => $u['email'], 'name' => $u['name'], 'username' => $u['username'],
             'last' => $p['last'] ?? '', 'role' => $u['role'], 'color' => $u['color'],
             'phone' => self::phone($p),
             'country' => is_string($p['country'] ?? null) ? $p['country'] : '',
-            'emailVerifiedAt' => $verified, 'policyAcceptedAt' => $p['policyAcceptedAt'] ?? null, 'policyVersion' => $p['policyVersion'] ?? null,
+            'emailVerifiedAt' => $verified, 'policyAcceptedAt' => $p['policyAcceptedAt'] ?? ($verified !== null && !empty($p['termsAt']) ? $p['termsAt'] : null), 'policyVersion' => $p['policyVersion'] ?? null,
             'createdAt' => Time::iso($u['created_at']), 'membership' => $this->plans->membership($u),
             'avatarUrl' => self::avatar($p),
         ];
