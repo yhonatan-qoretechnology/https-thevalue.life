@@ -1,5 +1,29 @@
 # The Value — rediseño del panel
 
+## 30 dic · Propósito conectado (documento «Propósito detallado»)
+
+- **Test de ICP Propósito ⇄ registro de Tareas diarias:** las experiencias, el crecimiento y la contribución del test aparecen solos en el registro de Tareas diarias › Propósito, y lo que se escribe allí aparece en el test. Se escribe una vez. En el test, al escribir un crecimiento o una contribución se elige «¿Para qué experiencia?».
+- **Reglas prestadas → Creencias:** cada regla prestada del test se crea como creencia propia en Tareas diarias › Creencias › Registro (la regla nueva va como creencia nueva).
+- **Registro con guía:** las 12 áreas por grupos con su pregunta para vivir, crecer y aportar (como en el test). Al elegir el área, la pregunta de cada paso es la de esa área. Arriba se explica qué va en Experiencias, Crecimiento y Contribución.
+- **Crecimiento:** «Disciplina» en la lista y botón «Añadir otra». Las capacidades añadidas se guardan para futuros registros.
+- **Registro diario:** la pregunta 1 elige una experiencia completa (si no hay, se puede registrar por área). La pregunta 2 muestra su nombre. «¿Cuánto te acercó…?» y «¿Cómo te sentiste…?» van de 0 a 100 %. Cada pregunta respondida muestra ✓ y al guardar se señala la que falta.
+- **Compromiso de mañana:** al día siguiente llega un aviso (campana, coach y navegador si lo permites) que pregunta si se cumplió, con «Sí» y «No» en el propio aviso. «Sí» queda como «Lograda»; «No», como «Pendiente», y se puede retomar o cambiar. Lista «Tus compromisos».
+- **Mis áreas y Resultados en 0-100 %.** Las áreas sin registros dicen «Sin evaluar» y no cuentan en los resultados. La nota sale solo de las respuestas.
+- **Resultados:** «Sueño / En camino / Lograda» pasa a un avance de 0 a 100 % y cada experiencia tiene «Mi plan para lograrla».
+- **Lecciones de ICP Propósito:**
+  - Lección 2: contadores de 0 a 100 % de satisfacción e importancia en las 12 áreas, con todas las puntuaciones juntas. La rueda del test usa los mismos contadores.
+  - Lección 5: lista de experiencias escritas; se eligen tres y debajo salen los pasos 2, 3 y 4.
+  - Lección 6: muestra lo escrito en la lección 5 y se trabaja sobre ello.
+  - Lección 8: al elegir el área salen su experiencia y su crecimiento, con los pasos 3, 4 y 5.
+  - Lección 9: la tarea pide «¿Cuál es tu plan para lograrla?» sobre una experiencia completa; el plan aparece en Resultados.
+  - Lección 11 (y 12): PDF con todo lo escrito por área (experiencia, crecimiento, contribución, plan y avance), para ver o descargar. También en Mi diario › Anexos (pestaña nueva).
+  - Lección 11: al guardar la frase de propósito llega un recordatorio diario durante 7 días, desde el día siguiente.
+- **Evaluaciones de todas las lecciones de ICP:** sin la pregunta abierta (la 5). Se aprueba con 3 de 4.
+- **Guardar a la primera:** el ejercicio se guarda aunque falte la claridad del final; cada parte muestra «✓ Completado»; «Siguiente» completa la lección si ya tiene sus tres partes y, si no, dice qué falta. Un documento antiguo del servidor ya no pisa lo guardado en el dispositivo (`tvLocalNewer` en `020-state.js`).
+- **Niveles:** en los programas ICP con Tareas diarias, los EXP de la evaluación final piden 7 días de práctica acumulados y los del programa completo 21 días. Lo ya ganado no se quita.
+- **«Tu propósito» en cada módulo:** franja en Inicio, ICP, Tareas diarias, Meditaciones, Retos, Cuerpo, Análisis, Evolución, Mi diario y Comunidad, con la frase, la experiencia en foco (su avance y si tiene plan) y el % del perfil si falta completarlo.
+- Archivos: `js/39893-30dic-proposito-conectado.js`, `css/261-30dic-proposito-conectado.css`, cambios en `js/190` (lecciones) y en la evaluación de `js/140`-`220`.
+
 ## 25 dic · Registro corto, perfil guiado, bienvenida y recorrido
 
 - **Registro corto y obligatorio:** nombre, usuario, fecha de nacimiento y sexo, ubicación y programa. Lo demás pasa a «Completa tu perfil».

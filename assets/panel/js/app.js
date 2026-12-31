@@ -1853,6 +1853,17 @@ function migrateLegacyOwnerDataIfNeeded(onDone){
     if(onDone) onDone();
   }
 }
+/* 30 dic: un documento que llega tarde del servidor no pisa lo que ya guardaste en este dispositivo.
+   Si lo local tiene una fecha de guardado (updatedAt) más nueva que la del servidor, se queda lo local.
+   Así una lección marcada como hecha no «se deshace» sola y no hay que volver a pulsar «Registrar». */
+function tvLocalNewer(local, snap){
+  try{
+    if(!local || typeof local!=="object" || !local.updatedAt) return false;
+    var srv = snap && snap.exists ? (snap.data()||{}) : null;
+    if(!srv) return true;
+    return !!srv.updatedAt ? String(local.updatedAt) > String(srv.updatedAt) : true;
+  }catch(e){ return false; }
+}
 function loadOnce(name, queryFn, onOk){
   try{
     queryFn().get().then(function(snap){
@@ -1927,88 +1938,88 @@ function subscribeAll(){
   });
   /* Valores (documento «Tareas valores»): lo recién tocado aquí se conserva frente a la recarga. */
   loadOnce("fortalezas", function(){ return uDoc("config/fortalezas"); }, function(snap){
-    if(!(state.fortalezasLocalAt && Date.now()-state.fortalezasLocalAt < 25000)) state.fortalezas = snap.exists ? (snap.data()||{}) : {};
+    if(!(state.fortalezasLocalAt && Date.now()-state.fortalezasLocalAt < 25000) && !tvLocalNewer(state.fortalezas, snap)) state.fortalezas = snap.exists ? (snap.data()||{}) : {};
     state.fortalezasLoaded = true;
   });
   loadOnce("emocionesMem", function(){ return uDoc("config/emociones"); }, function(snap){
-    if(!(state.emocionesMemLocalAt && Date.now()-state.emocionesMemLocalAt < 25000)) state.emocionesMem = snap.exists ? (snap.data()||{}) : {};
+    if(!(state.emocionesMemLocalAt && Date.now()-state.emocionesMemLocalAt < 25000) && !tvLocalNewer(state.emocionesMem, snap)) state.emocionesMem = snap.exists ? (snap.data()||{}) : {};
     state.emocionesMemLoaded = true;
   });
   loadOnce("propositoMod", function(){ return uDoc("config/propositoMod"); }, function(snap){
-    if(!(state.propositoModLocalAt && Date.now()-state.propositoModLocalAt < 25000)) state.propositoMod = snap.exists ? (snap.data()||{}) : {};
+    if(!(state.propositoModLocalAt && Date.now()-state.propositoModLocalAt < 25000) && !tvLocalNewer(state.propositoMod, snap)) state.propositoMod = snap.exists ? (snap.data()||{}) : {};
     state.propositoModLoaded = true;
   });
   loadOnce("agradecimiento", function(){ return uDoc("config/agradecimiento"); }, function(snap){
-    if(!(state.agradecimientoLocalAt && Date.now()-state.agradecimientoLocalAt < 25000)) state.agradecimiento = snap.exists ? (snap.data()||{}) : {};
+    if(!(state.agradecimientoLocalAt && Date.now()-state.agradecimientoLocalAt < 25000) && !tvLocalNewer(state.agradecimiento, snap)) state.agradecimiento = snap.exists ? (snap.data()||{}) : {};
     state.agradecimientoLoaded = true;
   });
   loadOnce("abundanciaMod", function(){ return uDoc("config/abundancia"); }, function(snap){
-    if(!(state.abundanciaModLocalAt && Date.now()-state.abundanciaModLocalAt < 25000)) state.abundanciaMod = snap.exists ? (snap.data()||{}) : {};
+    if(!(state.abundanciaModLocalAt && Date.now()-state.abundanciaModLocalAt < 25000) && !tvLocalNewer(state.abundanciaMod, snap)) state.abundanciaMod = snap.exists ? (snap.data()||{}) : {};
     state.abundanciaModLoaded = true;
   });
   loadOnce("visualizacionMod", function(){ return uDoc("config/visualizacion"); }, function(snap){
-    if(!(state.visualizacionModLocalAt && Date.now()-state.visualizacionModLocalAt < 25000)) state.visualizacionMod = snap.exists ? (snap.data()||{}) : {};
+    if(!(state.visualizacionModLocalAt && Date.now()-state.visualizacionModLocalAt < 25000) && !tvLocalNewer(state.visualizacionMod, snap)) state.visualizacionMod = snap.exists ? (snap.data()||{}) : {};
     state.visualizacionModLoaded = true;
   });
   loadOnce("pensamientosMod", function(){ return uDoc("config/pensamientos"); }, function(snap){
-    if(!(state.pensamientosModLocalAt && Date.now()-state.pensamientosModLocalAt < 25000)) state.pensamientosMod = snap.exists ? (snap.data()||{}) : {};
+    if(!(state.pensamientosModLocalAt && Date.now()-state.pensamientosModLocalAt < 25000) && !tvLocalNewer(state.pensamientosMod, snap)) state.pensamientosMod = snap.exists ? (snap.data()||{}) : {};
     state.pensamientosModLoaded = true;
   });
   loadOnce("valoresDiario", function(){ return uDoc("config/valoresDiario"); }, function(snap){
-    if(!(state.valoresDiarioLocalAt && Date.now()-state.valoresDiarioLocalAt < 25000)) state.valoresDiario = snap.exists ? (snap.data()||{}) : {};
+    if(!(state.valoresDiarioLocalAt && Date.now()-state.valoresDiarioLocalAt < 25000) && !tvLocalNewer(state.valoresDiario, snap)) state.valoresDiario = snap.exists ? (snap.data()||{}) : {};
     state.valoresDiarioLoaded = true;
   });
   loadOnce("perdonMod", function(){ return uDoc("config/perdon"); }, function(snap){
-    if(!(state.perdonModLocalAt && Date.now()-state.perdonModLocalAt < 25000)) state.perdonMod = snap.exists ? (snap.data()||{}) : {};
+    if(!(state.perdonModLocalAt && Date.now()-state.perdonModLocalAt < 25000) && !tvLocalNewer(state.perdonMod, snap)) state.perdonMod = snap.exists ? (snap.data()||{}) : {};
     state.perdonModLoaded = true;
   });
   loadOnce("propositoPrograma", function(){ return uDoc("config/propositoPrograma"); }, function(snap){
-    if(!(state.propositoProgLocalAt && Date.now()-state.propositoProgLocalAt < 25000)) state.propositoProg = snap.exists ? (snap.data()||{}) : {};
+    if(!(state.propositoProgLocalAt && Date.now()-state.propositoProgLocalAt < 25000) && !tvLocalNewer(state.propositoProg, snap)) state.propositoProg = snap.exists ? (snap.data()||{}) : {};
     state.propositoProgLoaded = true;
   });
   loadOnce("visualizacionPrograma", function(){ return uDoc("config/visualizacionPrograma"); }, function(snap){
-    if(!(state.visualizacionProgLocalAt && Date.now()-state.visualizacionProgLocalAt < 25000)) state.visualizacionProg = snap.exists ? (snap.data()||{}) : {};
+    if(!(state.visualizacionProgLocalAt && Date.now()-state.visualizacionProgLocalAt < 25000) && !tvLocalNewer(state.visualizacionProg, snap)) state.visualizacionProg = snap.exists ? (snap.data()||{}) : {};
     state.visualizacionProgLoaded = true;
   });
   loadOnce("abundanciaPrograma", function(){ return uDoc("config/abundanciaPrograma"); }, function(snap){
-    if(!(state.abundanciaProgLocalAt && Date.now()-state.abundanciaProgLocalAt < 25000)) state.abundanciaProg = snap.exists ? (snap.data()||{}) : {};
+    if(!(state.abundanciaProgLocalAt && Date.now()-state.abundanciaProgLocalAt < 25000) && !tvLocalNewer(state.abundanciaProg, snap)) state.abundanciaProg = snap.exists ? (snap.data()||{}) : {};
     state.abundanciaProgLoaded = true;
   });
   loadOnce("gratitudPrograma", function(){ return uDoc("config/gratitudPrograma"); }, function(snap){
-    if(!(state.gratitudProgLocalAt && Date.now()-state.gratitudProgLocalAt < 25000)) state.gratitudProg = snap.exists ? (snap.data()||{}) : {};
+    if(!(state.gratitudProgLocalAt && Date.now()-state.gratitudProgLocalAt < 25000) && !tvLocalNewer(state.gratitudProg, snap)) state.gratitudProg = snap.exists ? (snap.data()||{}) : {};
     state.gratitudProgLoaded = true;
   });
   loadOnce("emocionesPrograma", function(){ return uDoc("config/emocionesPrograma"); }, function(snap){
-    if(!(state.emocionesProgLocalAt && Date.now()-state.emocionesProgLocalAt < 25000)) state.emocionesProg = snap.exists ? (snap.data()||{}) : {};
+    if(!(state.emocionesProgLocalAt && Date.now()-state.emocionesProgLocalAt < 25000) && !tvLocalNewer(state.emocionesProg, snap)) state.emocionesProg = snap.exists ? (snap.data()||{}) : {};
     state.emocionesProgLoaded = true;
   });
   loadOnce("capacidadesPrograma", function(){ return uDoc("config/capacidadesPrograma"); }, function(snap){
-    if(!(state.capacidadesProgLocalAt && Date.now()-state.capacidadesProgLocalAt < 25000)) state.capacidadesProg = snap.exists ? (snap.data()||{}) : {};
+    if(!(state.capacidadesProgLocalAt && Date.now()-state.capacidadesProgLocalAt < 25000) && !tvLocalNewer(state.capacidadesProg, snap)) state.capacidadesProg = snap.exists ? (snap.data()||{}) : {};
     state.capacidadesProgLoaded = true;
   });
   loadOnce("valoresPrograma", function(){ return uDoc("config/valoresPrograma"); }, function(snap){
-    if(!(state.valoresProgLocalAt && Date.now()-state.valoresProgLocalAt < 25000)) state.valoresProg = snap.exists ? (snap.data()||{}) : {};
+    if(!(state.valoresProgLocalAt && Date.now()-state.valoresProgLocalAt < 25000) && !tvLocalNewer(state.valoresProg, snap)) state.valoresProg = snap.exists ? (snap.data()||{}) : {};
     state.valoresProgLoaded = true;
   });
   loadOnce("mapaVidaPrograma", function(){ return uDoc("config/mapaVidaPrograma"); }, function(snap){
-    if(!(state.mapaVidaProgLocalAt && Date.now()-state.mapaVidaProgLocalAt < 25000)) state.mapaVidaProg = snap.exists ? (snap.data()||{}) : {};
+    if(!(state.mapaVidaProgLocalAt && Date.now()-state.mapaVidaProgLocalAt < 25000) && !tvLocalNewer(state.mapaVidaProg, snap)) state.mapaVidaProg = snap.exists ? (snap.data()||{}) : {};
     state.mapaVidaProgLoaded = true;
   });
   loadOnce("perdonIcpPrograma", function(){ return uDoc("config/perdonIcpPrograma"); }, function(snap){
-    if(!(state.perdonIcpProgLocalAt && Date.now()-state.perdonIcpProgLocalAt < 25000)) state.perdonIcpProg = snap.exists ? (snap.data()||{}) : {};
+    if(!(state.perdonIcpProgLocalAt && Date.now()-state.perdonIcpProgLocalAt < 25000) && !tvLocalNewer(state.perdonIcpProg, snap)) state.perdonIcpProg = snap.exists ? (snap.data()||{}) : {};
     state.perdonIcpProgLoaded = true;
     if(state.activeTab==="icp" && state.icpSubtab==="perdonIcp") renderAll();
   });
   loadOnce("creenciasIcp", function(){ return uDoc("config/creenciasIcp"); }, function(snap){
-    if(!(state.creenciasIcpLocalAt && Date.now()-state.creenciasIcpLocalAt < 25000)) state.creenciasIcp = snap.exists ? (snap.data()||{}) : {};
+    if(!(state.creenciasIcpLocalAt && Date.now()-state.creenciasIcpLocalAt < 25000) && !tvLocalNewer(state.creenciasIcp, snap)) state.creenciasIcp = snap.exists ? (snap.data()||{}) : {};
     state.creenciasIcpLoaded = true;
   });
   loadOnce("creenciasMod", function(){ return uDoc("config/creencias"); }, function(snap){
-    if(!(state.creenciasModLocalAt && Date.now()-state.creenciasModLocalAt < 25000)) state.creenciasMod = snap.exists ? (snap.data()||{}) : {};
+    if(!(state.creenciasModLocalAt && Date.now()-state.creenciasModLocalAt < 25000) && !tvLocalNewer(state.creenciasMod, snap)) state.creenciasMod = snap.exists ? (snap.data()||{}) : {};
     state.creenciasModLoaded = true;
   });
   loadOnce("valoresEval", function(){ return uDoc("config/valoresEval"); }, function(snap){
-    if(!(state.valoresEvalLocalAt && Date.now()-state.valoresEvalLocalAt < 25000)) state.valoresEval = snap.exists ? (snap.data()||{}) : {};
+    if(!(state.valoresEvalLocalAt && Date.now()-state.valoresEvalLocalAt < 25000) && !tvLocalNewer(state.valoresEval, snap)) state.valoresEval = snap.exists ? (snap.data()||{}) : {};
     state.valoresEvalLoaded = true;
   });
   loadOnce("valoresMeses", function(){ return uColl("valoresMeses").limit(120); }, function(snap){
@@ -2109,7 +2120,7 @@ function subscribeAll(){
   });
   loadOnce("icpMeditationNotes", function(){ return uDoc("config/icpMeditationNotes"); }, function(snap){
     // Si acabas de escribir, no se pisa con lo que llega del servidor.
-    if(!(state.icpMeditationNotesLocalAt && Date.now()-state.icpMeditationNotesLocalAt < 25000)) state.icpMeditationNotes = snap.exists ? (snap.data()||{}) : {};
+    if(!(state.icpMeditationNotesLocalAt && Date.now()-state.icpMeditationNotesLocalAt < 25000) && !tvLocalNewer(state.icpMeditationNotes, snap)) state.icpMeditationNotes = snap.exists ? (snap.data()||{}) : {};
     state.icpMeditationNotesLoaded = true;
   });
 
@@ -2236,7 +2247,7 @@ function subscribeAll(){
     if(!(state.mapaVidaCatsLocalAt && Date.now()-state.mapaVidaCatsLocalAt < 25000)){ var d = snap.exists ? (snap.data()||{}) : {}; state.mapaVidaCats = {list: Array.isArray(d.list) ? d.list : []}; }
   });
   loadOnce("mapaVidaActividad", function(){ return uDoc("config/mapaVidaActividad"); }, function(snap){
-    if(!(state.mapaVidaActividadLocalAt && Date.now()-state.mapaVidaActividadLocalAt < 25000)) state.mapaVidaActividad = snap.exists ? (snap.data()||{}) : {};
+    if(!(state.mapaVidaActividadLocalAt && Date.now()-state.mapaVidaActividadLocalAt < 25000) && !tvLocalNewer(state.mapaVidaActividad, snap)) state.mapaVidaActividad = snap.exists ? (snap.data()||{}) : {};
     state.mapaVidaActividadLoaded = true;
   });
   loadOnce("mapaVidaLessonProgress", function(){ return uColl("mapaVidaLessonProgress").limit(50); }, function(snap){
@@ -2340,7 +2351,7 @@ function subscribeAll(){
   });
   // Teléfono del coach: conversación y recordatorios (mismo criterio de "recién tocado aquí").
   loadOnce("coachThread", function(){ return uDoc("config/coachThread"); }, function(snap){
-    if(!(state.coachLocalAt && Date.now()-state.coachLocalAt < 25000)) state.coachThread = snap.exists ? (snap.data()||{}) : {};
+    if(!(state.coachLocalAt && Date.now()-state.coachLocalAt < 25000) && !tvLocalNewer(state.coachThread, snap)) state.coachThread = snap.exists ? (snap.data()||{}) : {};
     state.coachThreadLoaded = true;
   });
   // Módulos propios: tareas marcadas y respuestas de cada persona.
@@ -2353,23 +2364,23 @@ function subscribeAll(){
   });
   // IA de Value: historial de conceptos.
   loadOnce("valueConcepts", function(){ return uDoc("config/valueConcepts"); }, function(snap){
-    if(!(state.conceptLocalAt && Date.now()-state.conceptLocalAt < 25000)) state.valueConcepts = snap.exists ? (snap.data()||{}) : {};
+    if(!(state.conceptLocalAt && Date.now()-state.conceptLocalAt < 25000) && !tvLocalNewer(state.valueConcepts, snap)) state.valueConcepts = snap.exists ? (snap.data()||{}) : {};
     state.valueConceptsLoaded = true;
   });
   loadOnce("tvMotor", function(){ return uDoc("config/motor"); }, function(snap){
-    if(!(state.tvMotorLocalAt && Date.now()-state.tvMotorLocalAt < 25000)) state.tvMotor = snap.exists ? (snap.data()||{}) : {};
+    if(!(state.tvMotorLocalAt && Date.now()-state.tvMotorLocalAt < 25000) && !tvLocalNewer(state.tvMotor, snap)) state.tvMotor = snap.exists ? (snap.data()||{}) : {};
     state.tvMotorLoaded = true;
   });
   loadOnce("concienciaDiario", function(){ return uDoc("config/concienciaDiario"); }, function(snap){
-    if(!(state.concienciaDiarioLocalAt && Date.now()-state.concienciaDiarioLocalAt < 25000)) state.concienciaDiario = snap.exists ? (snap.data()||{}) : {};
+    if(!(state.concienciaDiarioLocalAt && Date.now()-state.concienciaDiarioLocalAt < 25000) && !tvLocalNewer(state.concienciaDiario, snap)) state.concienciaDiario = snap.exists ? (snap.data()||{}) : {};
     state.concienciaDiarioLoaded = true;
   });
   loadOnce("mapaVidaAuto", function(){ return uDoc("config/mapaVidaAuto"); }, function(snap){
-    if(!(state.mapaVidaAutoLocalAt && Date.now()-state.mapaVidaAutoLocalAt < 25000)) state.mapaVidaAuto = snap.exists ? (snap.data()||{}) : {};
+    if(!(state.mapaVidaAutoLocalAt && Date.now()-state.mapaVidaAutoLocalAt < 25000) && !tvLocalNewer(state.mapaVidaAuto, snap)) state.mapaVidaAuto = snap.exists ? (snap.data()||{}) : {};
     state.mapaVidaAutoLoaded = true;
   });
   loadOnce("coachReminders", function(){ return uDoc("config/coachReminders"); }, function(snap){
-    if(!(state.coachRemLocalAt && Date.now()-state.coachRemLocalAt < 25000)) state.coachReminders = snap.exists ? (snap.data()||{}) : {};
+    if(!(state.coachRemLocalAt && Date.now()-state.coachRemLocalAt < 25000) && !tvLocalNewer(state.coachReminders, snap)) state.coachReminders = snap.exists ? (snap.data()||{}) : {};
     state.coachRemindersLoaded = true;
   });
 
@@ -17596,12 +17607,9 @@ var ICR = (function () {
     var corto = function (t, n) { t = String(t || ""); n = n || 90; return t.length > n ? t.slice(0, n - 3) + "…" : t; };
     /* ============ 4. MOTOR ============ */
     var QUIZ_MIN = 4, OPEN_MIN = 10;
-    function quizEval(l, ans) { var ok = 0; l.quiz.forEach(function (q, i) { var a = ans ? ans[i] : null; if (q.op === null) {
-        if (a && String(a).trim().length >= OPEN_MIN)
-            ok++;
-    }
-    else if (a === q.ok)
-        ok++; }); return { ok: ok, total: l.quiz.length, aprobado: ok >= QUIZ_MIN }; }
+    /* 30 dic: la evaluación solo tiene preguntas de selección múltiple; la abierta (la 5) ya no se muestra ni cuenta.
+       Se aprueba con el 75 % de las que quedan (3 de 4). */
+    function quizEval(l, ans) { var ok = 0, n = 0; l.quiz.forEach(function (q, i) { if (q.op === null) return; n++; if ((ans ? ans[i] : null) === q.ok) ok++; }); return { ok: ok, total: n, aprobado: n > 0 && ok >= Math.ceil(n * 0.75) }; }
     function leccionCompleta(id) { var p = mem.prog[id]; return !!(p && p.fin); }
     function desbloqueada(id) { return id === 1 || leccionCompleta(id - 1); }
     function leccionActual() { var l = LEC.find(function (l) { return !leccionCompleta(l.id); }); return l || null; }
@@ -17638,7 +17646,7 @@ var ICR = (function () {
     function vProg() { return curL ? vLec(LEC[curL - 1]) : vListaProg(); }
     function vListaProg() {
         var hechas = LEC.filter(function (l) { return leccionCompleta(l.id); }).length;
-        var h = "<div class=\"card\"><h2>Programa de 12 lecciones</h2><p class=\"sub\">Cuatro etapas que se recorren en orden. Cada lecci\u00F3n se completa cuando haces el ejercicio, registras la tarea y apruebas la evaluaci\u00F3n (4 de 5). Recomendado: una lecci\u00F3n por semana.</p>\n    <div class=\"prog\"><i style=\"width:".concat(hechas / 12 * 100, "%;background:var(--icr-accent)\"></i></div><p class=\"msg\" style=\"margin:0\">").concat(hechas, " de 12 lecciones completadas</p></div>");
+        var h = "<div class=\"card\"><h2>Programa de 12 lecciones</h2><p class=\"sub\">Cuatro etapas que se recorren en orden. Cada lecci\u00F3n se completa cuando haces el ejercicio, registras la tarea y apruebas la evaluaci\u00F3n (3 de 4). Recomendado: una lecci\u00F3n por semana.</p>\n    <div class=\"prog\"><i style=\"width:".concat(hechas / 12 * 100, "%;background:var(--icr-accent)\"></i></div><p class=\"msg\" style=\"margin:0\">").concat(hechas, " de 12 lecciones completadas</p></div>");
         ETA.forEach(function (e) {
             h += "<div class=\"card\" style=\"border-left:4px solid ".concat(e.col, "\"><div class=\"step\" style=\"color:").concat(e.col, "\">Etapa ").concat(e.id, " \u00B7 ").concat(e.n, "</div><p class=\"msg\">").concat(e.obj, "</p>");
             LEC.filter(function (l) { return l.etapa === e.id; }).forEach(function (l) {
@@ -17668,8 +17676,9 @@ var ICR = (function () {
         h += "<div class=\"card\"><div class=\"step\">Preguntas de reflexi\u00F3n</div><p class=\"msg\">No hay respuestas correctas: sirven para conocerte. Escribe lo que quieras; se guarda solo.</p>".concat(l.reflexion.map(function (q, i) { return "<div class=\"qz\" style=\"border-top:".concat(i ? "1px solid var(--icr-line)" : "0", "\"><b style=\"font-size:14px\">").concat(i + 1, ". ").concat(q, "</b><textarea class=\"txt\" style=\"min-height:56px;margin-top:6px;font-size:14px\" placeholder=\"Tu reflexi\u00F3n (opcional)\" data-icr-i=\"setRefl(").concat(l.id, ",").concat(i, ",this.value)\">").concat(esc(((p.refl || {})[i]) || ""), "</textarea></div>"); }).join(""), "<div class=\"med-diary icp-refl-send\"><button type=\"button\" class=\"btn primary med-diary-btn\" data-diary-send data-diary-multi data-diary-title=\"").concat(esc("Creencias · Lección " + l.id + " · Preguntas de reflexión"), "\">").concat(iconSVG('send', 14), "<span>Enviar a mi diario</span></button><span class=\"med-diary-st\" aria-live=\"polite\"></span></div></div>");
         h += "<div class=\"card\"><div class=\"step\">Tarea pr\u00E1ctica \u00B7 ".concat(l.tarea.dur, "</div><h3 style=\"margin:2px 0 4px\">").concat(l.tarea.n, "</h3><p class=\"msg\">").concat(l.tarea.obj, "</p><p style=\"font-size:14px;margin:4px 0\">").concat(l.tarea.instr, "</p>\n    <div class=\"ask\">Registra tu resultado: ").concat(l.tarea.registro, "</div>\n    <textarea class=\"txt\" id=\"tk-").concat(l.id, "\" placeholder=\"Qu\u00E9 hiciste, qu\u00E9 observaste y qu\u00E9 aprendiste\">").concat(esc(p.tarea || ""), "</textarea>\n    <button class=\"btn\" style=\"width:auto\" data-icr-c=\"guardarTarea(").concat(l.id, ")\">").concat(p.tarea ? "Actualizar registro" : "Guardar registro de la tarea", "</button>").concat(p.tareaF ? "<p class=\"msg\" style=\"margin-top:6px\">Registrada el ".concat(fd(p.tareaF), "</p>") : "", "</div>");
         var sh = qShow[l.id], R = quizEval(l, ans);
-        h += "<div class=\"card\"><div class=\"step\">Evaluaci\u00F3n \u00B7 aprueba con 4 de 5</div><p class=\"msg\">Pulsa una pregunta para ver su descripci\u00F3n.</p>";
+        h += "<div class=\"card\"><div class=\"step\">Evaluaci\u00F3n \u00B7 aprueba con " + Math.ceil(l.quiz.filter(function (q) { return q.op !== null; }).length * 0.75) + " de " + l.quiz.filter(function (q) { return q.op !== null; }).length + "</div><p class=\"msg\">Pulsa una pregunta para ver su descripci\u00F3n.</p>";
         l.quiz.forEach(function (q, i) {
+            if (q.op === null) return;
             var on = pnlQ && pnlQ[0] === l.id && pnlQ[1] === i;
             h += "<div class=\"qz ".concat(on ? "sel" : "", "\"><button class=\"qt\" data-icr-c=\"abrirPnl(").concat(l.id, ",").concat(i, ")\" title=\"Ver la descripci\u00F3n de la pregunta\">").concat(i + 1, ". ").concat(q.q, "<span class=\"ic\">i</span></button>");
             if (q.op === null)
@@ -17978,7 +17987,7 @@ var ICR = (function () {
     }
     /* ============ 10. VISTA: DESCRIPCIÓN ============ */
     function vComo() {
-        return "<div class=\"card\"><h2>Qu\u00E9 es este programa</h2>\n    <p class=\"sub\">Las creencias son ideas que tomamos por verdaderas y que deciden, sin que nos demos cuenta, qu\u00E9 sentimos, qu\u00E9 intentamos y qu\u00E9 evitamos. Este programa te ense\u00F1a a <b>observarlas, cuestionarlas y ponerlas a prueba</b> con herramientas que tienen respaldo cient\u00EDfico: la terapia cognitivo-conductual, la terapia de aceptaci\u00F3n y compromiso, la investigaci\u00F3n sobre autoeficacia y la filosof\u00EDa estoica.</p>\n    <p class=\"sub\" style=\"margin:0\">La meta no es que pienses de una manera determinada, sino que aprendas a pensar por ti mismo.</p></div>\n  <div class=\"card\"><h2>Cuatro etapas, doce lecciones</h2>".concat(ETA.map(function (e) { return "<div class=\"res\" style=\"border-color:".concat(e.col, "\"><div class=\"top\"><b>").concat(e.id, ". ").concat(e.n, "</b></div><p>").concat(e.obj, " Lecciones ").concat(e.id * 3 - 2, " a ").concat(e.id * 3, ".</p></div>"); }).join(""), "\n    <p class=\"sub\" style=\"margin:10px 0 0\">Recomendado: una lecci\u00F3n por semana. No se avanza solo leyendo: cada lecci\u00F3n se completa al escribir el ejercicio, registrar la tarea y aprobar la evaluaci\u00F3n (4 de 5). Entonces se desbloquea la siguiente.</p></div>\n  <div class=\"card\"><h2>C\u00F3mo usar la app</h2>\n    <div class=\"res\"><div class=\"top\"><b>Inicio</b></div><p>Te muestra por d\u00F3nde vas y te lleva a cada parte del programa.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Actividad</b></div><p>Cuatro meditaciones guiadas de menos de tres minutos para practicar lo que aprendes: observar tus pensamientos, separar hechos de historias, hablarte con amabilidad y ensayar tu nueva creencia.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Lecciones</b></div><p>Cada lecci\u00F3n incluye introducci\u00F3n, temas explicados a fondo (pulsa cada uno), ejercicio con un ejemplo resuelto, preguntas de reflexi\u00F3n, tarea, evaluaci\u00F3n (pulsa cada pregunta para ver qu\u00E9 eval\u00FAa) y cierre.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Evaluaci\u00F3n</b></div><p>Una evaluaci\u00F3n final de ").concat(EVF.preguntas.length, " preguntas sobre todas las lecciones. Te dice tu resultado por etapa y qu\u00E9 lecciones conviene repasar. Puedes repetirla cuando quieras.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Biblioteca</b></div><p>Material de consulta: un cat\u00E1logo de creencias limitantes frecuentes, con c\u00F3mo cuestionarlas, y la bibliograf\u00EDa del programa.</p></div></div>\n  <div class=\"card\"><h2>Convicci\u00F3n y utilidad</h2>\n    <p class=\"sub\">En las lecciones medir\u00E1s cada creencia de 1 a 10 en dos ejes distintos:</p>\n    <ul style=\"margin:0 0 8px;padding-left:18px;font-size:14px\"><li style=\"margin-bottom:6px\"><b>Convicci\u00F3n:</b> \u00BFcu\u00E1nto crees que es verdad?</li><li><b>Utilidad:</b> \u00BFcu\u00E1nto te ayuda a vivir seg\u00FAn lo que valoras?</li></ul>\n    <p class=\"sub\" style=\"margin:0\">Puedes estar muy convencido de algo que no te ayuda, o poco convencido de algo valioso. La utilidad nunca justifica creer algo falso: se busca una interpretaci\u00F3n ajustada a los hechos y \u00FAtil a la vez.</p></div>\n  <div class=\"card\"><h2>Ten en cuenta</h2>\n    <ul style=\"margin:0;padding-left:18px;font-size:14px\">\n      <li style=\"margin-bottom:6px\">Este programa es educativo y no sustituye a la psicoterapia. Dudar de uno mismo o temer el rechazo son experiencias humanas comunes, no s\u00EDntomas.</li>\n      <li style=\"margin-bottom:6px\">Puedes detenerte en cualquier ejercicio o meditaci\u00F3n si te genera malestar intenso. No hace falta revivir ni buscar recuerdos.</li>\n      <li style=\"margin-bottom:6px\">No usamos frases positivas vac\u00EDas: repetir lo que no crees puede hacerte sentir peor. Aqu\u00ED las ideas nuevas se comprueban con hechos.</li>\n      <li style=\"margin-bottom:6px\">Lo que escribes se guarda en tu cuenta y solo lo ves t\u00FA.</li>\n      <li>Si el malestar es intenso o dura semanas, consulta con un profesional. Si piensas en hacerte da\u00F1o, llama al <b>024</b> (gratuito, 24 horas). En una emergencia, al <b>112</b>.</li>\n    </ul></div>");
+        return "<div class=\"card\"><h2>Qu\u00E9 es este programa</h2>\n    <p class=\"sub\">Las creencias son ideas que tomamos por verdaderas y que deciden, sin que nos demos cuenta, qu\u00E9 sentimos, qu\u00E9 intentamos y qu\u00E9 evitamos. Este programa te ense\u00F1a a <b>observarlas, cuestionarlas y ponerlas a prueba</b> con herramientas que tienen respaldo cient\u00EDfico: la terapia cognitivo-conductual, la terapia de aceptaci\u00F3n y compromiso, la investigaci\u00F3n sobre autoeficacia y la filosof\u00EDa estoica.</p>\n    <p class=\"sub\" style=\"margin:0\">La meta no es que pienses de una manera determinada, sino que aprendas a pensar por ti mismo.</p></div>\n  <div class=\"card\"><h2>Cuatro etapas, doce lecciones</h2>".concat(ETA.map(function (e) { return "<div class=\"res\" style=\"border-color:".concat(e.col, "\"><div class=\"top\"><b>").concat(e.id, ". ").concat(e.n, "</b></div><p>").concat(e.obj, " Lecciones ").concat(e.id * 3 - 2, " a ").concat(e.id * 3, ".</p></div>"); }).join(""), "\n    <p class=\"sub\" style=\"margin:10px 0 0\">Recomendado: una lecci\u00F3n por semana. No se avanza solo leyendo: cada lecci\u00F3n se completa al escribir el ejercicio, registrar la tarea y aprobar la evaluaci\u00F3n (3 de 4). Entonces se desbloquea la siguiente.</p></div>\n  <div class=\"card\"><h2>C\u00F3mo usar la app</h2>\n    <div class=\"res\"><div class=\"top\"><b>Inicio</b></div><p>Te muestra por d\u00F3nde vas y te lleva a cada parte del programa.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Actividad</b></div><p>Cuatro meditaciones guiadas de menos de tres minutos para practicar lo que aprendes: observar tus pensamientos, separar hechos de historias, hablarte con amabilidad y ensayar tu nueva creencia.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Lecciones</b></div><p>Cada lecci\u00F3n incluye introducci\u00F3n, temas explicados a fondo (pulsa cada uno), ejercicio con un ejemplo resuelto, preguntas de reflexi\u00F3n, tarea, evaluaci\u00F3n (pulsa cada pregunta para ver qu\u00E9 eval\u00FAa) y cierre.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Evaluaci\u00F3n</b></div><p>Una evaluaci\u00F3n final de ").concat(EVF.preguntas.length, " preguntas sobre todas las lecciones. Te dice tu resultado por etapa y qu\u00E9 lecciones conviene repasar. Puedes repetirla cuando quieras.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Biblioteca</b></div><p>Material de consulta: un cat\u00E1logo de creencias limitantes frecuentes, con c\u00F3mo cuestionarlas, y la bibliograf\u00EDa del programa.</p></div></div>\n  <div class=\"card\"><h2>Convicci\u00F3n y utilidad</h2>\n    <p class=\"sub\">En las lecciones medir\u00E1s cada creencia de 1 a 10 en dos ejes distintos:</p>\n    <ul style=\"margin:0 0 8px;padding-left:18px;font-size:14px\"><li style=\"margin-bottom:6px\"><b>Convicci\u00F3n:</b> \u00BFcu\u00E1nto crees que es verdad?</li><li><b>Utilidad:</b> \u00BFcu\u00E1nto te ayuda a vivir seg\u00FAn lo que valoras?</li></ul>\n    <p class=\"sub\" style=\"margin:0\">Puedes estar muy convencido de algo que no te ayuda, o poco convencido de algo valioso. La utilidad nunca justifica creer algo falso: se busca una interpretaci\u00F3n ajustada a los hechos y \u00FAtil a la vez.</p></div>\n  <div class=\"card\"><h2>Ten en cuenta</h2>\n    <ul style=\"margin:0;padding-left:18px;font-size:14px\">\n      <li style=\"margin-bottom:6px\">Este programa es educativo y no sustituye a la psicoterapia. Dudar de uno mismo o temer el rechazo son experiencias humanas comunes, no s\u00EDntomas.</li>\n      <li style=\"margin-bottom:6px\">Puedes detenerte en cualquier ejercicio o meditaci\u00F3n si te genera malestar intenso. No hace falta revivir ni buscar recuerdos.</li>\n      <li style=\"margin-bottom:6px\">No usamos frases positivas vac\u00EDas: repetir lo que no crees puede hacerte sentir peor. Aqu\u00ED las ideas nuevas se comprueban con hechos.</li>\n      <li style=\"margin-bottom:6px\">Lo que escribes se guarda en tu cuenta y solo lo ves t\u00FA.</li>\n      <li>Si el malestar es intenso o dura semanas, consulta con un profesional. Si piensas en hacerte da\u00F1o, llama al <b>024</b> (gratuito, 24 horas). En una emergencia, al <b>112</b>.</li>\n    </ul></div>");
     }
     /* ============ 12. NAVEGACIÓN ============ */
     var cur = "inicio";
@@ -18183,12 +18192,9 @@ var IPD = (function () {
     var capi = function (t) { return t.charAt(0).toUpperCase() + t.slice(1); };
     /* ============ 4. LÓGICA (funciones puras; ver logica/motor.js) ============ */
     var QUIZ_MIN = 4, OPEN_MIN = 10;
-    function quizEval(l, ans) { var ok = 0; l.quiz.forEach(function (q, i) { var a = ans ? ans[i] : null; if (q.op === null) {
-        if (a && String(a).trim().length >= OPEN_MIN)
-            ok++;
-    }
-    else if (a === q.ok)
-        ok++; }); return { ok: ok, total: l.quiz.length, aprobado: ok >= QUIZ_MIN }; }
+    /* 30 dic: la evaluación solo tiene preguntas de selección múltiple; la abierta (la 5) ya no se muestra ni cuenta.
+       Se aprueba con el 75 % de las que quedan (3 de 4). */
+    function quizEval(l, ans) { var ok = 0, n = 0; l.quiz.forEach(function (q, i) { if (q.op === null) return; n++; if ((ans ? ans[i] : null) === q.ok) ok++; }); return { ok: ok, total: n, aprobado: n > 0 && ok >= Math.ceil(n * 0.75) }; }
     function leccionCompleta(id) { var p = mem.prog[id]; return !!(p && p.fin); }
     function desbloqueada(id) { return id === 1 || leccionCompleta(id - 1); }
     function leccionActual() { return LEC.find(function (l) { return !leccionCompleta(l.id); }) || null; }
@@ -18241,7 +18247,7 @@ var IPD = (function () {
     function vProg() { return curL ? vLec(LEC[curL - 1]) : vListaProg(); }
     function vListaProg() {
         var hechas = LEC.filter(function (l) { return leccionCompleta(l.id); }).length;
-        var h = "<div class=\"card\"><h2>Programa de 12 lecciones</h2><p class=\"sub\">Cinco m\u00F3dulos que se recorren en orden, de comprender a vivir libre. Cada lecci\u00F3n se completa al hacer el ejercicio, registrar la tarea y aprobar la evaluaci\u00F3n (4 de 5). Recomendado: una lecci\u00F3n por semana, a tu ritmo.</p>\n    <div class=\"prog\"><i style=\"width:".concat(hechas / 12 * 100, "%;background:var(--accent)\"></i></div><p class=\"msg\" style=\"margin:0\">").concat(hechas, " de 12 lecciones completadas</p></div>");
+        var h = "<div class=\"card\"><h2>Programa de 12 lecciones</h2><p class=\"sub\">Cinco m\u00F3dulos que se recorren en orden, de comprender a vivir libre. Cada lecci\u00F3n se completa al hacer el ejercicio, registrar la tarea y aprobar la evaluaci\u00F3n (3 de 4). Recomendado: una lecci\u00F3n por semana, a tu ritmo.</p>\n    <div class=\"prog\"><i style=\"width:".concat(hechas / 12 * 100, "%;background:var(--accent)\"></i></div><p class=\"msg\" style=\"margin:0\">").concat(hechas, " de 12 lecciones completadas</p></div>");
         ETA.forEach(function (e) {
             h += "<div class=\"card\" style=\"border-left:4px solid ".concat(e.col, "\"><div class=\"step\" style=\"color:").concat(e.col, "\">M\u00F3dulo ").concat(e.id, " \u00B7 ").concat(e.n, "</div><p class=\"msg\">").concat(e.obj, "</p>");
             LEC.filter(function (l) { return l.etapa === e.id; }).forEach(function (l) {
@@ -18275,8 +18281,9 @@ var IPD = (function () {
         h += "<div class=\"card\"><div class=\"step\">Reflexi\u00F3n personal</div><p class=\"msg\">No hay respuestas correctas: sirven para conocerte. Escribe lo que quieras; se guarda solo.</p>".concat(l.reflexion.map(function (q, i) { return "<div class=\"qz\" style=\"border-top:".concat(i ? "1px solid var(--line)" : "0", "\"><b style=\"font-size:14px\">").concat(i + 1, ". ").concat(q, "</b><textarea class=\"txt\" style=\"min-height:56px;margin-top:6px;font-size:14px\" placeholder=\"Tu reflexi\u00F3n (opcional)\" data-ipd-i=\"setRefl(").concat(l.id, ",").concat(i, ",this.value)\">").concat(esc(((p.refl || {})[i]) || ""), "</textarea></div>"); }).join(""), "</div>");
         h += "<div class=\"card\"><div class=\"step\">Tarea personal \u00B7 ".concat(l.tarea.dur, "</div><p style=\"font-size:14px;margin:4px 0\">").concat(l.tarea.instr, "</p>\n    <div class=\"ask\">Registra ").concat(l.tarea.registro, "</div>\n    <textarea class=\"txt\" id=\"tk-").concat(l.id, "\" placeholder=\"Qu\u00E9 hiciste, qu\u00E9 observaste y c\u00F3mo te sentiste\">").concat(esc(p.tarea || ""), "</textarea>\n    <button class=\"btn\" style=\"width:auto\" data-ipd-c=\"guardarTarea(").concat(l.id, ")\">").concat(p.tarea ? "Actualizar registro" : "Guardar registro de la tarea", "</button>").concat(p.tareaF ? "<p class=\"msg\" style=\"margin-top:6px\">Registrada el ".concat(fd(p.tareaF), "</p>") : "", "</div>");
         var sh = qShow[l.id], R = quizEval(l, ans);
-        h += "<div class=\"card\"><div class=\"step\">Evaluaci\u00F3n \u00B7 aprueba con 4 de 5</div><p class=\"msg\">Comprueba que has entendido los conceptos, no cu\u00E1nto has perdonado. Pulsa una pregunta para ver su descripci\u00F3n.</p>";
+        h += "<div class=\"card\"><div class=\"step\">Evaluaci\u00F3n \u00B7 aprueba con " + Math.ceil(l.quiz.filter(function (q) { return q.op !== null; }).length * 0.75) + " de " + l.quiz.filter(function (q) { return q.op !== null; }).length + "</div><p class=\"msg\">Comprueba que has entendido los conceptos, no cu\u00E1nto has perdonado. Pulsa una pregunta para ver su descripci\u00F3n.</p>";
         l.quiz.forEach(function (q, i) {
+            if (q.op === null) return;
             var on = pnlQ && pnlQ[0] === l.id && pnlQ[1] === i;
             h += "<div class=\"qz ".concat(on ? "sel" : "", "\"><button class=\"qt\" data-ipd-c=\"abrirPnl(").concat(l.id, ",").concat(i, ")\" title=\"Ver la descripci\u00F3n de la pregunta\">").concat(i + 1, ". ").concat(q.q, "<span class=\"ic\">i</span></button>");
             if (q.op === null)
@@ -18676,7 +18683,7 @@ var IPD = (function () {
     }
     /* ============ 11. VISTA: DESCRIPCIÓN ============ */
     function vComo() {
-        return "<div class=\"card mdx\"><h2 style=\"margin-top:0\">Qu\u00E9 es este programa</h2>".concat(BIB.presentacion, "</div>\n  <div class=\"card\"><h2>Ver \u00B7 Soltar \u00B7 Renacer</h2><p class=\"sub\">La metodolog\u00EDa organiza nueve dimensiones en tres fases. Se avanza en orden, pero se puede volver atr\u00E1s cuantas veces haga falta.</p>").concat(FAS.map(function (f) { return "<div class=\"res\"><div class=\"top\"><b>".concat(f.n, "</b></div><p>").concat(f.q, " ").concat(f.dims.map(function (id) { return "<button class=\"link\" data-ipd-c=\"abrirDim(".concat(id, ")\">").concat(DIM[id - 1].n, "</button>"); }).join(" · "), "</p></div>"); }).join(""), "</div>\n  <div class=\"card\"><h2>Cinco m\u00F3dulos, doce lecciones</h2>").concat(ETA.map(function (e) { return "<div class=\"res\" style=\"border-color:".concat(e.col, "\"><div class=\"top\"><b>").concat(e.id, ". ").concat(e.n, "</b></div><p>").concat(e.obj, " <i>").concat(e.transf, "</i> Lecciones ").concat(e.lecs.join(", "), ".</p></div>"); }).join(""), "\n    <p class=\"sub\" style=\"margin:10px 0 0\">Cada lecci\u00F3n se completa al escribir el ejercicio (midiendo de 0 a 10 cu\u00E1nto te pesa la herida antes y despu\u00E9s), registrar la tarea y aprobar la evaluaci\u00F3n (4 de 5). Entonces se desbloquea la siguiente. Reparto aproximado: 40 % conocimiento, 30 % reflexi\u00F3n y 30 % pr\u00E1ctica.</p></div>\n  <div class=\"card\"><h2>C\u00F3mo usar la app</h2>\n    <div class=\"res\"><div class=\"top\"><b>Inicio</b></div><p>Te muestra por d\u00F3nde vas y te lleva a cada parte del programa.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Meditaciones</b></div><p>Cuatro meditaciones guiadas de 8 a 10 minutos: Reconocer mis heridas y emociones, Comprender y liberar lo que me duele, Perdonar a quienes me hicieron da\u00F1o y Perdonarme y comenzar de nuevo.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Test</b></div><p>Tu autoobservaci\u00F3n en las nueve dimensiones, con historial. Hazlo al empezar, a mitad y al final del programa.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Lecciones</b></div><p>Cada lecci\u00F3n incluye introducci\u00F3n, temas desarrollados (pulsa cada uno), ejercicio con ejemplo resuelto, reflexi\u00F3n personal, tarea, evaluaci\u00F3n y cierre con una meditaci\u00F3n recomendada.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Evaluaci\u00F3n</b></div><p>").concat(EVF.preguntas.length, " preguntas sobre todas las lecciones.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Ejercicios</b></div><p>Los ").concat(EJS.length, " ejercicios del programa paso a paso, con fundamento, ejemplo y precauciones.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Biblioteca</b></div><p>Meditaciones, fundamentos del programa, seguridad emocional y bibliograf\u00EDa.</p></div></div>\n  <div class=\"card\"><h2>Ten en cuenta</h2><ul style=\"margin:0;padding-left:18px;font-size:14px\">\n    <li style=\"margin-bottom:6px\">Este programa es educativo y no sustituye a la psicoterapia.</li>\n    <li style=\"margin-bottom:6px\">Ning\u00FAn ejercicio te obliga a perdonar, a revivir recuerdos ni a contactar con nadie. Puedes detenerte cuando quieras.</li>\n    <li style=\"margin-bottom:6px\">Lo que escribes se guarda en tu cuenta y solo lo ves t\u00FA.</li>\n    <li>Ante abuso, violencia o trauma, busca un profesional. Violencia de g\u00E9nero: <b>016</b>. Conducta suicida: <b>024</b>. Emergencias: <b>112</b>. <button class=\"link\" data-ipd-c=\"bSec='seg';go('biblioteca')\">Ver seguridad emocional</button></li></ul></div>");
+        return "<div class=\"card mdx\"><h2 style=\"margin-top:0\">Qu\u00E9 es este programa</h2>".concat(BIB.presentacion, "</div>\n  <div class=\"card\"><h2>Ver \u00B7 Soltar \u00B7 Renacer</h2><p class=\"sub\">La metodolog\u00EDa organiza nueve dimensiones en tres fases. Se avanza en orden, pero se puede volver atr\u00E1s cuantas veces haga falta.</p>").concat(FAS.map(function (f) { return "<div class=\"res\"><div class=\"top\"><b>".concat(f.n, "</b></div><p>").concat(f.q, " ").concat(f.dims.map(function (id) { return "<button class=\"link\" data-ipd-c=\"abrirDim(".concat(id, ")\">").concat(DIM[id - 1].n, "</button>"); }).join(" · "), "</p></div>"); }).join(""), "</div>\n  <div class=\"card\"><h2>Cinco m\u00F3dulos, doce lecciones</h2>").concat(ETA.map(function (e) { return "<div class=\"res\" style=\"border-color:".concat(e.col, "\"><div class=\"top\"><b>").concat(e.id, ". ").concat(e.n, "</b></div><p>").concat(e.obj, " <i>").concat(e.transf, "</i> Lecciones ").concat(e.lecs.join(", "), ".</p></div>"); }).join(""), "\n    <p class=\"sub\" style=\"margin:10px 0 0\">Cada lecci\u00F3n se completa al escribir el ejercicio (midiendo de 0 a 10 cu\u00E1nto te pesa la herida antes y despu\u00E9s), registrar la tarea y aprobar la evaluaci\u00F3n (3 de 4). Entonces se desbloquea la siguiente. Reparto aproximado: 40 % conocimiento, 30 % reflexi\u00F3n y 30 % pr\u00E1ctica.</p></div>\n  <div class=\"card\"><h2>C\u00F3mo usar la app</h2>\n    <div class=\"res\"><div class=\"top\"><b>Inicio</b></div><p>Te muestra por d\u00F3nde vas y te lleva a cada parte del programa.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Meditaciones</b></div><p>Cuatro meditaciones guiadas de 8 a 10 minutos: Reconocer mis heridas y emociones, Comprender y liberar lo que me duele, Perdonar a quienes me hicieron da\u00F1o y Perdonarme y comenzar de nuevo.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Test</b></div><p>Tu autoobservaci\u00F3n en las nueve dimensiones, con historial. Hazlo al empezar, a mitad y al final del programa.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Lecciones</b></div><p>Cada lecci\u00F3n incluye introducci\u00F3n, temas desarrollados (pulsa cada uno), ejercicio con ejemplo resuelto, reflexi\u00F3n personal, tarea, evaluaci\u00F3n y cierre con una meditaci\u00F3n recomendada.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Evaluaci\u00F3n</b></div><p>").concat(EVF.preguntas.length, " preguntas sobre todas las lecciones.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Ejercicios</b></div><p>Los ").concat(EJS.length, " ejercicios del programa paso a paso, con fundamento, ejemplo y precauciones.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Biblioteca</b></div><p>Meditaciones, fundamentos del programa, seguridad emocional y bibliograf\u00EDa.</p></div></div>\n  <div class=\"card\"><h2>Ten en cuenta</h2><ul style=\"margin:0;padding-left:18px;font-size:14px\">\n    <li style=\"margin-bottom:6px\">Este programa es educativo y no sustituye a la psicoterapia.</li>\n    <li style=\"margin-bottom:6px\">Ning\u00FAn ejercicio te obliga a perdonar, a revivir recuerdos ni a contactar con nadie. Puedes detenerte cuando quieras.</li>\n    <li style=\"margin-bottom:6px\">Lo que escribes se guarda en tu cuenta y solo lo ves t\u00FA.</li>\n    <li>Ante abuso, violencia o trauma, busca un profesional. Violencia de g\u00E9nero: <b>016</b>. Conducta suicida: <b>024</b>. Emergencias: <b>112</b>. <button class=\"link\" data-ipd-c=\"bSec='seg';go('biblioteca')\">Ver seguridad emocional</button></li></ul></div>");
     }
     /* ============ 13. NAVEGACIÓN ============ */
     var cur = "inicio";
@@ -18845,12 +18852,9 @@ var IMV = (function () {
     var capi = function (t) { return t.charAt(0).toUpperCase() + t.slice(1); };
     /* ============ 4. LÓGICA (funciones puras; ver logica/motor.js) ============ */
     var QUIZ_MIN = 4, OPEN_MIN = 10;
-    function quizEval(l, ans) { var ok = 0; l.quiz.forEach(function (q, i) { var a = ans ? ans[i] : null; if (q.op === null) {
-        if (a && String(a).trim().length >= OPEN_MIN)
-            ok++;
-    }
-    else if (a === q.ok)
-        ok++; }); return { ok: ok, total: l.quiz.length, aprobado: ok >= QUIZ_MIN }; }
+    /* 30 dic: la evaluación solo tiene preguntas de selección múltiple; la abierta (la 5) ya no se muestra ni cuenta.
+       Se aprueba con el 75 % de las que quedan (3 de 4). */
+    function quizEval(l, ans) { var ok = 0, n = 0; l.quiz.forEach(function (q, i) { if (q.op === null) return; n++; if ((ans ? ans[i] : null) === q.ok) ok++; }); return { ok: ok, total: n, aprobado: n > 0 && ok >= Math.ceil(n * 0.75) }; }
     function leccionCompleta(id) { var p = mem.prog[id]; return !!(p && p.fin); }
     function desbloqueada(id) { return id === 1 || leccionCompleta(id - 1); }
     function leccionActual() { return LEC.find(function (l) { return !leccionCompleta(l.id); }) || null; }
@@ -18942,7 +18946,7 @@ var IMV = (function () {
     function vProg() { return curL ? vLec(LEC[curL - 1]) : vListaProg(); }
     function vListaProg() {
         var hechas = LEC.filter(function (l) { return leccionCompleta(l.id); }).length;
-        var h = "<div class=\"card\"><h2>Programa de 12 lecciones</h2><p class=\"sub\">Seis m\u00F3dulos que se recorren en orden: de comprender tu memoria a integrar tu historia. Cada lecci\u00F3n se completa al hacer el ejercicio, registrar la tarea y aprobar la evaluaci\u00F3n (4 de 5). Mientras avanzas, vas construyendo tu mapa de vida.</p>\n    <div class=\"prog\"><i style=\"width:".concat(hechas / 12 * 100, "%;background:var(--accent)\"></i></div><p class=\"msg\" style=\"margin:0\">").concat(hechas, " de 12 lecciones completadas</p></div>");
+        var h = "<div class=\"card\"><h2>Programa de 12 lecciones</h2><p class=\"sub\">Seis m\u00F3dulos que se recorren en orden: de comprender tu memoria a integrar tu historia. Cada lecci\u00F3n se completa al hacer el ejercicio, registrar la tarea y aprobar la evaluaci\u00F3n (3 de 4). Mientras avanzas, vas construyendo tu mapa de vida.</p>\n    <div class=\"prog\"><i style=\"width:".concat(hechas / 12 * 100, "%;background:var(--accent)\"></i></div><p class=\"msg\" style=\"margin:0\">").concat(hechas, " de 12 lecciones completadas</p></div>");
         ETA.forEach(function (e) {
             h += "<div class=\"card\" style=\"border-left:4px solid ".concat(e.col, "\"><div class=\"step\" style=\"color:").concat(e.col, "\">M\u00F3dulo ").concat(e.id, " \u00B7 ").concat(e.n, "</div><p class=\"msg\">").concat(e.obj, " <b>Resultado:</b> ").concat(e.resultado, ".</p>");
             LEC.filter(function (l) { return l.etapa === e.id; }).forEach(function (l) {
@@ -18976,8 +18980,9 @@ var IMV = (function () {
         h += "<div class=\"card\"><div class=\"step\">Preguntas de autoconocimiento</div><p class=\"msg\">No hay respuestas correctas y puedes saltarte las que quieras. Se guarda solo.</p>".concat(l.reflexion.map(function (q, i) { return "<div class=\"qz\" style=\"border-top:".concat(i ? "1px solid var(--line)" : "0", "\"><b style=\"font-size:14px\">").concat(i + 1, ". ").concat(q, "</b><textarea class=\"txt\" style=\"min-height:56px;margin-top:6px;font-size:14px\" placeholder=\"Tu reflexi\u00F3n (opcional)\" data-imv-i=\"setRefl(").concat(l.id, ",").concat(i, ",this.value)\">").concat(esc(((p.refl || {})[i]) || ""), "</textarea></div>"); }).join(""), "</div>");
         h += "<div class=\"card\"><div class=\"step\">Tarea personal \u00B7 ".concat(l.tarea.dur, "</div><p style=\"font-size:14px;margin:4px 0\">").concat(l.tarea.instr, "</p>\n    <div class=\"ask\">Registra ").concat(l.tarea.registro, "</div>\n    <textarea class=\"txt\" id=\"tk-").concat(l.id, "\" placeholder=\"Qu\u00E9 hiciste, qu\u00E9 descubriste y c\u00F3mo te sentiste\">").concat(esc(p.tarea || ""), "</textarea>\n    <button class=\"btn\" style=\"width:auto\" data-imv-c=\"guardarTarea(").concat(l.id, ")\">").concat(p.tarea ? "Actualizar registro" : "Guardar registro de la tarea", "</button>").concat(p.tareaF ? "<p class=\"msg\" style=\"margin-top:6px\">Registrada el ".concat(fd(p.tareaF), "</p>") : "", "</div>");
         var sh = qShow[l.id], R = quizEval(l, ans);
-        h += "<div class=\"card\"><div class=\"step\">Evaluaci\u00F3n \u00B7 aprueba con 4 de 5</div><p class=\"msg\">Comprueba que has entendido los conceptos. Pulsa una pregunta para ver su descripci\u00F3n.</p>";
+        h += "<div class=\"card\"><div class=\"step\">Evaluaci\u00F3n \u00B7 aprueba con " + Math.ceil(l.quiz.filter(function (q) { return q.op !== null; }).length * 0.75) + " de " + l.quiz.filter(function (q) { return q.op !== null; }).length + "</div><p class=\"msg\">Comprueba que has entendido los conceptos. Pulsa una pregunta para ver su descripci\u00F3n.</p>";
         l.quiz.forEach(function (q, i) {
+            if (q.op === null) return;
             var on = pnlQ && pnlQ[0] === l.id && pnlQ[1] === i;
             h += "<div class=\"qz ".concat(on ? "sel" : "", "\"><button class=\"qt\" data-imv-c=\"abrirPnl(").concat(l.id, ",").concat(i, ")\" title=\"Ver la descripci\u00F3n de la pregunta\">").concat(i + 1, ". ").concat(q.q, "<span class=\"ic\">i</span></button>");
             if (q.op === null)
@@ -19068,11 +19073,11 @@ var IMV = (function () {
         }
         var p = progOf(id);
         if (p.ej0 == null) {
-            toast("Indica antes de 0 a 10 tu claridad al empezar");
+            toast("Indica antes de 0 a 100 % tu claridad al empezar");
             return;
         }
         if (p.ej1 == null) {
-            toast("Indica de 0 a 10 tu claridad al terminar");
+            toast("Indica de 0 a 100 % tu claridad al terminar");
             return;
         }
         delete ejDr[id];
@@ -19656,7 +19661,7 @@ var IMV = (function () {
     }
     /* ============ 12. VISTA: DESCRIPCIÓN ============ */
     function vComo() {
-        return "<div class=\"card mdx\"><h2 style=\"margin-top:0\">Qu\u00E9 es este programa</h2>".concat(BIB.presentacion, "</div>\n  <div class=\"card\"><h2>Cinco movimientos</h2><p class=\"sub\">La metodolog\u00EDa propia del programa. Pulsa cada uno para ver en qu\u00E9 se basa.</p>").concat(DIM.map(function (d) { return "<div class=\"res\" style=\"cursor:pointer\" data-imv-c=\"abrirDim(".concat(d.id, ")\"><div class=\"top\"><b>").concat(d.id, ". ").concat(d.n, "</b></div><p>").concat(d.desc, "</p></div>"); }).join(""), "</div>\n  <div class=\"card\"><h2>Seis m\u00F3dulos, doce lecciones</h2>").concat(ETA.map(function (e) { return "<div class=\"res\" style=\"border-color:".concat(e.col, "\"><div class=\"top\"><b>").concat(e.id, ". ").concat(e.n, "</b></div><p>").concat(e.obj, " <i>").concat(e.transf, "</i> Lecciones ").concat(e.lecs.join(", "), ". <b>Resultado:</b> ").concat(e.resultado, ".</p></div>"); }).join(""), "\n    <p class=\"sub\" style=\"margin:10px 0 0\">Cada lecci\u00F3n se completa al escribir el ejercicio (midiendo de 0 a 10 tu claridad antes y despu\u00E9s), registrar la tarea y aprobar la evaluaci\u00F3n (4 de 5). Mientras avanzas, construyes tu mapa de vida.</p></div>\n  <div class=\"card\"><h2>C\u00F3mo usar la app</h2>\n    <div class=\"res\"><div class=\"top\"><b>Inicio</b></div><p>Te muestra por d\u00F3nde vas, tu l\u00EDnea de vida y te lleva a cada parte del programa.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Actividad</b></div><p>Siete meditaciones y visualizaciones guiadas para acompa\u00F1ar el recorrido: infancia, mirada desde lo alto, personas, gratitud, momentos dif\u00EDciles con distancia, evoluci\u00F3n y presente.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Lecciones</b></div><p>Cada lecci\u00F3n incluye introducci\u00F3n, temas desarrollados (pulsa cada uno), ejercicio con ejemplo resuelto, un paso para construir tu mapa, preguntas de autoconocimiento, tarea, evaluaci\u00F3n y cierre.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Test</b></div><p>Autoobservaci\u00F3n de los cinco movimientos con historial: al empezar, al terminar y cuando quieras.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Evaluaci\u00F3n</b></div><p>").concat(EVF.preguntas.length, " preguntas sobre todas las lecciones.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Ejercicios</b></div><p>Los ").concat(EJS.length, " ejercicios del programa con objetivo, pasos, ejemplo y precauciones.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Biblioteca</b></div><p>El cat\u00E1logo de preguntas, las meditaciones, los fundamentos, las reglas de seguridad y la bibliograf\u00EDa.</p></div></div>\n  <div class=\"card\"><h2>Ten en cuenta</h2><ul style=\"margin:0;padding-left:18px;font-size:14px\">\n    <li style=\"margin-bottom:6px\">Este programa es educativo y no sustituye a la psicoterapia. No diagnostica traumas ni trastornos.</li>\n    <li style=\"margin-bottom:6px\">La memoria no es una grabaci\u00F3n: marca la certeza de cada recuerdo y no rellenes huecos con suposiciones.</li>\n    <li style=\"margin-bottom:6px\">Lo que escribes se guarda en tu cuenta y solo lo ves t\u00FA.</li>\n    <li>Si aparecen experiencias traum\u00E1ticas, busca apoyo profesional. Conducta suicida: <b>024</b>. Violencia de g\u00E9nero: <b>016</b>. Tel\u00E9fono de la Esperanza: <b>717 003 717</b>. Emergencias: <b>112</b>.</li></ul></div>");
+        return "<div class=\"card mdx\"><h2 style=\"margin-top:0\">Qu\u00E9 es este programa</h2>".concat(BIB.presentacion, "</div>\n  <div class=\"card\"><h2>Cinco movimientos</h2><p class=\"sub\">La metodolog\u00EDa propia del programa. Pulsa cada uno para ver en qu\u00E9 se basa.</p>").concat(DIM.map(function (d) { return "<div class=\"res\" style=\"cursor:pointer\" data-imv-c=\"abrirDim(".concat(d.id, ")\"><div class=\"top\"><b>").concat(d.id, ". ").concat(d.n, "</b></div><p>").concat(d.desc, "</p></div>"); }).join(""), "</div>\n  <div class=\"card\"><h2>Seis m\u00F3dulos, doce lecciones</h2>").concat(ETA.map(function (e) { return "<div class=\"res\" style=\"border-color:".concat(e.col, "\"><div class=\"top\"><b>").concat(e.id, ". ").concat(e.n, "</b></div><p>").concat(e.obj, " <i>").concat(e.transf, "</i> Lecciones ").concat(e.lecs.join(", "), ". <b>Resultado:</b> ").concat(e.resultado, ".</p></div>"); }).join(""), "\n    <p class=\"sub\" style=\"margin:10px 0 0\">Cada lecci\u00F3n se completa al escribir el ejercicio (midiendo de 0 a 100 % tu claridad antes y despu\u00E9s), registrar la tarea y aprobar la evaluaci\u00F3n (3 de 4). Mientras avanzas, construyes tu mapa de vida.</p></div>\n  <div class=\"card\"><h2>C\u00F3mo usar la app</h2>\n    <div class=\"res\"><div class=\"top\"><b>Inicio</b></div><p>Te muestra por d\u00F3nde vas, tu l\u00EDnea de vida y te lleva a cada parte del programa.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Actividad</b></div><p>Siete meditaciones y visualizaciones guiadas para acompa\u00F1ar el recorrido: infancia, mirada desde lo alto, personas, gratitud, momentos dif\u00EDciles con distancia, evoluci\u00F3n y presente.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Lecciones</b></div><p>Cada lecci\u00F3n incluye introducci\u00F3n, temas desarrollados (pulsa cada uno), ejercicio con ejemplo resuelto, un paso para construir tu mapa, preguntas de autoconocimiento, tarea, evaluaci\u00F3n y cierre.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Test</b></div><p>Autoobservaci\u00F3n de los cinco movimientos con historial: al empezar, al terminar y cuando quieras.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Evaluaci\u00F3n</b></div><p>").concat(EVF.preguntas.length, " preguntas sobre todas las lecciones.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Ejercicios</b></div><p>Los ").concat(EJS.length, " ejercicios del programa con objetivo, pasos, ejemplo y precauciones.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Biblioteca</b></div><p>El cat\u00E1logo de preguntas, las meditaciones, los fundamentos, las reglas de seguridad y la bibliograf\u00EDa.</p></div></div>\n  <div class=\"card\"><h2>Ten en cuenta</h2><ul style=\"margin:0;padding-left:18px;font-size:14px\">\n    <li style=\"margin-bottom:6px\">Este programa es educativo y no sustituye a la psicoterapia. No diagnostica traumas ni trastornos.</li>\n    <li style=\"margin-bottom:6px\">La memoria no es una grabaci\u00F3n: marca la certeza de cada recuerdo y no rellenes huecos con suposiciones.</li>\n    <li style=\"margin-bottom:6px\">Lo que escribes se guarda en tu cuenta y solo lo ves t\u00FA.</li>\n    <li>Si aparecen experiencias traum\u00E1ticas, busca apoyo profesional. Conducta suicida: <b>024</b>. Violencia de g\u00E9nero: <b>016</b>. Tel\u00E9fono de la Esperanza: <b>717 003 717</b>. Emergencias: <b>112</b>.</li></ul></div>");
     }
     /* ============ 14. NAVEGACIÓN ============ */
     var cur = "inicio";
@@ -19858,12 +19863,9 @@ var IVL = (function () {
     var capi = function (t) { return t.charAt(0).toUpperCase() + t.slice(1); };
     /* ============ 4. LÓGICA (funciones puras; ver logica/motor.js) ============ */
     var QUIZ_MIN = 4, OPEN_MIN = 10;
-    function quizEval(l, ans) { var ok = 0; l.quiz.forEach(function (q, i) { var a = ans ? ans[i] : null; if (q.op === null) {
-        if (a && String(a).trim().length >= OPEN_MIN)
-            ok++;
-    }
-    else if (a === q.ok)
-        ok++; }); return { ok: ok, total: l.quiz.length, aprobado: ok >= QUIZ_MIN }; }
+    /* 30 dic: la evaluación solo tiene preguntas de selección múltiple; la abierta (la 5) ya no se muestra ni cuenta.
+       Se aprueba con el 75 % de las que quedan (3 de 4). */
+    function quizEval(l, ans) { var ok = 0, n = 0; l.quiz.forEach(function (q, i) { if (q.op === null) return; n++; if ((ans ? ans[i] : null) === q.ok) ok++; }); return { ok: ok, total: n, aprobado: n > 0 && ok >= Math.ceil(n * 0.75) }; }
     function leccionCompleta(id) { var p = mem.prog[id]; return !!(p && p.fin); }
     function desbloqueada(id) { return id === 1 || leccionCompleta(id - 1); }
     function leccionActual() { return LEC.find(function (l) { return !leccionCompleta(l.id); }) || null; }
@@ -20008,7 +20010,7 @@ var IVL = (function () {
     function vProg() { return curL ? vLec(LEC[curL - 1]) : vListaProg(); }
     function vListaProg() {
         var hechas = LEC.filter(function (l) { return leccionCompleta(l.id); }).length;
-        var h = "<div class=\"card\"><h2>Programa de 12 lecciones</h2><p class=\"sub\">Seis m\u00F3dulos que se recorren en orden: de entender qu\u00E9 es un valor a sostener tu propia br\u00FAjula. Cada lecci\u00F3n se completa al hacer el ejercicio, registrar la tarea y aprobar la evaluaci\u00F3n (4 de 5).</p>\n    <div class=\"prog\"><i style=\"width:".concat(hechas / 12 * 100, "%;background:var(--accent)\"></i></div><p class=\"msg\" style=\"margin:0\">").concat(hechas, " de 12 lecciones completadas</p></div>");
+        var h = "<div class=\"card\"><h2>Programa de 12 lecciones</h2><p class=\"sub\">Seis m\u00F3dulos que se recorren en orden: de entender qu\u00E9 es un valor a sostener tu propia br\u00FAjula. Cada lecci\u00F3n se completa al hacer el ejercicio, registrar la tarea y aprobar la evaluaci\u00F3n (3 de 4).</p>\n    <div class=\"prog\"><i style=\"width:".concat(hechas / 12 * 100, "%;background:var(--accent)\"></i></div><p class=\"msg\" style=\"margin:0\">").concat(hechas, " de 12 lecciones completadas</p></div>");
         ETA.forEach(function (e) {
             h += "<div class=\"card\" style=\"border-left:4px solid ".concat(e.col, "\"><div class=\"step\" style=\"color:").concat(e.col, "\">M\u00F3dulo ").concat(e.id, " \u00B7 ").concat(e.n, "</div><p class=\"msg\">").concat(e.obj, " <b>Resultado:</b> ").concat(e.resultado, ".</p>");
             LEC.filter(function (l) { return l.etapa === e.id; }).forEach(function (l) {
@@ -20042,8 +20044,9 @@ var IVL = (function () {
         h += "<div class=\"card\"><div class=\"step\">Preguntas de autoconocimiento</div><p class=\"msg\">No hay respuestas correctas y puedes saltarte las que quieras. Se guarda solo.</p>".concat(l.reflexion.map(function (q, i) { return "<div class=\"qz\" style=\"border-top:".concat(i ? "1px solid var(--line)" : "0", "\"><b style=\"font-size:14px\">").concat(i + 1, ". ").concat(q, "</b><textarea class=\"txt\" style=\"min-height:56px;margin-top:6px;font-size:14px\" placeholder=\"Tu reflexi\u00F3n (opcional)\" data-ivl-i=\"setRefl(").concat(l.id, ",").concat(i, ",this.value)\">").concat(esc(((p.refl || {})[i]) || ""), "</textarea></div>"); }).join(""), "</div>");
         h += "<div class=\"card\"><div class=\"step\">Tarea personal \u00B7 ".concat(l.tarea.dur, "</div><p style=\"font-size:14px;margin:4px 0\">").concat(l.tarea.instr, "</p>\n    <div class=\"ask\">Registra ").concat(l.tarea.registro, "</div>\n    <textarea class=\"txt\" id=\"tk-").concat(l.id, "\" placeholder=\"Qu\u00E9 hiciste, qu\u00E9 descubriste y c\u00F3mo te sentiste\">").concat(esc(p.tarea || ""), "</textarea>\n    <button class=\"btn\" style=\"width:auto\" data-ivl-c=\"guardarTarea(").concat(l.id, ")\">").concat(p.tarea ? "Actualizar registro" : "Guardar registro de la tarea", "</button>").concat(p.tareaF ? "<p class=\"msg\" style=\"margin-top:6px\">Registrada el ".concat(fd(p.tareaF), "</p>") : "", "</div>");
         var sh = qShow[l.id], R = quizEval(l, ans);
-        h += "<div class=\"card\"><div class=\"step\">Evaluaci\u00F3n \u00B7 aprueba con 4 de 5</div><p class=\"msg\">Comprueba que has entendido los conceptos. Pulsa una pregunta para ver su descripci\u00F3n.</p>";
+        h += "<div class=\"card\"><div class=\"step\">Evaluaci\u00F3n \u00B7 aprueba con " + Math.ceil(l.quiz.filter(function (q) { return q.op !== null; }).length * 0.75) + " de " + l.quiz.filter(function (q) { return q.op !== null; }).length + "</div><p class=\"msg\">Comprueba que has entendido los conceptos. Pulsa una pregunta para ver su descripci\u00F3n.</p>";
         l.quiz.forEach(function (q, i) {
+            if (q.op === null) return;
             var on = pnlQ && pnlQ[0] === l.id && pnlQ[1] === i;
             h += "<div class=\"qz ".concat(on ? "sel" : "", "\"><button class=\"qt\" data-ivl-c=\"abrirPnl(").concat(l.id, ",").concat(i, ")\" title=\"Ver la descripci\u00F3n de la pregunta\">").concat(i + 1, ". ").concat(q.q, "<span class=\"ic\">i</span></button>");
             if (q.op === null)
@@ -20135,11 +20138,11 @@ var IVL = (function () {
         }
         var p = progOf(id);
         if (p.ej0 == null) {
-            toast("Indica antes de 0 a 10 tu claridad al empezar");
+            toast("Indica antes de 0 a 100 % tu claridad al empezar");
             return;
         }
         if (p.ej1 == null) {
-            toast("Indica de 0 a 10 tu claridad al terminar");
+            toast("Indica de 0 a 100 % tu claridad al terminar");
             return;
         }
         delete ejDr[id];
@@ -20299,7 +20302,7 @@ var IVL = (function () {
     }
     /* ============ 12. VISTA: DESCRIPCIÓN ============ */
     function vComo() {
-        return "<div class=\"card mdx\"><h2 style=\"margin-top:0\">Qu\u00E9 es este programa</h2>".concat(BIB.presentacion, "</div>\n  <div class=\"card\"><h2>La Br\u00FAjula de valores: cinco movimientos</h2><p class=\"sub\">La metodolog\u00EDa propia del programa. Pulsa cada uno para ver en qu\u00E9 se basa.</p>").concat(DIM.map(function (d) { return "<div class=\"res\" style=\"cursor:pointer\" data-ivl-c=\"abrirDim(".concat(d.id, ")\"><div class=\"top\"><b>").concat(d.id, ". ").concat(d.n, "</b></div><p>").concat(d.desc, "</p></div>"); }).join(""), "</div>\n  <div class=\"card\"><h2>Seis m\u00F3dulos, doce lecciones</h2>").concat(ETA.map(function (e) { return "<div class=\"res\" style=\"border-color:".concat(e.col, "\"><div class=\"top\"><b>").concat(e.id, ". ").concat(e.n, "</b></div><p>").concat(e.obj, " <i>").concat(e.transf, "</i> Lecciones ").concat(e.lecs.join(", "), ". <b>Resultado:</b> ").concat(e.resultado, "</p></div>"); }).join(""), "\n    <p class=\"sub\" style=\"margin:10px 0 0\">Cada lecci\u00F3n se completa al escribir el ejercicio (midiendo de 0 a 10 tu claridad antes y despu\u00E9s), registrar la tarea y aprobar la evaluaci\u00F3n (4 de 5). Mientras avanzas, construyes tu mapa de valores.</p></div>\n  <div class=\"card\"><h2>El mapa de valores</h2><p class=\"sub\">Cada valor se punt\u00FAa de 1 a 10 en cuatro dimensiones, pensando en los \u00FAltimos 30 d\u00EDas.</p>\n    <div class=\"res\"><div class=\"top\"><b>Importancia (I)</b></div><p>Cu\u00E1nto quieres que el valor gu\u00EDe tu vida. Como m\u00E1ximo 7 valores con 9 o 10.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Coherencia (C), consistencia (F) y bajo presi\u00F3n (P)</b></div><p>Cu\u00E1nto lo muestran tus actos, con qu\u00E9 frecuencia y si lo mantienes cuando cuesta. Para puntuar 7 o m\u00E1s hace falta un ejemplo real.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Aplicaci\u00F3n real y brecha</b></div><p>A = media de C, F y P (o de C y F si no hubo presi\u00F3n). Brecha = I \u2212 A; 3 o m\u00E1s es una contradicci\u00F3n relevante. Prioridad = I \u00D7 B: se proponen como m\u00E1ximo 3 valores a trabajar, y cualquier brecha se puede aceptar.</p></div></div>\n  <div class=\"card\"><h2>C\u00F3mo usar la app</h2>\n    <div class=\"res\"><div class=\"top\"><b>Inicio</b></div><p>Te muestra por d\u00F3nde vas y te lleva a cada parte del programa.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Meditaciones</b></div><p>Las cuatro meditaciones de Tareas diarias \u203A Valores, con su v\u00EDdeo y el registro de lo que sientes.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Test</b></div><p><b>Mi recorrido</b>: autoobservaci\u00F3n de los cinco movimientos con historial. Hazlo al empezar y rep\u00EDtelo al terminar.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Lecciones</b></div><p>Cada lecci\u00F3n incluye introducci\u00F3n, temas desarrollados (pulsa cada uno), ejercicio con ejemplo resuelto, preguntas de autoconocimiento, tarea, evaluaci\u00F3n y cierre.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Evaluaci\u00F3n</b></div><p><b>Evaluaci\u00F3n final</b>: ").concat(EVF.preguntas.length, " preguntas sobre todas las lecciones.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Ejercicios</b></div><p>Los ").concat(EJS.length, " ejercicios del programa con objetivo, pasos, ejemplo y precauciones.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Biblioteca</b></div><p>El <b>cat\u00E1logo de 40 valores</b>, los fundamentos, el uso responsable y la bibliograf\u00EDa.</p></div></div>\n  <div class=\"card\"><h2>Ten en cuenta</h2><ul style=\"margin:0;padding-left:18px;font-size:14px\">\n    <li style=\"margin-bottom:6px\">Es un programa de autoconocimiento, no un test validado ni un diagn\u00F3stico. No sirve para evaluar a otras personas.</li>\n    <li style=\"margin-bottom:6px\">Ning\u00FAn valor es mejor que otro: la app nunca corrige tu jerarqu\u00EDa.</li>\n    <li style=\"margin-bottom:6px\">Lo que escribes se guarda en tu cuenta y solo lo ves t\u00FA. Tus respuestas sobre espiritualidad o convicciones son datos especialmente protegidos.</li>\n    <li>Si aparece un malestar intenso, para y busca ayuda. Conducta suicida: <b>024</b>. Violencia de g\u00E9nero: <b>016</b>. Tel\u00E9fono de la Esperanza: <b>717 003 717</b>. Emergencias: <b>112</b>.</li></ul></div>");
+        return "<div class=\"card mdx\"><h2 style=\"margin-top:0\">Qu\u00E9 es este programa</h2>".concat(BIB.presentacion, "</div>\n  <div class=\"card\"><h2>La Br\u00FAjula de valores: cinco movimientos</h2><p class=\"sub\">La metodolog\u00EDa propia del programa. Pulsa cada uno para ver en qu\u00E9 se basa.</p>").concat(DIM.map(function (d) { return "<div class=\"res\" style=\"cursor:pointer\" data-ivl-c=\"abrirDim(".concat(d.id, ")\"><div class=\"top\"><b>").concat(d.id, ". ").concat(d.n, "</b></div><p>").concat(d.desc, "</p></div>"); }).join(""), "</div>\n  <div class=\"card\"><h2>Seis m\u00F3dulos, doce lecciones</h2>").concat(ETA.map(function (e) { return "<div class=\"res\" style=\"border-color:".concat(e.col, "\"><div class=\"top\"><b>").concat(e.id, ". ").concat(e.n, "</b></div><p>").concat(e.obj, " <i>").concat(e.transf, "</i> Lecciones ").concat(e.lecs.join(", "), ". <b>Resultado:</b> ").concat(e.resultado, "</p></div>"); }).join(""), "\n    <p class=\"sub\" style=\"margin:10px 0 0\">Cada lecci\u00F3n se completa al escribir el ejercicio (midiendo de 0 a 100 % tu claridad antes y despu\u00E9s), registrar la tarea y aprobar la evaluaci\u00F3n (3 de 4). Mientras avanzas, construyes tu mapa de valores.</p></div>\n  <div class=\"card\"><h2>El mapa de valores</h2><p class=\"sub\">Cada valor se punt\u00FAa de 1 a 10 en cuatro dimensiones, pensando en los \u00FAltimos 30 d\u00EDas.</p>\n    <div class=\"res\"><div class=\"top\"><b>Importancia (I)</b></div><p>Cu\u00E1nto quieres que el valor gu\u00EDe tu vida. Como m\u00E1ximo 7 valores con 9 o 10.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Coherencia (C), consistencia (F) y bajo presi\u00F3n (P)</b></div><p>Cu\u00E1nto lo muestran tus actos, con qu\u00E9 frecuencia y si lo mantienes cuando cuesta. Para puntuar 7 o m\u00E1s hace falta un ejemplo real.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Aplicaci\u00F3n real y brecha</b></div><p>A = media de C, F y P (o de C y F si no hubo presi\u00F3n). Brecha = I \u2212 A; 3 o m\u00E1s es una contradicci\u00F3n relevante. Prioridad = I \u00D7 B: se proponen como m\u00E1ximo 3 valores a trabajar, y cualquier brecha se puede aceptar.</p></div></div>\n  <div class=\"card\"><h2>C\u00F3mo usar la app</h2>\n    <div class=\"res\"><div class=\"top\"><b>Inicio</b></div><p>Te muestra por d\u00F3nde vas y te lleva a cada parte del programa.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Meditaciones</b></div><p>Las cuatro meditaciones de Tareas diarias \u203A Valores, con su v\u00EDdeo y el registro de lo que sientes.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Test</b></div><p><b>Mi recorrido</b>: autoobservaci\u00F3n de los cinco movimientos con historial. Hazlo al empezar y rep\u00EDtelo al terminar.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Lecciones</b></div><p>Cada lecci\u00F3n incluye introducci\u00F3n, temas desarrollados (pulsa cada uno), ejercicio con ejemplo resuelto, preguntas de autoconocimiento, tarea, evaluaci\u00F3n y cierre.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Evaluaci\u00F3n</b></div><p><b>Evaluaci\u00F3n final</b>: ").concat(EVF.preguntas.length, " preguntas sobre todas las lecciones.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Ejercicios</b></div><p>Los ").concat(EJS.length, " ejercicios del programa con objetivo, pasos, ejemplo y precauciones.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Biblioteca</b></div><p>El <b>cat\u00E1logo de 40 valores</b>, los fundamentos, el uso responsable y la bibliograf\u00EDa.</p></div></div>\n  <div class=\"card\"><h2>Ten en cuenta</h2><ul style=\"margin:0;padding-left:18px;font-size:14px\">\n    <li style=\"margin-bottom:6px\">Es un programa de autoconocimiento, no un test validado ni un diagn\u00F3stico. No sirve para evaluar a otras personas.</li>\n    <li style=\"margin-bottom:6px\">Ning\u00FAn valor es mejor que otro: la app nunca corrige tu jerarqu\u00EDa.</li>\n    <li style=\"margin-bottom:6px\">Lo que escribes se guarda en tu cuenta y solo lo ves t\u00FA. Tus respuestas sobre espiritualidad o convicciones son datos especialmente protegidos.</li>\n    <li>Si aparece un malestar intenso, para y busca ayuda. Conducta suicida: <b>024</b>. Violencia de g\u00E9nero: <b>016</b>. Tel\u00E9fono de la Esperanza: <b>717 003 717</b>. Emergencias: <b>112</b>.</li></ul></div>");
     }
     /* ============ 9. VISTA: EVALUACIÓN (Mi recorrido · Evaluación final) ============ */
     var evTab = "evo", evoForm = false, evoDr = {}, evA = {}, evShow = false;
@@ -21072,12 +21075,9 @@ var ICF = (function () {
     var capi = function (t) { return t.charAt(0).toUpperCase() + t.slice(1); };
     /* ============ 4. LÓGICA (funciones puras; ver logica/motor.js) ============ */
     var QUIZ_MIN = 4, OPEN_MIN = 10;
-    function quizEval(l, ans) { var ok = 0; l.quiz.forEach(function (q, i) { var a = ans ? ans[i] : null; if (q.op === null) {
-        if (a && String(a).trim().length >= OPEN_MIN)
-            ok++;
-    }
-    else if (a === q.ok)
-        ok++; }); return { ok: ok, total: l.quiz.length, aprobado: ok >= QUIZ_MIN }; }
+    /* 30 dic: la evaluación solo tiene preguntas de selección múltiple; la abierta (la 5) ya no se muestra ni cuenta.
+       Se aprueba con el 75 % de las que quedan (3 de 4). */
+    function quizEval(l, ans) { var ok = 0, n = 0; l.quiz.forEach(function (q, i) { if (q.op === null) return; n++; if ((ans ? ans[i] : null) === q.ok) ok++; }); return { ok: ok, total: n, aprobado: n > 0 && ok >= Math.ceil(n * 0.75) }; }
     function leccionCompleta(id) { var p = mem.prog[id]; return !!(p && p.fin); }
     function desbloqueada(id) { return id === 1 || leccionCompleta(id - 1); }
     function leccionActual() { return LEC.find(function (l) { return !leccionCompleta(l.id); }) || null; }
@@ -21220,7 +21220,7 @@ var ICF = (function () {
     function vProg() { return curL ? vLec(LEC[curL - 1]) : vListaProg(); }
     function vListaProg() {
         var hechas = LEC.filter(function (l) { return leccionCompleta(l.id); }).length;
-        var h = "<div class=\"card\"><h2>Programa de 12 lecciones</h2><p class=\"sub\">Seis m\u00F3dulos que se recorren en orden: de entender qu\u00E9 es una fortaleza a crecer con tu propio perfil. Cada lecci\u00F3n se completa al hacer el ejercicio, registrar la tarea y aprobar la evaluaci\u00F3n (4 de 5).</p>\n    <div class=\"prog\"><i style=\"width:".concat(hechas / 12 * 100, "%;background:var(--accent)\"></i></div><p class=\"msg\" style=\"margin:0\">").concat(hechas, " de 12 lecciones completadas</p></div>");
+        var h = "<div class=\"card\"><h2>Programa de 12 lecciones</h2><p class=\"sub\">Seis m\u00F3dulos que se recorren en orden: de entender qu\u00E9 es una fortaleza a crecer con tu propio perfil. Cada lecci\u00F3n se completa al hacer el ejercicio, registrar la tarea y aprobar la evaluaci\u00F3n (3 de 4).</p>\n    <div class=\"prog\"><i style=\"width:".concat(hechas / 12 * 100, "%;background:var(--accent)\"></i></div><p class=\"msg\" style=\"margin:0\">").concat(hechas, " de 12 lecciones completadas</p></div>");
         ETA.forEach(function (e) {
             h += "<div class=\"card\" style=\"border-left:4px solid ".concat(e.col, "\"><div class=\"step\" style=\"color:").concat(e.col, "\">M\u00F3dulo ").concat(e.id, " \u00B7 ").concat(e.n, "</div><p class=\"msg\">").concat(e.obj, " <b>Resultado:</b> ").concat(e.resultado, ".</p>");
             LEC.filter(function (l) { return l.etapa === e.id; }).forEach(function (l) {
@@ -21254,8 +21254,9 @@ var ICF = (function () {
         h += "<div class=\"card\"><div class=\"step\">Preguntas de autoconocimiento</div><p class=\"msg\">No hay respuestas correctas y puedes saltarte las que quieras. Se guarda solo.</p>".concat(l.reflexion.map(function (q, i) { return "<div class=\"qz\" style=\"border-top:".concat(i ? "1px solid var(--line)" : "0", "\"><b style=\"font-size:14px\">").concat(i + 1, ". ").concat(q, "</b><textarea class=\"txt\" style=\"min-height:56px;margin-top:6px;font-size:14px\" placeholder=\"Tu reflexi\u00F3n (opcional)\" data-icf-i=\"setRefl(").concat(l.id, ",").concat(i, ",this.value)\">").concat(esc(((p.refl || {})[i]) || ""), "</textarea></div>"); }).join(""), "</div>");
         h += "<div class=\"card\"><div class=\"step\">Tarea personal \u00B7 ".concat(l.tarea.dur, "</div><p style=\"font-size:14px;margin:4px 0\">").concat(l.tarea.instr, "</p>\n    <div class=\"ask\">Registra ").concat(l.tarea.registro, "</div>\n    <textarea class=\"txt\" id=\"tk-").concat(l.id, "\" placeholder=\"Qu\u00E9 hiciste, qu\u00E9 descubriste y c\u00F3mo te sentiste\">").concat(esc(p.tarea || ""), "</textarea>\n    <button class=\"btn\" style=\"width:auto\" data-icf-c=\"guardarTarea(").concat(l.id, ")\">").concat(p.tarea ? "Actualizar registro" : "Guardar registro de la tarea", "</button>").concat(p.tareaF ? "<p class=\"msg\" style=\"margin-top:6px\">Registrada el ".concat(fd(p.tareaF), "</p>") : "", "</div>");
         var sh = qShow[l.id], R = quizEval(l, ans);
-        h += "<div class=\"card\"><div class=\"step\">Evaluaci\u00F3n \u00B7 aprueba con 4 de 5</div><p class=\"msg\">Comprueba que has entendido los conceptos. Pulsa una pregunta para ver su descripci\u00F3n.</p>";
+        h += "<div class=\"card\"><div class=\"step\">Evaluaci\u00F3n \u00B7 aprueba con " + Math.ceil(l.quiz.filter(function (q) { return q.op !== null; }).length * 0.75) + " de " + l.quiz.filter(function (q) { return q.op !== null; }).length + "</div><p class=\"msg\">Comprueba que has entendido los conceptos. Pulsa una pregunta para ver su descripci\u00F3n.</p>";
         l.quiz.forEach(function (q, i) {
+            if (q.op === null) return;
             var on = pnlQ && pnlQ[0] === l.id && pnlQ[1] === i;
             h += "<div class=\"qz ".concat(on ? "sel" : "", "\"><button class=\"qt\" data-icf-c=\"abrirPnl(").concat(l.id, ",").concat(i, ")\" title=\"Ver la descripci\u00F3n de la pregunta\">").concat(i + 1, ". ").concat(q.q, "<span class=\"ic\">i</span></button>");
             if (q.op === null)
@@ -21347,11 +21348,11 @@ var ICF = (function () {
         }
         var p = progOf(id);
         if (p.ej0 == null) {
-            toast("Indica antes de 0 a 10 tu claridad al empezar");
+            toast("Indica antes de 0 a 100 % tu claridad al empezar");
             return;
         }
         if (p.ej1 == null) {
-            toast("Indica de 0 a 10 tu claridad al terminar");
+            toast("Indica de 0 a 100 % tu claridad al terminar");
             return;
         }
         delete ejDr[id];
@@ -21511,7 +21512,7 @@ var ICF = (function () {
     }
     /* ============ 12. VISTA: DESCRIPCIÓN ============ */
     function vComo() {
-        return "<div class=\"card mdx\"><h2 style=\"margin-top:0\">Qu\u00E9 es este programa</h2>".concat(BIB.presentacion, "</div>\n  <div class=\"card\"><h2>La Espiral de fortalezas: cinco movimientos</h2><p class=\"sub\">La metodolog\u00EDa propia del programa. Pulsa cada uno para ver en qu\u00E9 se basa.</p>").concat(DIM.map(function (d) { return "<div class=\"res\" style=\"cursor:pointer\" data-icf-c=\"abrirDim(".concat(d.id, ")\"><div class=\"top\"><b>").concat(d.id, ". ").concat(d.n, "</b></div><p>").concat(d.desc, "</p></div>"); }).join(""), "</div>\n  <div class=\"card\"><h2>Seis m\u00F3dulos, doce lecciones</h2>").concat(ETA.map(function (e) { return "<div class=\"res\" style=\"border-color:".concat(e.col, "\"><div class=\"top\"><b>").concat(e.id, ". ").concat(e.n, "</b></div><p>").concat(e.obj, " <i>").concat(e.transf, "</i> Lecciones ").concat(e.lecs.join(", "), ". <b>Resultado:</b> ").concat(e.resultado, "</p></div>"); }).join(""), "\n    <p class=\"sub\" style=\"margin:10px 0 0\">Cada lecci\u00F3n se completa al escribir el ejercicio (midiendo de 0 a 10 tu claridad antes y despu\u00E9s), registrar la tarea y aprobar la evaluaci\u00F3n (4 de 5). Mientras avanzas, construyes tu mapa de fortalezas.</p></div>\n  <div class=\"card\"><h2>El mapa de fortalezas</h2><p class=\"sub\">Cada capacidad de foco se punt\u00FAa de 1 a 10, pensando en los \u00FAltimos 30 d\u00EDas.</p>\n    <div class=\"res\"><div class=\"top\"><b>Resultado (R) y energ\u00EDa (E)</b></div><p>Lo bien que te sale y la energ\u00EDa que te da. Con ambos de 7 o m\u00E1s es una fortaleza; con resultado alto y energ\u00EDa baja, una capacidad aprendida; con energ\u00EDa alta y resultado bajo, un potencial emergente; con ambos bajos, un \u00E1rea a desarrollar.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Uso (U) y justa medida</b></div><p>Con qu\u00E9 frecuencia la usas y si te quedas corto, aciertas o te pasas. Una fortaleza con uso de 4 o menos est\u00E1 dormida; marcada como \u00ABdemasiado\u00BB, est\u00E1 en exceso.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Pruebas</b></div><p>Para puntuar el resultado con 7 o m\u00E1s hace falta un ejemplo real o una prueba enlazada (un recuerdo o una opini\u00F3n externa). La confianza de cada dato depende del n\u00FAmero de pruebas.</p></div></div>\n  <div class=\"card\"><h2>C\u00F3mo usar la app</h2>\n    <div class=\"res\"><div class=\"top\"><b>Inicio</b></div><p>Te muestra por d\u00F3nde vas y te lleva a cada parte del programa.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Meditaciones</b></div><p>Las cuatro meditaciones de Tareas diarias \u203A Capacidades, con su v\u00EDdeo y el registro de lo que sientes.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Test</b></div><p><b>Mi recorrido</b>: autoobservaci\u00F3n de los cinco movimientos con historial. Hazlo al empezar y rep\u00EDtelo al terminar.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Lecciones</b></div><p>Cada lecci\u00F3n incluye introducci\u00F3n, temas desarrollados (pulsa cada uno), ejercicio con ejemplo resuelto, preguntas de autoconocimiento, tarea, evaluaci\u00F3n y cierre.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Evaluaci\u00F3n</b></div><p><b>Evaluaci\u00F3n final</b>: ").concat(EVF.preguntas.length, " preguntas sobre todas las lecciones.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Ejercicios</b></div><p>Los ").concat(EJS.length, " ejercicios del programa con objetivo, pasos, ejemplo y precauciones.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Biblioteca</b></div><p>El <b>cat\u00E1logo de 40 capacidades</b>, los fundamentos, el uso responsable y la bibliograf\u00EDa.</p></div></div>\n  <div class=\"card\"><h2>Ten en cuenta</h2><ul style=\"margin:0;padding-left:18px;font-size:14px\">\n    <li style=\"margin-bottom:6px\">Es un programa de autoconocimiento, no un test validado ni un diagn\u00F3stico. No sirve para seleccionar personal ni evaluar a otros.</li>\n    <li style=\"margin-bottom:6px\">No hay un perfil ideal: ninguna capacidad es mejor que otra.</li>\n    <li style=\"margin-bottom:6px\">Lo que escribes se guarda en tu cuenta y solo lo ves t\u00FA. Tus pruebas pueden incluir informaci\u00F3n de otras personas.</li>\n    <li>Si aparece un malestar intenso, para y busca ayuda. Conducta suicida: <b>024</b>. Violencia de g\u00E9nero: <b>016</b>. Tel\u00E9fono de la Esperanza: <b>717 003 717</b>. Emergencias: <b>112</b>.</li></ul></div>");
+        return "<div class=\"card mdx\"><h2 style=\"margin-top:0\">Qu\u00E9 es este programa</h2>".concat(BIB.presentacion, "</div>\n  <div class=\"card\"><h2>La Espiral de fortalezas: cinco movimientos</h2><p class=\"sub\">La metodolog\u00EDa propia del programa. Pulsa cada uno para ver en qu\u00E9 se basa.</p>").concat(DIM.map(function (d) { return "<div class=\"res\" style=\"cursor:pointer\" data-icf-c=\"abrirDim(".concat(d.id, ")\"><div class=\"top\"><b>").concat(d.id, ". ").concat(d.n, "</b></div><p>").concat(d.desc, "</p></div>"); }).join(""), "</div>\n  <div class=\"card\"><h2>Seis m\u00F3dulos, doce lecciones</h2>").concat(ETA.map(function (e) { return "<div class=\"res\" style=\"border-color:".concat(e.col, "\"><div class=\"top\"><b>").concat(e.id, ". ").concat(e.n, "</b></div><p>").concat(e.obj, " <i>").concat(e.transf, "</i> Lecciones ").concat(e.lecs.join(", "), ". <b>Resultado:</b> ").concat(e.resultado, "</p></div>"); }).join(""), "\n    <p class=\"sub\" style=\"margin:10px 0 0\">Cada lecci\u00F3n se completa al escribir el ejercicio (midiendo de 0 a 100 % tu claridad antes y despu\u00E9s), registrar la tarea y aprobar la evaluaci\u00F3n (3 de 4). Mientras avanzas, construyes tu mapa de fortalezas.</p></div>\n  <div class=\"card\"><h2>El mapa de fortalezas</h2><p class=\"sub\">Cada capacidad de foco se punt\u00FAa de 1 a 10, pensando en los \u00FAltimos 30 d\u00EDas.</p>\n    <div class=\"res\"><div class=\"top\"><b>Resultado (R) y energ\u00EDa (E)</b></div><p>Lo bien que te sale y la energ\u00EDa que te da. Con ambos de 7 o m\u00E1s es una fortaleza; con resultado alto y energ\u00EDa baja, una capacidad aprendida; con energ\u00EDa alta y resultado bajo, un potencial emergente; con ambos bajos, un \u00E1rea a desarrollar.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Uso (U) y justa medida</b></div><p>Con qu\u00E9 frecuencia la usas y si te quedas corto, aciertas o te pasas. Una fortaleza con uso de 4 o menos est\u00E1 dormida; marcada como \u00ABdemasiado\u00BB, est\u00E1 en exceso.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Pruebas</b></div><p>Para puntuar el resultado con 7 o m\u00E1s hace falta un ejemplo real o una prueba enlazada (un recuerdo o una opini\u00F3n externa). La confianza de cada dato depende del n\u00FAmero de pruebas.</p></div></div>\n  <div class=\"card\"><h2>C\u00F3mo usar la app</h2>\n    <div class=\"res\"><div class=\"top\"><b>Inicio</b></div><p>Te muestra por d\u00F3nde vas y te lleva a cada parte del programa.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Meditaciones</b></div><p>Las cuatro meditaciones de Tareas diarias \u203A Capacidades, con su v\u00EDdeo y el registro de lo que sientes.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Test</b></div><p><b>Mi recorrido</b>: autoobservaci\u00F3n de los cinco movimientos con historial. Hazlo al empezar y rep\u00EDtelo al terminar.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Lecciones</b></div><p>Cada lecci\u00F3n incluye introducci\u00F3n, temas desarrollados (pulsa cada uno), ejercicio con ejemplo resuelto, preguntas de autoconocimiento, tarea, evaluaci\u00F3n y cierre.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Evaluaci\u00F3n</b></div><p><b>Evaluaci\u00F3n final</b>: ").concat(EVF.preguntas.length, " preguntas sobre todas las lecciones.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Ejercicios</b></div><p>Los ").concat(EJS.length, " ejercicios del programa con objetivo, pasos, ejemplo y precauciones.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Biblioteca</b></div><p>El <b>cat\u00E1logo de 40 capacidades</b>, los fundamentos, el uso responsable y la bibliograf\u00EDa.</p></div></div>\n  <div class=\"card\"><h2>Ten en cuenta</h2><ul style=\"margin:0;padding-left:18px;font-size:14px\">\n    <li style=\"margin-bottom:6px\">Es un programa de autoconocimiento, no un test validado ni un diagn\u00F3stico. No sirve para seleccionar personal ni evaluar a otros.</li>\n    <li style=\"margin-bottom:6px\">No hay un perfil ideal: ninguna capacidad es mejor que otra.</li>\n    <li style=\"margin-bottom:6px\">Lo que escribes se guarda en tu cuenta y solo lo ves t\u00FA. Tus pruebas pueden incluir informaci\u00F3n de otras personas.</li>\n    <li>Si aparece un malestar intenso, para y busca ayuda. Conducta suicida: <b>024</b>. Violencia de g\u00E9nero: <b>016</b>. Tel\u00E9fono de la Esperanza: <b>717 003 717</b>. Emergencias: <b>112</b>.</li></ul></div>");
     }
     /* ============ 9. VISTA: EVALUACIÓN (Mi recorrido · Evaluación final) ============ */
     var evTab = "evo", evoForm = false, evoDr = {}, evA = {}, evShow = false;
@@ -22337,12 +22338,9 @@ var IEM = (function () {
     var capi = function (t) { return t.charAt(0).toUpperCase() + t.slice(1); };
     /* ============ 4. LÓGICA (funciones puras; ver logica/motor.js) ============ */
     var QUIZ_MIN = 4, OPEN_MIN = 10;
-    function quizEval(l, ans) { var ok = 0; l.quiz.forEach(function (q, i) { var a = ans ? ans[i] : null; if (q.op === null) {
-        if (a && String(a).trim().length >= OPEN_MIN)
-            ok++;
-    }
-    else if (a === q.ok)
-        ok++; }); return { ok: ok, total: l.quiz.length, aprobado: ok >= QUIZ_MIN }; }
+    /* 30 dic: la evaluación solo tiene preguntas de selección múltiple; la abierta (la 5) ya no se muestra ni cuenta.
+       Se aprueba con el 75 % de las que quedan (3 de 4). */
+    function quizEval(l, ans) { var ok = 0, n = 0; l.quiz.forEach(function (q, i) { if (q.op === null) return; n++; if ((ans ? ans[i] : null) === q.ok) ok++; }); return { ok: ok, total: n, aprobado: n > 0 && ok >= Math.ceil(n * 0.75) }; }
     function leccionCompleta(id) { var p = mem.prog[id]; return !!(p && p.fin); }
     function desbloqueada(id) { return id === 1 || leccionCompleta(id - 1); }
     function leccionActual() { return LEC.find(function (l) { return !leccionCompleta(l.id); }) || null; }
@@ -22501,7 +22499,7 @@ var IEM = (function () {
     function vProg() { return curL ? vLec(LEC[curL - 1]) : vListaProg(); }
     function vListaProg() {
         var hechas = LEC.filter(function (l) { return leccionCompleta(l.id); }).length;
-        var h = "<div class=\"card\"><h2>Programa de 12 lecciones</h2><p class=\"sub\">Seis m\u00F3dulos que se recorren en orden: de entender para qu\u00E9 sirven las emociones a tu propio plan emocional. Cada lecci\u00F3n se completa al hacer el ejercicio, registrar la tarea y aprobar la evaluaci\u00F3n (4 de 5).</p>\n    <div class=\"prog\"><i style=\"width:".concat(hechas / 12 * 100, "%;background:var(--accent)\"></i></div><p class=\"msg\" style=\"margin:0\">").concat(hechas, " de 12 lecciones completadas</p></div>");
+        var h = "<div class=\"card\"><h2>Programa de 12 lecciones</h2><p class=\"sub\">Seis m\u00F3dulos que se recorren en orden: de entender para qu\u00E9 sirven las emociones a tu propio plan emocional. Cada lecci\u00F3n se completa al hacer el ejercicio, registrar la tarea y aprobar la evaluaci\u00F3n (3 de 4).</p>\n    <div class=\"prog\"><i style=\"width:".concat(hechas / 12 * 100, "%;background:var(--accent)\"></i></div><p class=\"msg\" style=\"margin:0\">").concat(hechas, " de 12 lecciones completadas</p></div>");
         ETA.forEach(function (e) {
             h += "<div class=\"card\" style=\"border-left:4px solid ".concat(e.col, "\"><div class=\"step\" style=\"color:").concat(e.col, "\">M\u00F3dulo ").concat(e.id, " \u00B7 ").concat(e.n, "</div><p class=\"msg\">").concat(e.obj, " <b>Resultado:</b> ").concat(e.resultado, ".</p>");
             LEC.filter(function (l) { return l.etapa === e.id; }).forEach(function (l) {
@@ -22535,8 +22533,9 @@ var IEM = (function () {
         h += "<div class=\"card\"><div class=\"step\">Preguntas de autoconocimiento</div><p class=\"msg\">No hay respuestas correctas y puedes saltarte las que quieras. Se guarda solo.</p>".concat(l.reflexion.map(function (q, i) { return "<div class=\"qz\" style=\"border-top:".concat(i ? "1px solid var(--line)" : "0", "\"><b style=\"font-size:14px\">").concat(i + 1, ". ").concat(q, "</b><textarea class=\"txt\" style=\"min-height:56px;margin-top:6px;font-size:14px\" placeholder=\"Tu reflexi\u00F3n (opcional)\" data-iem-i=\"setRefl(").concat(l.id, ",").concat(i, ",this.value)\">").concat(esc(((p.refl || {})[i]) || ""), "</textarea></div>"); }).join(""), "</div>");
         h += "<div class=\"card\"><div class=\"step\">Tarea personal \u00B7 ".concat(l.tarea.dur, "</div><p style=\"font-size:14px;margin:4px 0\">").concat(l.tarea.instr, "</p>\n    <div class=\"ask\">Registra ").concat(l.tarea.registro, "</div>\n    <textarea class=\"txt\" id=\"tk-").concat(l.id, "\" placeholder=\"Qu\u00E9 hiciste, qu\u00E9 descubriste y c\u00F3mo te sentiste\">").concat(esc(p.tarea || ""), "</textarea>\n    <button class=\"btn\" style=\"width:auto\" data-iem-c=\"guardarTarea(").concat(l.id, ")\">").concat(p.tarea ? "Actualizar registro" : "Guardar registro de la tarea", "</button>").concat(p.tareaF ? "<p class=\"msg\" style=\"margin-top:6px\">Registrada el ".concat(fd(p.tareaF), "</p>") : "", "</div>");
         var sh = qShow[l.id], R = quizEval(l, ans);
-        h += "<div class=\"card\"><div class=\"step\">Evaluaci\u00F3n \u00B7 aprueba con 4 de 5</div><p class=\"msg\">Comprueba que has entendido los conceptos. Pulsa una pregunta para ver su descripci\u00F3n.</p>";
+        h += "<div class=\"card\"><div class=\"step\">Evaluaci\u00F3n \u00B7 aprueba con " + Math.ceil(l.quiz.filter(function (q) { return q.op !== null; }).length * 0.75) + " de " + l.quiz.filter(function (q) { return q.op !== null; }).length + "</div><p class=\"msg\">Comprueba que has entendido los conceptos. Pulsa una pregunta para ver su descripci\u00F3n.</p>";
         l.quiz.forEach(function (q, i) {
+            if (q.op === null) return;
             var on = pnlQ && pnlQ[0] === l.id && pnlQ[1] === i;
             h += "<div class=\"qz ".concat(on ? "sel" : "", "\"><button class=\"qt\" data-iem-c=\"abrirPnl(").concat(l.id, ",").concat(i, ")\" title=\"Ver la descripci\u00F3n de la pregunta\">").concat(i + 1, ". ").concat(q.q, "<span class=\"ic\">i</span></button>");
             if (q.op === null)
@@ -22628,11 +22627,11 @@ var IEM = (function () {
         }
         var p = progOf(id);
         if (p.ej0 == null) {
-            toast("Indica antes de 0 a 10 tu claridad al empezar");
+            toast("Indica antes de 0 a 100 % tu claridad al empezar");
             return;
         }
         if (p.ej1 == null) {
-            toast("Indica de 0 a 10 tu claridad al terminar");
+            toast("Indica de 0 a 100 % tu claridad al terminar");
             return;
         }
         delete ejDr[id];
@@ -22792,7 +22791,7 @@ var IEM = (function () {
     }
     /* ============ 12. VISTA: DESCRIPCIÓN ============ */
     function vComo() {
-        return "<div class=\"card mdx\"><h2 style=\"margin-top:0\">Qu\u00E9 es este programa</h2>".concat(BIB.presentacion, "</div>\n  <div class=\"card\"><h2>La Rueda emocional: cinco movimientos</h2><p class=\"sub\">La metodolog\u00EDa propia del programa. Pulsa cada uno para ver en qu\u00E9 se basa.</p>").concat(DIM.map(function (d) { return "<div class=\"res\" style=\"cursor:pointer\" data-iem-c=\"abrirDim(".concat(d.id, ")\"><div class=\"top\"><b>").concat(d.id, ". ").concat(d.n, "</b></div><p>").concat(d.desc, "</p></div>"); }).join(""), "</div>\n  <div class=\"card\"><h2>Seis m\u00F3dulos, doce lecciones</h2>").concat(ETA.map(function (e) { return "<div class=\"res\" style=\"border-color:".concat(e.col, "\"><div class=\"top\"><b>").concat(e.id, ". ").concat(e.n, "</b></div><p>").concat(e.obj, " <i>").concat(e.transf, "</i> Lecciones ").concat(e.lecs.join(", "), ". <b>Resultado:</b> ").concat(e.resultado, "</p></div>"); }).join(""), "\n    <p class=\"sub\" style=\"margin:10px 0 0\">Cada lecci\u00F3n se completa al escribir el ejercicio (midiendo de 0 a 10 tu claridad antes y despu\u00E9s), registrar la tarea y aprobar la evaluaci\u00F3n (4 de 5). Mientras avanzas, construyes tu mapa emocional.</p></div>\n  <div class=\"card\"><h2>El mapa emocional</h2><p class=\"sub\">Se apoya en un diario de episodios reales y en la evaluaci\u00F3n de tus emociones de foco, de 1 a 10, pensando en los \u00FAltimos 30 d\u00EDas.</p>\n    <div class=\"res\"><div class=\"top\"><b>Peso: frecuencia (F) e intensidad (I)</b></div><p>Cu\u00E1nto aparece una emoci\u00F3n y con qu\u00E9 fuerza. El peso es la media de ambas.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Gesti\u00F3n (G) y estrategias</b></div><p>Lo bien que la gestionas y lo que haces habitualmente con ella. Para puntuar 7 o m\u00E1s hace falta un ejemplo real o un episodio del diario.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Cuadrantes y lectura</b></div><p>Dominada, tranquila, prioritaria o por practicar; y una lectura que detecta estrategias de riesgo, emociones que desbordan y emociones agradables por cultivar. El diario muestra qu\u00E9 estrategias te funcionan.</p></div></div>\n  <div class=\"card\"><h2>C\u00F3mo usar la app</h2>\n    <div class=\"res\"><div class=\"top\"><b>Inicio</b></div><p>Te muestra por d\u00F3nde vas y te lleva a cada parte del programa.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Meditaciones</b></div><p>Las cuatro meditaciones de Tareas diarias \u203A Emociones, con su v\u00EDdeo y el registro de lo que sientes.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Test</b></div><p><b>Mi recorrido</b>: autoobservaci\u00F3n de los cinco movimientos con historial. Hazlo al empezar y rep\u00EDtelo al terminar.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Lecciones</b></div><p>Cada lecci\u00F3n incluye introducci\u00F3n, temas desarrollados (pulsa cada uno), ejercicio con ejemplo resuelto, preguntas de autoconocimiento, tarea, evaluaci\u00F3n y cierre.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Evaluaci\u00F3n</b></div><p><b>Evaluaci\u00F3n final</b>: ").concat(EVF.preguntas.length, " preguntas sobre todas las lecciones.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Ejercicios</b></div><p>Los ").concat(EJS.length, " ejercicios del programa con objetivo, pasos, ejemplo y precauciones.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Biblioteca</b></div><p>El <b>cat\u00E1logo de emociones y estrategias</b>, los fundamentos, el uso responsable y la bibliograf\u00EDa.</p></div></div>\n  <div class=\"card\"><h2>Ten en cuenta</h2><ul style=\"margin:0;padding-left:18px;font-size:14px\">\n    <li style=\"margin-bottom:6px\">Es un programa educativo, no una terapia ni un diagn\u00F3stico.</li>\n    <li style=\"margin-bottom:6px\">No hay emociones buenas ni malas: todas informan.</li>\n    <li style=\"margin-bottom:6px\">Lo que escribes se guarda en tu cuenta y solo lo ves t\u00FA. Son datos de salud emocional.</li>\n    <li>Si una emoci\u00F3n te desborda a menudo o aparecen ideas de hacerte da\u00F1o, busca ayuda. Conducta suicida: <b>024</b>. Violencia de g\u00E9nero: <b>016</b>. Tel\u00E9fono de la Esperanza: <b>717 003 717</b>. Emergencias: <b>112</b>.</li></ul></div>");
+        return "<div class=\"card mdx\"><h2 style=\"margin-top:0\">Qu\u00E9 es este programa</h2>".concat(BIB.presentacion, "</div>\n  <div class=\"card\"><h2>La Rueda emocional: cinco movimientos</h2><p class=\"sub\">La metodolog\u00EDa propia del programa. Pulsa cada uno para ver en qu\u00E9 se basa.</p>").concat(DIM.map(function (d) { return "<div class=\"res\" style=\"cursor:pointer\" data-iem-c=\"abrirDim(".concat(d.id, ")\"><div class=\"top\"><b>").concat(d.id, ". ").concat(d.n, "</b></div><p>").concat(d.desc, "</p></div>"); }).join(""), "</div>\n  <div class=\"card\"><h2>Seis m\u00F3dulos, doce lecciones</h2>").concat(ETA.map(function (e) { return "<div class=\"res\" style=\"border-color:".concat(e.col, "\"><div class=\"top\"><b>").concat(e.id, ". ").concat(e.n, "</b></div><p>").concat(e.obj, " <i>").concat(e.transf, "</i> Lecciones ").concat(e.lecs.join(", "), ". <b>Resultado:</b> ").concat(e.resultado, "</p></div>"); }).join(""), "\n    <p class=\"sub\" style=\"margin:10px 0 0\">Cada lecci\u00F3n se completa al escribir el ejercicio (midiendo de 0 a 100 % tu claridad antes y despu\u00E9s), registrar la tarea y aprobar la evaluaci\u00F3n (3 de 4). Mientras avanzas, construyes tu mapa emocional.</p></div>\n  <div class=\"card\"><h2>El mapa emocional</h2><p class=\"sub\">Se apoya en un diario de episodios reales y en la evaluaci\u00F3n de tus emociones de foco, de 1 a 10, pensando en los \u00FAltimos 30 d\u00EDas.</p>\n    <div class=\"res\"><div class=\"top\"><b>Peso: frecuencia (F) e intensidad (I)</b></div><p>Cu\u00E1nto aparece una emoci\u00F3n y con qu\u00E9 fuerza. El peso es la media de ambas.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Gesti\u00F3n (G) y estrategias</b></div><p>Lo bien que la gestionas y lo que haces habitualmente con ella. Para puntuar 7 o m\u00E1s hace falta un ejemplo real o un episodio del diario.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Cuadrantes y lectura</b></div><p>Dominada, tranquila, prioritaria o por practicar; y una lectura que detecta estrategias de riesgo, emociones que desbordan y emociones agradables por cultivar. El diario muestra qu\u00E9 estrategias te funcionan.</p></div></div>\n  <div class=\"card\"><h2>C\u00F3mo usar la app</h2>\n    <div class=\"res\"><div class=\"top\"><b>Inicio</b></div><p>Te muestra por d\u00F3nde vas y te lleva a cada parte del programa.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Meditaciones</b></div><p>Las cuatro meditaciones de Tareas diarias \u203A Emociones, con su v\u00EDdeo y el registro de lo que sientes.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Test</b></div><p><b>Mi recorrido</b>: autoobservaci\u00F3n de los cinco movimientos con historial. Hazlo al empezar y rep\u00EDtelo al terminar.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Lecciones</b></div><p>Cada lecci\u00F3n incluye introducci\u00F3n, temas desarrollados (pulsa cada uno), ejercicio con ejemplo resuelto, preguntas de autoconocimiento, tarea, evaluaci\u00F3n y cierre.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Evaluaci\u00F3n</b></div><p><b>Evaluaci\u00F3n final</b>: ").concat(EVF.preguntas.length, " preguntas sobre todas las lecciones.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Ejercicios</b></div><p>Los ").concat(EJS.length, " ejercicios del programa con objetivo, pasos, ejemplo y precauciones.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Biblioteca</b></div><p>El <b>cat\u00E1logo de emociones y estrategias</b>, los fundamentos, el uso responsable y la bibliograf\u00EDa.</p></div></div>\n  <div class=\"card\"><h2>Ten en cuenta</h2><ul style=\"margin:0;padding-left:18px;font-size:14px\">\n    <li style=\"margin-bottom:6px\">Es un programa educativo, no una terapia ni un diagn\u00F3stico.</li>\n    <li style=\"margin-bottom:6px\">No hay emociones buenas ni malas: todas informan.</li>\n    <li style=\"margin-bottom:6px\">Lo que escribes se guarda en tu cuenta y solo lo ves t\u00FA. Son datos de salud emocional.</li>\n    <li>Si una emoci\u00F3n te desborda a menudo o aparecen ideas de hacerte da\u00F1o, busca ayuda. Conducta suicida: <b>024</b>. Violencia de g\u00E9nero: <b>016</b>. Tel\u00E9fono de la Esperanza: <b>717 003 717</b>. Emergencias: <b>112</b>.</li></ul></div>");
     }
     /* ============ 9. VISTA: EVALUACIÓN (Mi recorrido · Evaluación final) ============ */
     var evTab = "evo", evoForm = false, evoDr = {}, evA = {}, evShow = false;
@@ -23596,6 +23595,8 @@ var IPP = (function () {
         state.propositoProgLocalAt = Date.now();
         if (state.db)
             uDoc("config/propositoPrograma").set(JSON.parse(JSON.stringify(mem))).catch(function (x) { console.error("propositoPrograma write failed", x); });
+        /* 30 dic: lo que escribes aquí llega a Tareas diarias (registro de Propósito) y a Creencias. */
+        if (typeof tvPropAfterIppSave === "function") { try { tvPropAfterIppSave(); } catch (e) { console.error("tvPropAfterIppSave", e); } }
     }
     /* ============ 3. FECHAS Y UTILIDADES ============ */
     var ds = function (d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
@@ -23611,12 +23612,9 @@ var IPP = (function () {
     var capi = function (t) { return t.charAt(0).toUpperCase() + t.slice(1); };
     /* ============ 4. LÓGICA (funciones puras; ver logica/motor.js) ============ */
     var QUIZ_MIN = 4, OPEN_MIN = 10;
-    function quizEval(l, ans) { var ok = 0; l.quiz.forEach(function (q, i) { var a = ans ? ans[i] : null; if (q.op === null) {
-        if (a && String(a).trim().length >= OPEN_MIN)
-            ok++;
-    }
-    else if (a === q.ok)
-        ok++; }); return { ok: ok, total: l.quiz.length, aprobado: ok >= QUIZ_MIN }; }
+    /* 30 dic: la evaluación solo tiene preguntas de selección múltiple; la abierta (la 5) ya no se muestra ni cuenta.
+       Se aprueba con el 75 % de las que quedan (3 de 4). */
+    function quizEval(l, ans) { var ok = 0, n = 0; l.quiz.forEach(function (q, i) { if (q.op === null) return; n++; if ((ans ? ans[i] : null) === q.ok) ok++; }); return { ok: ok, total: n, aprobado: n > 0 && ok >= Math.ceil(n * 0.75) }; }
     function leccionCompleta(id) { var p = mem.prog[id]; return !!(p && p.fin); }
     function desbloqueada(id) { return id === 1 || leccionCompleta(id - 1); }
     function leccionActual() { return LEC.find(function (l) { return !leccionCompleta(l.id); }) || null; }
@@ -23763,7 +23761,7 @@ var IPP = (function () {
     function vProg() { return curL ? vLec(LEC[curL - 1]) : vListaProg(); }
     function vListaProg() {
         var hechas = LEC.filter(function (l) { return leccionCompleta(l.id); }).length;
-        var h = "<div class=\"card\"><h2>Programa de 12 lecciones</h2><p class=\"sub\">Seis m\u00F3dulos que se recorren en orden: de cuestionar las reglas prestadas a escribir tu prop\u00F3sito. Cada lecci\u00F3n se completa al hacer el ejercicio, registrar la tarea y aprobar la evaluaci\u00F3n (4 de 5). Mientras avanzas, vas completando tu test.</p>\n    <div class=\"prog\"><i style=\"width:".concat(hechas / 12 * 100, "%;background:var(--accent)\"></i></div><p class=\"msg\" style=\"margin:0\">").concat(hechas, " de 12 lecciones completadas</p></div>");
+        var h = "<div class=\"card\"><h2>Programa de 12 lecciones</h2><p class=\"sub\">Seis m\u00F3dulos que se recorren en orden: de cuestionar las reglas prestadas a escribir tu prop\u00F3sito. Cada lecci\u00F3n se completa al hacer el ejercicio, registrar la tarea y aprobar la evaluaci\u00F3n (3 de 4). Mientras avanzas, vas completando tu test.</p>\n    <div class=\"prog\"><i style=\"width:".concat(hechas / 12 * 100, "%;background:var(--accent)\"></i></div><p class=\"msg\" style=\"margin:0\">").concat(hechas, " de 12 lecciones completadas</p></div>");
         ETA.forEach(function (e) {
             h += "<div class=\"card\" style=\"border-left:4px solid ".concat(e.col, "\"><div class=\"step\" style=\"color:").concat(e.col, "\">M\u00F3dulo ").concat(e.id, " \u00B7 ").concat(e.n, "</div><p class=\"msg\">").concat(e.obj, " <b>Resultado:</b> ").concat(e.resultado, ".</p>");
             LEC.filter(function (l) { return l.etapa === e.id; }).forEach(function (l) {
@@ -23799,8 +23797,9 @@ var IPP = (function () {
         h += "<div class=\"card\"><div class=\"step\">Preguntas de autoconocimiento</div><p class=\"msg\">No hay respuestas correctas y puedes saltarte las que quieras. Se guarda solo.</p>".concat(l.reflexion.map(function (q, i) { return "<div class=\"qz\" style=\"border-top:".concat(i ? "1px solid var(--line)" : "0", "\"><b style=\"font-size:14px\">").concat(i + 1, ". ").concat(q, "</b><textarea class=\"txt\" style=\"min-height:56px;margin-top:6px;font-size:14px\" placeholder=\"Tu reflexi\u00F3n (opcional)\" data-ipp-i=\"setRefl(").concat(l.id, ",").concat(i, ",this.value)\">").concat(esc(((p.refl || {})[i]) || ""), "</textarea></div>"); }).join(""), "</div>");
         h += "<div class=\"card\"><div class=\"step\">Tarea personal \u00B7 ".concat(l.tarea.dur, "</div><p style=\"font-size:14px;margin:4px 0\">").concat(l.tarea.instr, "</p>\n    <div class=\"ask\">Registra ").concat(l.tarea.registro, "</div>\n    <textarea class=\"txt\" id=\"tk-").concat(l.id, "\" placeholder=\"Qu\u00E9 hiciste, qu\u00E9 descubriste y c\u00F3mo te sentiste\">").concat(esc(p.tarea || ""), "</textarea>\n    <button class=\"btn\" style=\"width:auto\" data-ipp-c=\"guardarTarea(").concat(l.id, ")\">").concat(p.tarea ? "Actualizar registro" : "Guardar registro de la tarea", "</button>").concat(p.tareaF ? "<p class=\"msg\" style=\"margin-top:6px\">Registrada el ".concat(fd(p.tareaF), "</p>") : "", "</div>");
         var sh = qShow[l.id], R = quizEval(l, ans);
-        h += "<div class=\"card\"><div class=\"step\">Evaluaci\u00F3n \u00B7 aprueba con 4 de 5</div><p class=\"msg\">Comprueba que has entendido los conceptos. Pulsa una pregunta para ver su descripci\u00F3n.</p>";
+        h += "<div class=\"card\"><div class=\"step\">Evaluaci\u00F3n \u00B7 aprueba con " + Math.ceil(l.quiz.filter(function (q) { return q.op !== null; }).length * 0.75) + " de " + l.quiz.filter(function (q) { return q.op !== null; }).length + "</div><p class=\"msg\">Comprueba que has entendido los conceptos. Pulsa una pregunta para ver su descripci\u00F3n.</p>";
         l.quiz.forEach(function (q, i) {
+            if (q.op === null) return;
             var on = pnlQ && pnlQ[0] === l.id && pnlQ[1] === i;
             h += "<div class=\"qz ".concat(on ? "sel" : "", "\"><button class=\"qt\" data-ipp-c=\"abrirPnl(").concat(l.id, ",").concat(i, ")\" title=\"Ver la descripci\u00F3n de la pregunta\">").concat(i + 1, ". ").concat(q.q, "<span class=\"ic\">i</span></button>");
             if (q.op === null)
@@ -23824,7 +23823,7 @@ var IPP = (function () {
             h += "<button class=\"btn\" data-ipp-c=\"evTab='final';go('evaluacion')\">Ir a la evaluaci\u00F3n final</button>";
         else
             h += "<p class=\"msg\" style=\"text-align:center\">Completa las tres partes para desbloquear ".concat(l.id < 12 ? "la lección " + (l.id + 1) : "la evaluación final", ".</p>");
-        return h;
+        return ippLecPost(h, l, p);
     }
     /* Panel lateral izquierdo */
     var pnlQ = null, pnlT = null, pnlB = null, pnlE = null;
@@ -23867,7 +23866,7 @@ var IPP = (function () {
         cerrarPnl(); });
     function progOf(id) { return mem.prog[id] || (mem.prog[id] = {}); }
     /* Navegación entre lecciones (David, 2026-11-22): Anterior / Marcar como completado / Siguiente. */
-    function navLec(d) { var id = (curL || 1) + d; if (id < 1 || id > LEC.length) return; if (!desbloqueada(id)) { toast("Marca esta lecci\u00F3n como completada para pasar a la siguiente"); return; } curL = id; render(); window.scrollTo(0, 0); ippTop(); }
+    function navLec(d) { var id = (curL || 1) + d; if (id < 1 || id > LEC.length) return; if (d > 0 && curL && !leccionCompleta(curL)) checkFin(curL); if (!desbloqueada(id)) { var fl = curL ? faltan(curL) : []; toast(fl.length ? "Para pasar a la lecci\u00F3n " + id + " te falta " + fl.join(", ").replace(/, ([^,]*)$/, " y $1") + ". O pulsa \u00ABMarcar como completado\u00BB." : "Marca esta lecci\u00F3n como completada para pasar a la siguiente"); return; } curL = id; render(); window.scrollTo(0, 0); ippTop(); }
     function marcarLec(id) { var p = progOf(id); if (p.fin) return; p.fin = nowISO(); p.finManual = true; save(); toast(id < LEC.length ? "Lecci\u00F3n completada. Ya puedes pasar a la lecci\u00F3n " + (id + 1) : "\u00A1Programa completado!"); render(); }
     function checkFin(id) { var p = progOf(id); if (!p.fin && p.ej && p.tarea && p.quizOk) {
         p.fin = nowISO();
@@ -23885,26 +23884,20 @@ var IPP = (function () {
         return "<div style=\"margin-top:8px;font-size:14px\"><b>Antes ".concat(a, " \u2192 ahora ").concat(b, "</b> \u00B7 ").concat(d > 0 ? "ha subido ".concat(d, " ").concat(d === 1 ? "punto" : "puntos") : d === 0 ? "igual" : "ha bajado ".concat(-d, " ").concat(d === -1 ? "punto" : "puntos"), "</div>\n    <p class=\"msg\" style=\"margin:4px 0 0\">").concat(d > 0 ? "Ves con más claridad lo que quieres. Ese es el sentido del recorrido." : d === 0 ? "Es normal: a veces la claridad llega días después, al releer lo que has escrito." : "Cuestionar lo que creías querer puede desordenar al principio. Date tiempo y, si te ayuda, haz la meditación «" + MD.m3.n + "».", "</p>");
     }
     function guardarEj(id) {
+        if (IPPW[id]) return guardarEjW(id);
         var v = (document.getElementById("ejt-" + id).value || "").trim();
         if (v.length < OPEN_MIN) {
             toast("Escribe tu ejercicio antes de marcarlo");
             return;
         }
         var p = progOf(id);
-        if (p.ej0 == null) {
-            toast("Indica antes de 0 a 10 tu claridad al empezar");
-            return;
-        }
-        if (p.ej1 == null) {
-            toast("Indica de 0 a 10 tu claridad al terminar");
-            return;
-        }
+        /* 30 dic: se guarda a la primera. La claridad de antes y después ya no bloquea el guardado. */
         delete ejDr[id];
         p.ejTxt = v;
         if (!p.ej)
             p.ej = nowISO();
         save();
-        toast("Ejercicio guardado");
+        toast(p.ej1 == null ? "Ejercicio guardado \u2713 \u00B7 marca tu claridad al terminar para ver tu avance" : "Ejercicio guardado \u2713");
         checkFin(id);
         render();
     }
@@ -23922,7 +23915,7 @@ var IPP = (function () {
     function guardarTarea(id) { var v = (document.getElementById("tk-" + id).value || "").trim(); if (v.length < OPEN_MIN) {
         toast("Escribe un poco más sobre lo que hiciste");
         return;
-    } var p = progOf(id); p.tarea = v; p.tareaF = nowISO(); save(); toast("Tarea registrada"); checkFin(id); render(); }
+    } var p = progOf(id); p.tarea = v; p.tareaF = nowISO(); delete tkDr[id]; save(); if (id === 11 && typeof tvPropFraseRecordar === "function") tvPropFraseRecordar(v); toast(id === 11 ? "Frase guardada \u2713 \u00B7 te la recordaremos cada día durante 7 días" : "Tarea registrada \u2713"); checkFin(id); render(); }
     function comprobar(id) {
         var l = LEC[id - 1], ans = qa[id];
         var R = quizEval(l, ans), p = progOf(id);
@@ -23933,6 +23926,259 @@ var IPP = (function () {
         qShow[id] = true;
         checkFin(id);
         render();
+    }
+    /* ============ 30 dic · Ejercicios conectados con tus experiencias ============
+       Las lecciones 2, 5, 6 y 8 tienen su ejercicio dentro de la lección (contadores, tus experiencias,
+       lo que escribiste en la lección anterior). La tarea de la lección 9 pide el plan de una experiencia
+       completa y lo guarda en Tareas diarias › Resultados. La lección 11 recuerda tu frase 7 días. */
+    var tkDr = {}, wSaveT = null;
+    function wOf(id) { var p = progOf(id); p.w = p.w || {}; return p.w; }
+    function wSaveSoon() { clearTimeout(wSaveT); wSaveT = setTimeout(save, 700); }
+    function wExps(filtro) { var L = typeof tvPropExps === "function" ? tvPropExps() : []; return filtro ? L.filter(filtro) : L; }
+    function wExp(id) { return wExps().filter(function (x) { return x.id === id; })[0] || null; }
+    function wArea(id) { return id && ABY[id] ? ABY[id].n : "Sin área"; }
+    function wLen(v, n) { return String(v || "").trim().length >= (n || 3); }
+    function wExpHead(x) { return '<div class="ippw-exp"><span class="ippw-k">Experiencia' + (x.area ? ' · ' + esc(wArea(x.area)) : '') + '</span><p>' + esc(x.e) + '</p></div>'; }
+    function wNoExps(msg) {
+        return '<div class="ippw-empty"><p>' + msg + '</p><div class="row" style="gap:8px;flex-wrap:wrap">' +
+            '<button type="button" class="btn ghost" style="width:auto" data-ipp-c="irMapa(\'escribir\')">Escribir en el test</button>' +
+            '<button type="button" class="btn ghost" style="width:auto" data-ipp-c="cerrarPnlSilencio();tvPropGo(\'registro\')">Ir al registro de Tareas diarias</button></div></div>';
+    }
+    function wField(lbl, kind, val, on, ph) {
+        return '<div class="ippw-f"><label>' + lbl + '</label>' + (kind === "textarea"
+            ? '<textarea class="txt" rows="2" placeholder="' + esc(ph) + '" data-ipp-i="' + on + '">' + esc(val || "") + '</textarea>'
+            : '<input class="txt" value="' + esc(val || "") + '" placeholder="' + esc(ph) + '" data-ipp-i="' + on + '">') + '</div>';
+    }
+    function wPick(x, on, code, dis) {
+        return '<button type="button" class="ippw-pick' + (on ? ' is-on' : '') + '" aria-pressed="' + on + '" data-ipp-c="' + code + '"' + (dis ? ' disabled' : '') + '><span>' + esc(corto(x.e, 120)) + '</span>' + (x.area ? '<em>' + esc(wArea(x.area)) + '</em>' : '') + '</button>';
+    }
+    /* Contador de 0 a 100 % (paso de 5) para satisfacción e importancia. Se guarda como 0-10 con decimales. */
+    function ippCounter(k, sel, fn) {
+        var pct = sel == null ? null : Math.round(sel * 10), lab = k === "S" ? "Satisfacción" : "Importancia";
+        var A = VI.anclas[k], anc = pct == null ? "" : A[Math.max(1, Math.min(10, Math.round(sel)))];
+        var dn = pct == null ? 50 : Math.max(0, pct - 5), up = pct == null ? 50 : Math.min(100, pct + 5);
+        return '<div class="ipp-cnt' + (pct == null ? ' is-empty' : '') + (k === "I" ? ' is-imp' : '') + '" role="group" aria-label="' + lab + ', de 0 a 100 %">' +
+            '<button type="button" class="ipp-cnt-b" aria-label="Bajar ' + lab.toLowerCase() + '" data-ipp-c="' + fn + '(' + dn / 10 + ')">\u2212</button>' +
+            '<label class="ipp-cnt-v"><input type="number" min="0" max="100" step="5" inputmode="numeric" value="' + (pct == null ? '' : pct) + '" placeholder="\u2014" aria-label="' + lab + ' en porcentaje" data-ipp-h="' + fn + '(Math.max(0,Math.min(100,Math.round(+this.value||0)))/10)"><span>%</span></label>' +
+            '<button type="button" class="ipp-cnt-b" aria-label="Subir ' + lab.toLowerCase() + '" data-ipp-c="' + fn + '(' + up / 10 + ')">+</button>' +
+            (anc ? '<span class="ipp-cnt-a">' + esc(anc) + '</span>' : '') + '</div>';
+    }
+    /* ---- Lección 2 · contadores para las 12 áreas ---- */
+    var W2 = {
+        html: function () {
+            var R = mem.pv.rueda, n = AREAS.filter(function (a) { return evaluada(R[a.id]); }).length;
+            var h = '<div class="ask" id="ippw-box">Tu ejercicio · puntúa las 12 áreas</div><p class="msg">Para cada área elige de 0 a 100 % tu <b>satisfacción</b> de hoy y su <b>importancia</b> para ti ahora. Usa \u2212 y + o escribe el número. Se guarda solo y lo verás también en tu test.</p><div class="ippw-areas">';
+            FAMS.forEach(function (fm) {
+                h += '<div class="ippw-fam" style="--fc:' + fm.col + '"><div class="ippw-famn">' + esc(fm.n) + '</div>';
+                AREAS.filter(function (a) { return a.fam === fm.id; }).forEach(function (a) {
+                    var r = R[a.id] || {}, ok = evaluada(r);
+                    h += '<div class="ippw-arow' + (ok ? ' is-done' : '') + '"><div class="ippw-an"><b>' + (ok ? '<span class="done-ic">\u2713</span> ' : '') + esc(a.n) + '</b><span>' + esc(a.desc) + '</span></div>' +
+                        '<div class="ippw-cnts"><div><span class="ippw-cl">Satisfacción</span>' + ippCounter("S", r.S, "setRueda.bind(null,'" + a.id + "','S')") + '</div>' +
+                        '<div><span class="ippw-cl">Importancia</span>' + ippCounter("I", r.I, "setRueda.bind(null,'" + a.id + "','I')") + '</div></div></div>';
+                });
+                h += '</div>';
+            });
+            h += '</div><div class="ippw-sum"><div class="ippw-sumh"><b>Tus puntuaciones juntas</b><span>' + n + ' de 12 áreas puntuadas</span></div><div class="ippw-leg"><span><i class="s"></i>Satisfacción</span><span><i class="i"></i>Importancia</span></div><div class="ippw-bars">' +
+                AREAS.map(function (a) {
+                    var r = R[a.id] || {}, s = r.S != null ? Math.round(r.S * 10) : null, im = r.I != null ? Math.round(r.I * 10) : null;
+                    return '<div class="ippw-bar"><span>' + esc(CORTO[a.id] || a.n) + '</span><div><i class="s" style="width:' + (s || 0) + '%"></i><i class="i" style="width:' + (im || 0) + '%"></i></div><em>' + (s == null ? '\u2014' : s + ' %') + ' \u00B7 ' + (im == null ? '\u2014' : im + ' %') + '</em></div>';
+                }).join('') + '</div>';
+            var top = AREAS.filter(function (a) { return evaluada(R[a.id]); }).map(function (a) { var r = R[a.id]; return { a: a, d: r.I - r.S }; })
+                .filter(function (o) { return o.d > 0; }).sort(function (x, y) { return y.d - x.d; }).slice(0, 3);
+            if (top.length) h += '<p class="msg" style="margin:10px 0 0"><b>Tus áreas con más distancia</b> entre importancia y satisfacción: ' + top.map(function (o) { return esc(o.a.n) + ' (' + Math.round(o.d * 10) + ' puntos)'; }).join(', ') + '.</p>';
+            return h + '</div>';
+        },
+        valid: function () {
+            var R = mem.pv.rueda, f = AREAS.filter(function (a) { return !evaluada(R[a.id]); });
+            return f.length ? "Te falta puntuar " + (f.length === 1 ? "un área" : f.length + " áreas") + ": " + f.slice(0, 4).map(function (a) { return a.n; }).join(", ") + (f.length > 4 ? "…" : "") : null;
+        },
+        sum: function () { var R = mem.pv.rueda; return AREAS.map(function (a) { var r = R[a.id] || {}; return a.n + ": satisfacción " + Math.round((r.S || 0) * 10) + " %, importancia " + Math.round((r.I || 0) * 10) + " %"; }).join("\n"); }
+    };
+    /* ---- Lección 5 · tus tres experiencias y quién necesitas ser ---- */
+    function w5tog(id) { var w = wOf(5); w.sel = w.sel || []; var i = w.sel.indexOf(id); if (i >= 0) w.sel.splice(i, 1); else if (w.sel.length < 3) w.sel.push(id); save(); render(); }
+    function w5set(id, k, v) { var w = wOf(5); w.d = w.d || {}; (w.d[id] = w.d[id] || {})[k] = v; wSaveSoon(); }
+    var W5 = {
+        html: function () {
+            var w = wOf(5); w.sel = (w.sel || []).filter(function (id) { return !!wExp(id); }); w.d = w.d || {};
+            var E = wExps(function (x) { return !!x.e; }), h = '<div class="ask" id="ippw-box">Tu ejercicio · tus experiencias</div>';
+            if (!E.length) return h + wNoExps('Todavía no has escrito experiencias. Escríbelas en el test (lección 4) o en el registro de Tareas diarias y aparecerán aquí.');
+            h += '<p class="msg"><b>1.</b> Elige tus tres experiencias más importantes (' + w.sel.length + ' de 3).</p><div class="ippw-picks">' +
+                E.map(function (x) { var on = w.sel.indexOf(x.id) >= 0; return wPick(x, on, "w5tog('" + x.id + "')", !on && w.sel.length >= 3); }).join('') + '</div>';
+            w.sel.forEach(function (id) {
+                var x = wExp(id), d = w.d[id] = w.d[id] || {};
+                if (d.toC == null) d.toC = !x.c;
+                h += '<div class="ippw-card">' + wExpHead(x) +
+                    wField("2. ¿Quién necesito ser para vivirla?", "textarea", d.ser, "w5set('" + id + "','ser',this.value)", "Ej.: alguien constante que cuida su energía") +
+                    wField("3. Una habilidad, un hábito o una cualidad", "input", d.hab, "w5set('" + id + "','hab',this.value)", "Ej.: entrenar tres días por semana") +
+                    wField("4. Una fortaleza tuya que te ayude", "input", d.fort, "w5set('" + id + "','fort',this.value)", "Ej.: soy perseverante") +
+                    (x.c ? '<p class="msg" style="margin:6px 0 0">Crecimiento que ya tienes escrito: «' + esc(corto(x.c, 140)) + '»</p>' : '') +
+                    '<label class="ippw-chk"><input type="checkbox"' + (d.toC ? ' checked' : '') + ' data-ipp-h="w5set(\'' + id + '\',\'toC\',this.checked)"> ' +
+                    (x.c ? 'Sustituir su crecimiento por lo que escribas en el paso 3' : 'Guardar el paso 3 como crecimiento de esta experiencia') + '</label></div>';
+            });
+            return h;
+        },
+        valid: function () {
+            var w = wOf(5), sel = (w.sel || []).filter(function (id) { return !!wExp(id); });
+            if (!sel.length) return "Elige al menos una de tus experiencias";
+            var f = sel.filter(function (id) { var d = (w.d || {})[id] || {}; return !(wLen(d.ser) && wLen(d.hab) && wLen(d.fort)); });
+            return f.length ? "Completa los pasos 2, 3 y 4 de «" + corto(wExp(f[0]).e, 50) + "»" : null;
+        },
+        after: function () {
+            var w = wOf(5);
+            (w.sel || []).forEach(function (id) { var d = (w.d || {})[id] || {}, x = wExp(id); if (!x) return; var toC = d.toC == null ? !x.c : d.toC; if (toC && wLen(d.hab) && typeof tvPropSetField === "function") tvPropSetField(id, "c", String(d.hab).trim()); });
+        },
+        sum: function () {
+            var w = wOf(5);
+            return (w.sel || []).map(function (id) { var x = wExp(id), d = (w.d || {})[id] || {}; return x ? "«" + x.e + "» · Quién necesito ser: " + (d.ser || "") + " · Habilidad, hábito o cualidad: " + (d.hab || "") + " · Fortaleza: " + (d.fort || "") : ""; }).filter(Boolean).join("\n");
+        }
+    };
+    /* ---- Lección 6 · trabajar sobre lo escrito en la lección 5 ---- */
+    function w6set(id, k, v) { var w = wOf(6); w.d = w.d || {}; (w.d[id] = w.d[id] || {})[k] = v; wSaveSoon(); }
+    function w6base() {
+        var w5 = wOf(5), b = (w5.sel || []).map(wExp).filter(Boolean);
+        return b.length ? { L: b, l5: true } : { L: wExps(function (x) { return !!x.e && !!x.c; }).slice(0, 3), l5: false };
+    }
+    var W6 = {
+        html: function () {
+            var w = wOf(6); w.d = w.d || {};
+            var w5 = wOf(5), B = w6base(), h = '<div class="ask" id="ippw-box">Tu ejercicio · tu crecimiento</div>';
+            if (!B.L.length) return h + wNoExps('Aquí verás lo que escribiste en la lección 5. Hazla primero, o escribe el crecimiento de tus experiencias en el test.');
+            var nEl = B.L.filter(function (x) { return (w.d[x.id] || {}).elegido; }).length;
+            h += '<p class="msg">' + (B.l5 ? 'Esto es lo que escribiste en la lección 5. Trabaja sobre ello aquí mismo.' : 'Estas son tus experiencias con crecimiento escrito.') + ' Al final, elige dos crecimientos para los próximos tres meses (' + nEl + ' de 2).</p>';
+            B.L.forEach(function (x) {
+                var d5 = (w5.d || {})[x.id] || {}, d = w.d[x.id] = w.d[x.id] || {};
+                if (d.learn == null) d.learn = x.c || d5.hab || "";
+                var prev = [["Quién necesito ser", d5.ser], ["Habilidad, hábito o cualidad", d5.hab], ["Fortaleza que te ayuda", d5.fort]].filter(function (o) { return wLen(o[1], 1); });
+                h += '<div class="ippw-card">' + wExpHead(x) +
+                    (B.l5 && prev.length ? '<div class="ippw-prev"><span class="ippw-k">Lo que escribiste en la lección 5</span><ul>' + prev.map(function (o) { return '<li><b>' + o[0] + ':</b> ' + esc(o[1]) + '</li>'; }).join('') + '</ul></div>' : '') +
+                    wField("1. Qué aprenderás o cambiarás · 2. para esta experiencia", "textarea", d.learn, "w6set('" + x.id + "','learn',this.value)", "Ej.: aprender a cocinar sano en 20 minutos") +
+                    wField("3. Cómo notarás que avanzas", "input", d.sign, "w6set('" + x.id + "','sign',this.value)", "Ej.: cocino en casa cuatro noches por semana") +
+                    '<div class="ippw-f"><label>4. ¿Es de aprendizaje o de resultado?</label><div class="ippw-seg">' + [["apr", "De aprendizaje"], ["res", "De resultado"]].map(function (o) {
+                        return '<button type="button" class="' + (d.tipo === o[0] ? 'is-on' : '') + '" aria-pressed="' + (d.tipo === o[0]) + '" data-ipp-c="w6set(\'' + x.id + '\',\'tipo\',\'' + o[0] + '\');save();render()">' + o[1] + '</button>';
+                    }).join('') + '</div></div>' +
+                    '<label class="ippw-chk"><input type="checkbox"' + (d.elegido ? ' checked' : '') + (!d.elegido && nEl >= 2 ? ' disabled' : '') + ' data-ipp-h="w6set(\'' + x.id + '\',\'elegido\',this.checked);save();render()"> 5. Lo elijo para los próximos tres meses</label></div>';
+            });
+            return h;
+        },
+        valid: function () {
+            var w = wOf(6), d = w.d || {}, L = w6base().L;
+            if (!L.length) return "Primero escribe tus experiencias y su crecimiento (lección 5)";
+            var ok = L.filter(function (x) { var o = d[x.id] || {}; return wLen(o.learn, 5) && wLen(o.sign) && o.tipo; });
+            if (!ok.length) return "Completa al menos un crecimiento: qué aprenderás, cómo notarás que avanzas y si es de aprendizaje o de resultado";
+            if (!L.some(function (x) { return (d[x.id] || {}).elegido; })) return "Elige uno o dos crecimientos para los próximos tres meses (paso 5)";
+            return null;
+        },
+        after: function () {
+            var d = wOf(6).d || {};
+            w6base().L.forEach(function (x) { var o = d[x.id] || {}; if (wLen(o.learn, 5) && String(o.learn).trim() !== String(x.c || "").trim() && typeof tvPropSetField === "function") tvPropSetField(x.id, "c", String(o.learn).trim()); });
+        },
+        sum: function () {
+            var d = wOf(6).d || {};
+            return w6base().L.map(function (x) { var o = d[x.id] || {}; return o.learn ? "«" + x.e + "» · " + o.learn + " · Avanzo si: " + (o.sign || "") + " · " + (o.tipo === "res" ? "De resultado" : "De aprendizaje") + (o.elegido ? " · Elegido para 3 meses" : "") : ""; }).filter(Boolean).join("\n");
+        }
+    };
+    /* ---- Lección 8 · contribución con la experiencia y el crecimiento a la vista ---- */
+    function w8set(k, v) { var w = wOf(8); w[k] = v; if (k === "area") { w.exp = null; w.apor = null; } if (k === "exp") w.apor = null; wSaveSoon(); }
+    var W8 = {
+        html: function () {
+            var w = wOf(8), E = wExps(function (x) { return !!x.e && !!x.area; });
+            var areas = AREAS.filter(function (a) { return E.some(function (x) { return x.area === a.id; }); });
+            var h = '<div class="ask" id="ippw-box">Tu ejercicio · tu contribución</div>';
+            if (!areas.length) return h + wNoExps('Para este ejercicio necesitas al menos una experiencia con su área. Escríbela en el test o en el registro de Tareas diarias.');
+            if (w.area && !areas.some(function (a) { return a.id === w.area; })) w.area = null;
+            h += '<div class="ippw-f"><label>1. Elige un área principal</label><select class="txt" data-ipp-h="w8set(\'area\',this.value);save();render()"><option value="">Elige un área</option>' +
+                areas.map(function (a) { return '<option value="' + a.id + '"' + (w.area === a.id ? ' selected' : '') + '>' + esc(a.n) + '</option>'; }).join('') + '</select></div>';
+            if (!w.area) return h + '<p class="msg">Al elegirla verás aquí la experiencia y el crecimiento que ya escribiste.</p>';
+            var EA = E.filter(function (x) { return x.area === w.area; });
+            if (!w.exp || !EA.some(function (x) { return x.id === w.exp; })) w.exp = EA[0].id;
+            var x = wExp(w.exp);
+            h += '<div class="ippw-f"><label>2. Lee su experiencia y su crecimiento</label>' + (EA.length > 1 ? '<div class="ippw-picks">' + EA.map(function (y) { return wPick(y, y.id === w.exp, "w8set('exp','" + y.id + "');save();render()"); }).join('') + '</div>' : '') + '</div>';
+            h += '<div class="ippw-card">' + wExpHead(x) + '<div class="ippw-exp is-crec"><span class="ippw-k">Crecimiento</span><p>' + (x.c ? esc(x.c) : '<i>Aún no has escrito su crecimiento.</i>') + '</p></div>' +
+                wField("3. A quién quieres aportar, qué y cómo", "textarea", w.apor != null ? w.apor : (x.a || ""), "w8set('apor',this.value)", "Ej.: enseñar a mis hijos a cocinar sano los domingos") +
+                '<div class="ippw-f"><label>4. Comprueba que es elegida y realista</label>' +
+                '<label class="ippw-chk"><input type="checkbox"' + (w.eleg ? ' checked' : '') + ' data-ipp-h="w8set(\'eleg\',this.checked)"> La elijo yo, no es una obligación</label>' +
+                '<label class="ippw-chk"><input type="checkbox"' + (w.real ? ' checked' : '') + ' data-ipp-h="w8set(\'real\',this.checked)"> Es realista con mi vida de hoy</label></div>' +
+                wField("5. Un pequeño gesto para esta semana", "input", w.gesto, "w8set('gesto',this.value)", "Ej.: el domingo cocinamos juntos") + '</div>';
+            return h;
+        },
+        valid: function () {
+            var w = wOf(8), x = w.exp ? wExp(w.exp) : null;
+            if (!w.area || !x) return "Elige un área principal (paso 1)";
+            if (!wLen(w.apor != null ? w.apor : x.a, OPEN_MIN)) return "Escribe a quién quieres aportar, qué y cómo (paso 3)";
+            if (!w.eleg || !w.real) return "Comprueba que es elegida y realista (paso 4)";
+            if (!wLen(w.gesto)) return "Añade un pequeño gesto para esta semana (paso 5)";
+            return null;
+        },
+        after: function () { var w = wOf(8), x = wExp(w.exp); if (x && w.apor != null && wLen(w.apor, OPEN_MIN) && typeof tvPropSetField === "function") tvPropSetField(x.id, "a", String(w.apor).trim()); },
+        sum: function () { var w = wOf(8), x = wExp(w.exp); return x ? wArea(x.area) + " · «" + x.e + "» · Aporte: " + (w.apor != null ? w.apor : x.a || "") + " · Gesto de esta semana: " + (w.gesto || "") : ""; }
+    };
+    var IPPW = { 2: W2, 5: W5, 6: W6, 8: W8 };
+    /* ---- Lección 9 · tarea: el plan de una experiencia completa ---- */
+    function w9pick(id) { var w = wOf(9); w.exp = id; w.plan = null; save(); render(); }
+    function w9set(v) { wOf(9).plan = v; wSaveSoon(); }
+    function w9Html(p) {
+        var w = wOf(9), E = wExps(function (x) { return !!(x.e && x.c && x.a); });
+        var h = '<div class="ask">¿Cuál es tu plan para lograrla?</div>';
+        if (!E.length) return h + wNoExps('Elige aquí una experiencia con sus tres partes: experiencia, crecimiento y contribución. Todavía no tienes ninguna completa.');
+        if (!w.exp || !E.some(function (x) { return x.id === w.exp; })) w.exp = E[0].id;
+        var x = wExp(w.exp);
+        h += '<p class="msg">Elige una experiencia que ya tenga sus tres partes.</p><div class="ippw-picks">' + E.map(function (y) { return wPick(y, y.id === w.exp, "w9pick('" + y.id + "')"); }).join('') + '</div>' +
+            '<div class="ippw-card">' + wExpHead(x) +
+            '<div class="ippw-exp is-crec"><span class="ippw-k">Crecimiento</span><p>' + esc(x.c) + '</p></div>' +
+            '<div class="ippw-exp is-apor"><span class="ippw-k">Contribución</span><p>' + esc(x.a) + '</p></div>' +
+            '<div class="ippw-f"><label>¿Cuál es tu plan para lograrla?</label><textarea class="txt" rows="4" placeholder="Ej.: si llego cansado del trabajo, entonces me pongo la ropa de deporte nada más entrar. Primer paso: apuntarme hoy al gimnasio." data-ipp-i="w9set(this.value)">' + esc(w.plan != null ? w.plan : (x.plan || "")) + '</textarea></div>' +
+            '<p class="msg" style="margin:6px 0 0">Lo verás también en Tareas diarias \u203A Biblioteca \u203A Resultados, debajo de esta experiencia.</p></div>' +
+            '<button class="btn" style="width:auto" data-ipp-c="w9guardar()">' + (p.tarea ? 'Actualizar mi plan' : 'Guardar mi plan') + '</button>' + (p.tareaF ? '<p class="msg" style="margin-top:6px">Registrado el ' + fd(p.tareaF) + '</p>' : '');
+        return h;
+    }
+    function w9guardar() {
+        var w = wOf(9), x = wExp(w.exp);
+        if (!x) { toast("Elige una experiencia"); return; }
+        var v = String(w.plan != null ? w.plan : (x.plan || "")).trim();
+        if (v.length < OPEN_MIN) { toast("Escribe tu plan con un poco más de detalle"); return; }
+        if (typeof tvPropSetField === "function") tvPropSetField(x.id, "plan", v);
+        var p = progOf(9); p.tarea = "Plan para «" + x.e + "»: " + v; p.tareaF = nowISO(); w.plan = null; save();
+        toast("Plan guardado \u2713 \u00B7 también está en Resultados"); checkFin(9); render();
+    }
+    /* ---- Qué falta para pasar de lección ---- */
+    function faltan(id) { var p = progOf(id), f = []; if (!p.ej) f.push("el ejercicio"); if (!p.tarea) f.push("la tarea personal"); if (!p.quizOk) f.push("aprobar la evaluación"); return f; }
+    function guardarEjW(id) {
+        var W = IPPW[id], p = progOf(id), err = W.valid(p);
+        if (err) { toast(err); var b = document.getElementById("ippw-box"); if (b) b.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+        try { if (W.after) W.after(p); } catch (e) { console.error("ippw after", e); }
+        p.ejTxt = W.sum(p);
+        if (!p.ej) p.ej = nowISO();
+        save();
+        toast(p.ej0 != null && p.ej1 == null ? "Ejercicio guardado \u2713 \u00B7 marca tu claridad al terminar" : "Ejercicio guardado \u2713");
+        checkFin(id); render();
+    }
+    function chipOk(ok) { return ok ? '<span class="ipp-done-chip">\u2713 Completado</span>' : ''; }
+    /* Retoques sobre la lección ya pintada: ejercicio dentro de la lección, marcas de «Completado»,
+       borrador de la tarea, plan de la lección 9, frase de la lección 11 y PDF del recorrido. */
+    function ippLecPost(h, l, p) {
+        var id = l.id;
+        h = h.replace(/(<div class="step">Ejercicio · [^<]*<\/div>)/, function (m) { return m + chipOk(!!p.ej); })
+            .replace(/(<div class="step">Tarea personal · [^<]*<\/div>)/, function (m) { return m + chipOk(!!p.tarea); })
+            .replace(/(<div class="step">Evaluación · [^<]*<\/div>)/, function (m) { return m + chipOk(!!p.quizOk); })
+            .replace(/Antes de empezar · de 0 a 10/g, "Antes de empezar · de 0 a 100 %").replace(/Al terminar · de 0 a 10/g, "Al terminar · de 0 a 100 %");
+        if (id === 2) h = h.replace(/de 1 a 10/g, "de 0 a 100 %");
+        if (IPPW[id]) h = h.replace(new RegExp('<div class="ask">Tu ejercicio</div><textarea class="txt" id="ejt-' + id + '"[^>]*>[\\s\\S]*?</textarea>'), function () { return IPPW[id].html(p); });
+        if (id === 11 || id === 12) h = h.replace('<div class="ask">Paso a paso</div>', function (m) {
+            return '<div class="ippw-pdf"><div><b>Todo lo que has escrito, reunido</b><p class="msg" style="margin:2px 0 0">Un PDF con tus experiencias, tu crecimiento, tu contribución, tu plan y tu avance en cada área. Lo tienes también en Mi diario \u203A Anexos.</p></div>' +
+                '<div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn" style="width:auto" data-ipp-c="tvPropPdf(\'open\')">Ver PDF</button><button type="button" class="btn ghost" style="width:auto" data-ipp-c="tvPropPdf(\'download\')">Descargar</button></div></div>' + m;
+        });
+        var reT = new RegExp('<div class="ask">Registra [^<]*</div>\\s*<textarea class="txt" id="tk-' + id + '"[^>]*>([\\s\\S]*?)</textarea>\\s*<button class="btn" style="width:auto" data-ipp-c="guardarTarea\\(' + id + '\\)">[^<]*</button>(<p class="msg" style="margin-top:6px">Registrada el [^<]*</p>)?');
+        if (id === 9) return h.replace(reT, function () { return w9Html(p); });
+        h = h.replace(new RegExp('(<textarea class="txt" id="tk-' + id + '")([^>]*)>([\\s\\S]*?)</textarea>'), function (m, a, b, c) {
+            var val = tkDr[id] !== undefined ? esc(tkDr[id]) : c;
+            if (id === 11 && !p.tarea && tkDr[id] === undefined && fraseCompleta(mem.pv.frase)) val = esc(fraseTexto(mem.pv.frase));
+            return a + (id === 11 ? ' placeholder="Quiero vivir…, crecer… y aportar…"' : b) + ' data-ipp-i="tkDr[' + id + ']=this.value">' + val + '</textarea>';
+        });
+        if (id === 11) {
+            var rec = typeof tvPropFraseRecInfo === "function" ? tvPropFraseRecInfo() : "";
+            h = h.replace(/<div class="ask">Registra [^<]*<\/div>/, '<div class="ask">Tu frase de propósito</div><p class="msg" style="margin:0 0 6px">Escríbela como quieras leerla cada mañana. Desde mañana te la recordaremos cada día durante 7 días.' + (rec ? ' <b>' + esc(rec) + '</b>' : '') + '</p>');
+        }
+        return h;
     }
     /* ============ 6. ILUSTRACIONES (SVG propios) ============ */
     var IMG = {
@@ -24056,7 +24302,7 @@ var IPP = (function () {
     }
     /* ============ 12. VISTA: DESCRIPCIÓN ============ */
     function vComo() {
-        return "<div class=\"card mdx\"><h2 style=\"margin-top:0\">Qu\u00E9 es este programa</h2>".concat(BIB.presentacion, "</div>\n  <div class=\"card\"><h2>El Tri\u00E1ngulo del prop\u00F3sito: cinco movimientos</h2><p class=\"sub\">La metodolog\u00EDa propia del programa. Pulsa cada uno para ver en qu\u00E9 se basa.</p>").concat(DIM.map(function (d) { return "<div class=\"res\" style=\"cursor:pointer\" data-ipp-c=\"abrirDim(".concat(d.id, ")\"><div class=\"top\"><b>").concat(d.id, ". ").concat(d.n, "</b></div><p>").concat(d.desc, "</p></div>"); }).join(""), "</div>\n  <div class=\"card\"><h2>Seis m\u00F3dulos, doce lecciones</h2>").concat(ETA.map(function (e) { return "<div class=\"res\" style=\"border-color:".concat(e.col, "\"><div class=\"top\"><b>").concat(e.id, ". ").concat(e.n, "</b></div><p>").concat(e.obj, " <i>").concat(e.transf, "</i> Lecciones ").concat(e.lecs.join(", "), ". <b>Resultado:</b> ").concat(e.resultado, "</p></div>"); }).join(""), "\n    <p class=\"sub\" style=\"margin:10px 0 0\">Cada lecci\u00F3n se completa al escribir el ejercicio (midiendo de 0 a 10 tu claridad antes y despu\u00E9s), registrar la tarea y aprobar la evaluaci\u00F3n (4 de 5). Mientras avanzas, completas tu test.</p></div>\n  <div class=\"card\"><h2>C\u00F3mo funciona el test</h2><p class=\"sub\">El test es tu proceso inicial de autoconocimiento, en ocho pasos: las 12 \u00E1reas, tu rueda, reglas prestadas, escribir tu vida, tu mapa, plan de acci\u00F3n, logros y evoluci\u00F3n, y tu frase de prop\u00F3sito. En cada una de las 12 \u00E1reas escribes, en este orden:</p>\n    ").concat(PIL.map(function (p) { return "<div class=\"res\" style=\"border-color:".concat(p.col, "\"><div class=\"top\"><b style=\"color:").concat(p.col, "\">").concat(p.n, " \u00B7 ").concat(p.sub, "</b></div><p>").concat(PISTA[p.id], ".</p></div>"); }).join(""), "\n    <div class=\"res\"><div class=\"top\"><b>Cinco criterios de nitidez</b></div><p>").concat(VI.criterios.map(function (c) { return "<b>".concat(c.n, "</b>: ").concat(esc(c.desc)); }).join(" "), " Una frase es n\u00EDtida con 4 de 5.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Rueda, cuadrantes y lectura</b></div><p>Satisfacci\u00F3n e importancia de cada \u00E1rea, de 1 a 10. Prioridad = importancia \u00D7 (10 \u2212 satisfacci\u00F3n). La lectura distingue \u00E1reas plenas, prioritarias, por definir, descuidadas, no prioritarias ahora y en camino, y propone hasta 3 para trabajar.</p></div></div>\n  <div class=\"card\"><h2>C\u00F3mo usar la app</h2>\n    <div class=\"res\"><div class=\"top\"><b>Inicio</b></div><p>Te muestra tu frase de prop\u00F3sito, por d\u00F3nde vas y tu test.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Actividad</b></div><p>Siete visualizaciones guiadas: mi funeral, mi vida; recorrer mis doce \u00E1reas; un d\u00EDa en mi vida so\u00F1ada; mi yo futuro; mi huella; gratitud y visi\u00F3n; mi frase de prop\u00F3sito.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Test</b></div><p>Tu proceso inicial de autoconocimiento: las 12 \u00E1reas de tu vida, tu rueda, reglas prestadas, escribir lo que quieres vivir, crecer y aportar, tu mapa, plan de acci\u00F3n, logros y tu frase de prop\u00F3sito. Se descarga como documento.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Lecciones</b></div><p>Cada lecci\u00F3n incluye introducci\u00F3n, temas desarrollados (pulsa cada uno), ejercicio con ejemplo resuelto, un paso para completar tu test, preguntas de autoconocimiento, tarea, evaluaci\u00F3n y cierre.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Evaluaci\u00F3n</b></div><p><b>Evaluaci\u00F3n final</b>: ").concat(EVF.preguntas.length, " preguntas sobre todas las lecciones.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Ejercicios</b></div><p>Los ").concat(EJS.length, " ejercicios del programa con objetivo, pasos, ejemplo y precauciones.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Biblioteca</b></div><p>Los fundamentos, el uso responsable y la bibliograf\u00EDa.</p></div></div>\n  <div class=\"card\"><h2>Ten en cuenta</h2><ul style=\"margin:0;padding-left:18px;font-size:14px\">\n    <li style=\"margin-bottom:6px\">Es un programa de autoconocimiento y escritura personal, no una terapia.</li>\n    <li style=\"margin-bottom:6px\">Se inspira en ideas divulgadas por Vishen Lakhiani y otros autores, combinadas con investigaci\u00F3n y filosof\u00EDa. No est\u00E1 asociado a Mindvalley.</li>\n    <li style=\"margin-bottom:6px\">Lo que escribes se guarda en tu cuenta y solo lo ves t\u00FA. Es informaci\u00F3n personal.</li>\n    <li>Si al mirar tu vida aparece mucho malestar, habla con alguien de confianza o con un profesional. Ayuda: <b>024</b> (24 h) \u00B7 Tel\u00E9fono de la Esperanza <b>717 003 717</b> \u00B7 emergencias <b>112</b>.</li></ul></div>");
+        return "<div class=\"card mdx\"><h2 style=\"margin-top:0\">Qu\u00E9 es este programa</h2>".concat(BIB.presentacion, "</div>\n  <div class=\"card\"><h2>El Tri\u00E1ngulo del prop\u00F3sito: cinco movimientos</h2><p class=\"sub\">La metodolog\u00EDa propia del programa. Pulsa cada uno para ver en qu\u00E9 se basa.</p>").concat(DIM.map(function (d) { return "<div class=\"res\" style=\"cursor:pointer\" data-ipp-c=\"abrirDim(".concat(d.id, ")\"><div class=\"top\"><b>").concat(d.id, ". ").concat(d.n, "</b></div><p>").concat(d.desc, "</p></div>"); }).join(""), "</div>\n  <div class=\"card\"><h2>Seis m\u00F3dulos, doce lecciones</h2>").concat(ETA.map(function (e) { return "<div class=\"res\" style=\"border-color:".concat(e.col, "\"><div class=\"top\"><b>").concat(e.id, ". ").concat(e.n, "</b></div><p>").concat(e.obj, " <i>").concat(e.transf, "</i> Lecciones ").concat(e.lecs.join(", "), ". <b>Resultado:</b> ").concat(e.resultado, "</p></div>"); }).join(""), "\n    <p class=\"sub\" style=\"margin:10px 0 0\">Cada lecci\u00F3n se completa al escribir el ejercicio (midiendo de 0 a 100 % tu claridad antes y despu\u00E9s), registrar la tarea y aprobar la evaluaci\u00F3n (3 de 4). Mientras avanzas, completas tu test.</p></div>\n  <div class=\"card\"><h2>C\u00F3mo funciona el test</h2><p class=\"sub\">El test es tu proceso inicial de autoconocimiento, en ocho pasos: las 12 \u00E1reas, tu rueda, reglas prestadas, escribir tu vida, tu mapa, plan de acci\u00F3n, logros y evoluci\u00F3n, y tu frase de prop\u00F3sito. En cada una de las 12 \u00E1reas escribes, en este orden:</p>\n    ").concat(PIL.map(function (p) { return "<div class=\"res\" style=\"border-color:".concat(p.col, "\"><div class=\"top\"><b style=\"color:").concat(p.col, "\">").concat(p.n, " \u00B7 ").concat(p.sub, "</b></div><p>").concat(PISTA[p.id], ".</p></div>"); }).join(""), "\n    <div class=\"res\"><div class=\"top\"><b>Cinco criterios de nitidez</b></div><p>").concat(VI.criterios.map(function (c) { return "<b>".concat(c.n, "</b>: ").concat(esc(c.desc)); }).join(" "), " Una frase es n\u00EDtida con 4 de 5.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Rueda, cuadrantes y lectura</b></div><p>Satisfacci\u00F3n e importancia de cada \u00E1rea, de 1 a 10. Prioridad = importancia \u00D7 (10 \u2212 satisfacci\u00F3n). La lectura distingue \u00E1reas plenas, prioritarias, por definir, descuidadas, no prioritarias ahora y en camino, y propone hasta 3 para trabajar.</p></div></div>\n  <div class=\"card\"><h2>C\u00F3mo usar la app</h2>\n    <div class=\"res\"><div class=\"top\"><b>Inicio</b></div><p>Te muestra tu frase de prop\u00F3sito, por d\u00F3nde vas y tu test.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Actividad</b></div><p>Siete visualizaciones guiadas: mi funeral, mi vida; recorrer mis doce \u00E1reas; un d\u00EDa en mi vida so\u00F1ada; mi yo futuro; mi huella; gratitud y visi\u00F3n; mi frase de prop\u00F3sito.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Test</b></div><p>Tu proceso inicial de autoconocimiento: las 12 \u00E1reas de tu vida, tu rueda, reglas prestadas, escribir lo que quieres vivir, crecer y aportar, tu mapa, plan de acci\u00F3n, logros y tu frase de prop\u00F3sito. Se descarga como documento.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Lecciones</b></div><p>Cada lecci\u00F3n incluye introducci\u00F3n, temas desarrollados (pulsa cada uno), ejercicio con ejemplo resuelto, un paso para completar tu test, preguntas de autoconocimiento, tarea, evaluaci\u00F3n y cierre.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Evaluaci\u00F3n</b></div><p><b>Evaluaci\u00F3n final</b>: ").concat(EVF.preguntas.length, " preguntas sobre todas las lecciones.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Ejercicios</b></div><p>Los ").concat(EJS.length, " ejercicios del programa con objetivo, pasos, ejemplo y precauciones.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Biblioteca</b></div><p>Los fundamentos, el uso responsable y la bibliograf\u00EDa.</p></div></div>\n  <div class=\"card\"><h2>Ten en cuenta</h2><ul style=\"margin:0;padding-left:18px;font-size:14px\">\n    <li style=\"margin-bottom:6px\">Es un programa de autoconocimiento y escritura personal, no una terapia.</li>\n    <li style=\"margin-bottom:6px\">Se inspira en ideas divulgadas por Vishen Lakhiani y otros autores, combinadas con investigaci\u00F3n y filosof\u00EDa. No est\u00E1 asociado a Mindvalley.</li>\n    <li style=\"margin-bottom:6px\">Lo que escribes se guarda en tu cuenta y solo lo ves t\u00FA. Es informaci\u00F3n personal.</li>\n    <li>Si al mirar tu vida aparece mucho malestar, habla con alguien de confianza o con un profesional. Ayuda: <b>024</b> (24 h) \u00B7 Tel\u00E9fono de la Esperanza <b>717 003 717</b> \u00B7 emergencias <b>112</b>.</li></ul></div>");
     }
     /* ============ 9. VISTA: EVALUACIÓN (Mi recorrido · Evaluación final) ============ */
     var evTab = "evo", evoForm = false, evoDr = {}, evA = {}, evShow = false;
@@ -24222,9 +24468,9 @@ var IPP = (function () {
         return h + V(R);
     }
     /* ---- 1. Mi rueda ---- */
-    var escDim = function (k, sel, fn) { var A = VI.anclas[k]; return "<div class=\"s10 sm\" style=\"grid-template-columns:repeat(10,1fr)\">".concat(Array.from({ length: 10 }, function (_, i) { var v = i + 1, good = k === "S" ? v : 5; return "<button type=\"button\" title=\"".concat(esc(A[v]), "\" class=\"").concat(sel === v ? "on" : "", "\" style=\"").concat(sel === v ? "background:".concat(k === "I" ? "var(--violet)" : good >= 7 ? "var(--accent)" : good >= 4 ? "var(--gold)" : "var(--red)") : "", "\" data-ipp-c=\"").concat(fn, "(").concat(v, ")\">").concat(v, "</button>"); }).join(""), "</div>").concat(sel != null ? "<p class=\"msg\" style=\"margin:2px 0 6px\"><b>".concat(sel, ":</b> ").concat(A[sel], "</p>") : "<div class=\"s10lbl\"><span>1 \u00B7 ".concat(esc(A[1]), "</span><span>10 \u00B7 ").concat(esc(A[10]), "</span></div>")); };
+    var escDim = function (k, sel, fn) { return ippCounter(k, sel, fn); };
     function vRueda(R) {
-        var h = "<div class=\"card\"><div class=\"step\">Paso 1 \u00B7 Mi rueda de la vida</div><p class=\"msg\" style=\"margin:4px 0 0\">Punt\u00FAa de 1 a 10 cada \u00E1rea: <b>satisfacci\u00F3n</b>, c\u00F3mo est\u00E1 hoy, e <b>importancia</b>, cu\u00E1nto quieres que mejore ahora. Punt\u00FAa como est\u00E1s, no como crees que deber\u00EDas estar.</p></div>";
+        var h = "<div class=\"card\"><div class=\"step\">Paso 1 \u00B7 Mi rueda de la vida</div><p class=\"msg\" style=\"margin:4px 0 0\">Punt\u00FAa de 0 a 100 % cada \u00E1rea: <b>satisfacci\u00F3n</b>, c\u00F3mo est\u00E1 hoy, e <b>importancia</b>, cu\u00E1nto quieres que mejore ahora. Punt\u00FAa como est\u00E1s, no como crees que deber\u00EDas estar.</p></div>";
         if (R.rueda)
             h += "<div class=\"card\" style=\"padding:12px 14px\">".concat(ruedaSVG(mem.pv), "<div class=\"legend\" style=\"justify-content:center;font-size:12px;margin-top:6px\"><span><i style=\"background:#b5652a\"></i>Satisfacci\u00F3n</span><span><i style=\"background:#fff;border:2px dashed #6a5a9e\"></i>Importancia</span></div></div>");
         FAMS.forEach(function (fm) {
@@ -24238,7 +24484,7 @@ var IPP = (function () {
         h += "<div class=\"card\"><h3 style=\"margin-top:0\">Guardar la rueda de este mes</h3><p class=\"msg\">Guarda una foto de tu rueda para ver tu evoluci\u00F3n. Se recomienda repetirla cada mes.".concat(mem.pv.hist.length ? " \u00DAltima: ".concat(fd(mem.pv.hist[mem.pv.hist.length - 1].f), ".") : "", "</p><button class=\"btn\" style=\"width:auto\" data-ipp-c=\"guardarMes()\">Guardar mi rueda de hoy</button> <button class=\"btn ghost\" data-ipp-c=\"mSec='mapa';render();ippTop()\">Ver mi mapa</button></div>");
         return h;
     }
-    function setRueda(id, k, v) { var r = mem.pv.rueda[id] = mem.pv.rueda[id] || {}; r[k] = r[k] === v ? null : v; if (r.S == null && r.I == null)
+    function setRueda(id, k, v) { var r = mem.pv.rueda[id] = mem.pv.rueda[id] || {}; r[k] = v; if (r.S == null && r.I == null)
         delete mem.pv.rueda[id]; save(); if (pnlA === id)
         abrirArea(id, true);
     else
@@ -24313,8 +24559,18 @@ var IPP = (function () {
         abrirPanel(formEnt());
     }
     function formEnt() {
+        var h = formEnt0(), d = eDr;
+        if (!d || d.p === "exp") return h;
+        var E = entDe(mem.pv, d.a, "exp");
+        if (!E.length) return h;
+        if (!d.exp || !E.some(function (x) { return x.id === d.exp; })) d.exp = E[0].id;
+        var sel = E.length === 1 ? "<p class=\"msg\" style=\"margin:0 0 6px\"><b>Para la experiencia:</b> \u00AB" + esc(corto(E[0].t, 120)) + "\u00BB</p>"
+            : "<div class=\"ask\">\u00BFPara qu\u00E9 experiencia?</div><select class=\"txt\" data-ipp-h=\"eDr.exp=this.value\">" + E.map(function (x) { return "<option value=\"" + x.id + "\"" + (x.id === d.exp ? " selected" : "") + ">" + esc(corto(x.t, 90)) + "</option>"; }).join("") + "</select>";
+        return h.replace("</h3>", "</h3>" + sel);
+    }
+    function formEnt0() {
         var d = eDr, a = ABY[d.a], P = PBY[d.p], N = nitidez(d), med = detectaMedio(d.t);
-        return "<button class=\"link\" data-ipp-c=\"abrirArea('".concat(d.a, "')\">\u2190 ").concat(a.n, "</button><div class=\"step\" style=\"color:").concat(P.col, ";margin-top:8px\">").concat(P.n, " \u00B7 ").concat(P.sub, "</div><h3>").concat(esc(a[PREG[d.p]]), "</h3>\n    <p class=\"msg\">").concat(PISTA[d.p], ". Escribe en positivo y con tus palabras.</p>\n    <textarea class=\"txt\" id=\"en-t\" placeholder=\"Escribe aqu\u00ED\" data-ipp-i=\"eDr.t=this.value;pintarMedio()\">").concat(esc(d.t), "</textarea>\n    <div id=\"en-med\">").concat(medioHTML(med), "</div>\n    <div class=\"ask\">Al leerla, \u00BFcu\u00E1nto te emociona? (1 a 10)</div>\n    <div class=\"s10 sm\" style=\"grid-template-columns:repeat(10,1fr)\">").concat(Array.from({ length: 10 }, function (_, i) { var v = i + 1; return "<button type=\"button\" class=\"".concat(d.emo === v ? "on" : "", "\" style=\"").concat(d.emo === v ? "background:".concat(v >= 7 ? "var(--accent)" : v >= 4 ? "var(--gold)" : "var(--red)") : "", "\" data-ipp-c=\"setEnt('emo',").concat(v, ")\">").concat(v, "</button>"); }).join(""), "</div>\n    <div class=\"ask\" style=\"margin-top:10px\">Criterios de nitidez</div>\n    ").concat(VI.criterios.map(function (c) { var auto = c.id === "C4", on = N.criterios[c.id]; return "<label style=\"display:flex;gap:8px;align-items:flex-start;font-size:13.5px;margin:6px 0;cursor:".concat(auto ? "default" : "pointer", "\"><input type=\"checkbox\" ").concat(on ? "checked" : "", " ").concat(auto ? "disabled" : "", " data-ipp-h=\"setEnt('").concat(c.id, "')\" style=\"margin-top:3px\"><span><b>").concat(c.n, ".</b> ").concat(esc(c.desc)).concat(auto ? " <i>(se marca sola con una emoci\u00F3n de 7 o m\u00E1s)</i>" : "", "</span></label>"); }).join(""), "\n    <div class=\"res\" style=\"border-color:").concat(N.nitida ? "var(--accent)" : "var(--gold)", "\"><p style=\"margin:0\"><b>").concat(N.n, " de 5 criterios.</b> ").concat(N.nitida ? "Frase nítida." : "Necesita al menos 4 para ser nítida: concrétala o pregúntate «¿para qué?».", "</p></div>\n    ").concat(d.p === "exp" || d.id ? "<label style=\"display:flex;gap:8px;align-items:center;font-size:14px;margin:10px 0\"><input type=\"checkbox\" ".concat(d.logrado ? "checked" : "", " data-ipp-h=\"setEnt('logrado')\"> ").concat(d.p === "exp" ? "Ya la he vivido: marcar como lograda" : "Ya lo he logrado", "</label>") : "", "\n    <div class=\"row\" style=\"gap:8px;margin-top:8px\"><button class=\"btn\" style=\"width:auto\" data-ipp-c=\"guardarEnt()\">Guardar</button>").concat(d.id ? "<button class=\"btn ghost\" data-ipp-c=\"borrarEnt()\">Eliminar</button>" : "", "</div>");
+        return "<button class=\"link\" data-ipp-c=\"abrirArea('".concat(d.a, "')\">\u2190 ").concat(a.n, "</button><div class=\"step\" style=\"color:").concat(P.col, ";margin-top:8px\">").concat(P.n, " \u00B7 ").concat(P.sub, "</div><h3>").concat(esc(a[PREG[d.p]]), "</h3>\n    <p class=\"msg\">").concat(PISTA[d.p], ". Escribe en positivo y con tus palabras.</p>\n    <textarea class=\"txt\" id=\"en-t\" placeholder=\"Escribe aqu\u00ED\" data-ipp-i=\"eDr.t=this.value;pintarMedio()\">").concat(esc(d.t), "</textarea>\n    <div id=\"en-med\">").concat(medioHTML(med), "</div>\n    <div class=\"ask\">Al leerla, \u00BFcu\u00E1nto te emociona? (de 0 a 100 %)</div>\n    <div class=\"s10 sm\" style=\"grid-template-columns:repeat(10,1fr)\">").concat(Array.from({ length: 10 }, function (_, i) { var v = i + 1; return "<button type=\"button\" class=\"".concat(d.emo === v ? "on" : "", "\" style=\"").concat(d.emo === v ? "background:".concat(v >= 7 ? "var(--accent)" : v >= 4 ? "var(--gold)" : "var(--red)") : "", "\" data-ipp-c=\"setEnt('emo',").concat(v, ")\">").concat(v, "</button>"); }).join(""), "</div>\n    <div class=\"ask\" style=\"margin-top:10px\">Criterios de nitidez</div>\n    ").concat(VI.criterios.map(function (c) { var auto = c.id === "C4", on = N.criterios[c.id]; return "<label style=\"display:flex;gap:8px;align-items:flex-start;font-size:13.5px;margin:6px 0;cursor:".concat(auto ? "default" : "pointer", "\"><input type=\"checkbox\" ").concat(on ? "checked" : "", " ").concat(auto ? "disabled" : "", " data-ipp-h=\"setEnt('").concat(c.id, "')\" style=\"margin-top:3px\"><span><b>").concat(c.n, ".</b> ").concat(esc(c.desc)).concat(auto ? " <i>(se marca sola con una emoci\u00F3n de 7 o m\u00E1s)</i>" : "", "</span></label>"); }).join(""), "\n    <div class=\"res\" style=\"border-color:").concat(N.nitida ? "var(--accent)" : "var(--gold)", "\"><p style=\"margin:0\"><b>").concat(N.n, " de 5 criterios.</b> ").concat(N.nitida ? "Frase nítida." : "Necesita al menos 4 para ser nítida: concrétala o pregúntate «¿para qué?».", "</p></div>\n    ").concat(d.p === "exp" || d.id ? "<label style=\"display:flex;gap:8px;align-items:center;font-size:14px;margin:10px 0\"><input type=\"checkbox\" ".concat(d.logrado ? "checked" : "", " data-ipp-h=\"setEnt('logrado')\"> ").concat(d.p === "exp" ? "Ya la he vivido: marcar como lograda" : "Ya lo he logrado", "</label>") : "", "\n    <div class=\"row\" style=\"gap:8px;margin-top:8px\"><button class=\"btn\" style=\"width:auto\" data-ipp-c=\"guardarEnt()\">Guardar</button>").concat(d.id ? "<button class=\"btn ghost\" data-ipp-c=\"borrarEnt()\">Eliminar</button>" : "", "</div>");
     }
     var medioHTML = function (m) { return m.length ? "<div class=\"res\" style=\"border-color:var(--warn);background:#fff7ef;margin-top:4px\"><p style=\"margin:0;font-size:13px\">Aparece \u00AB".concat(esc(m[0]), "\u00BB: puede ser un <b>medio</b>. Preg\u00FAntate \u00AB\u00BFpara qu\u00E9 lo quiero?\u00BB y escribe lo que hay detr\u00E1s.</p></div>") : ""; };
     function pintarMedio() { var el = document.getElementById("en-med"); if (el)
@@ -24350,6 +24606,7 @@ var IPP = (function () {
             d.f = nowISO();
             mem.pv.ent.push(d);
         }
+        d.upd = nowISO();
         save();
         toast(nitidez(d).nitida ? "Guardada · frase nítida" : "Guardada · puedes pulirla después");
         var a = d.a;
@@ -24730,7 +24987,8 @@ var IPP = (function () {
         curL = id;
     } cur = "lecciones"; }
     function openTab(v) { load(); cur = v; }
-    return { page: page, leave: leave, stats: stats, openLesson: openLesson, openTab: openTab };
+    function pv() { load(); return mem.pv; }
+    return { page: page, leave: leave, stats: stats, openLesson: openLesson, openTab: openTab, pv: pv, render: function () { if (document.getElementById("ipp-view")) render(); } };
 })();
 /* ICP › Gratitud: programa «Gratitud» v1.0 (paquete the-value-gratitud, 2026-11-22).
    Contenido en IGR_CATALOG; avance en config/gratitudPrograma. Meditaciones: gratitudIcpMeds(). */
@@ -24826,12 +25084,9 @@ var IGR = (function () {
     var capi = function (t) { return t.charAt(0).toUpperCase() + t.slice(1); };
     /* ============ 4. LÓGICA (funciones puras; ver logica/motor.js) ============ */
     var QUIZ_MIN = 4, OPEN_MIN = 10;
-    function quizEval(l, ans) { var ok = 0; l.quiz.forEach(function (q, i) { var a = ans ? ans[i] : null; if (q.op === null) {
-        if (a && String(a).trim().length >= OPEN_MIN)
-            ok++;
-    }
-    else if (a === q.ok)
-        ok++; }); return { ok: ok, total: l.quiz.length, aprobado: ok >= QUIZ_MIN }; }
+    /* 30 dic: la evaluación solo tiene preguntas de selección múltiple; la abierta (la 5) ya no se muestra ni cuenta.
+       Se aprueba con el 75 % de las que quedan (3 de 4). */
+    function quizEval(l, ans) { var ok = 0, n = 0; l.quiz.forEach(function (q, i) { if (q.op === null) return; n++; if ((ans ? ans[i] : null) === q.ok) ok++; }); return { ok: ok, total: n, aprobado: n > 0 && ok >= Math.ceil(n * 0.75) }; }
     function leccionCompleta(id) { var p = mem.prog[id]; return !!(p && p.fin); }
     function desbloqueada(id) { return id === 1 || leccionCompleta(id - 1); }
     function leccionActual() { return LEC.find(function (l) { return !leccionCompleta(l.id); }) || null; }
@@ -24988,7 +25243,7 @@ var IGR = (function () {
     function vProg() { return curL ? vLec(LEC[curL - 1]) : vListaProg(); }
     function vListaProg() {
         var hechas = LEC.filter(function (l) { return leccionCompleta(l.id); }).length;
-        var h = "<div class=\"card\"><h2>Programa de 12 lecciones</h2><p class=\"sub\">Seis m\u00F3dulos que se recorren en orden: de entender qu\u00E9 es la gratitud a crear tu propia pr\u00E1ctica. Cada lecci\u00F3n se completa al hacer el ejercicio, registrar la tarea y aprobar la evaluaci\u00F3n (4 de 5).</p>\n    <div class=\"prog\"><i style=\"width:".concat(hechas / 12 * 100, "%;background:var(--accent)\"></i></div><p class=\"msg\" style=\"margin:0\">").concat(hechas, " de 12 lecciones completadas</p></div>");
+        var h = "<div class=\"card\"><h2>Programa de 12 lecciones</h2><p class=\"sub\">Seis m\u00F3dulos que se recorren en orden: de entender qu\u00E9 es la gratitud a crear tu propia pr\u00E1ctica. Cada lecci\u00F3n se completa al hacer el ejercicio, registrar la tarea y aprobar la evaluaci\u00F3n (3 de 4).</p>\n    <div class=\"prog\"><i style=\"width:".concat(hechas / 12 * 100, "%;background:var(--accent)\"></i></div><p class=\"msg\" style=\"margin:0\">").concat(hechas, " de 12 lecciones completadas</p></div>");
         ETA.forEach(function (e) {
             h += "<div class=\"card\" style=\"border-left:4px solid ".concat(e.col, "\"><div class=\"step\" style=\"color:").concat(e.col, "\">M\u00F3dulo ").concat(e.id, " \u00B7 ").concat(e.n, "</div><p class=\"msg\">").concat(e.obj, " <b>Resultado:</b> ").concat(e.resultado, ".</p>");
             LEC.filter(function (l) { return l.etapa === e.id; }).forEach(function (l) {
@@ -25022,8 +25277,9 @@ var IGR = (function () {
         h += "<div class=\"card\"><div class=\"step\">Preguntas de autoconocimiento</div><p class=\"msg\">No hay respuestas correctas y puedes saltarte las que quieras. Se guarda solo.</p>".concat(l.reflexion.map(function (q, i) { return "<div class=\"qz\" style=\"border-top:".concat(i ? "1px solid var(--line)" : "0", "\"><b style=\"font-size:14px\">").concat(i + 1, ". ").concat(q, "</b><textarea class=\"txt\" style=\"min-height:56px;margin-top:6px;font-size:14px\" placeholder=\"Tu reflexi\u00F3n (opcional)\" data-igr-i=\"setRefl(").concat(l.id, ",").concat(i, ",this.value)\">").concat(esc(((p.refl || {})[i]) || ""), "</textarea></div>"); }).join(""), "</div>");
         h += "<div class=\"card\"><div class=\"step\">Tarea personal \u00B7 ".concat(l.tarea.dur, "</div><p style=\"font-size:14px;margin:4px 0\">").concat(l.tarea.instr, "</p>\n    <div class=\"ask\">Registra ").concat(l.tarea.registro, "</div>\n    <textarea class=\"txt\" id=\"tk-").concat(l.id, "\" placeholder=\"Qu\u00E9 hiciste, qu\u00E9 descubriste y c\u00F3mo te sentiste\">").concat(esc(p.tarea || ""), "</textarea>\n    <button class=\"btn\" style=\"width:auto\" data-igr-c=\"guardarTarea(").concat(l.id, ")\">").concat(p.tarea ? "Actualizar registro" : "Guardar registro de la tarea", "</button>").concat(p.tareaF ? "<p class=\"msg\" style=\"margin-top:6px\">Registrada el ".concat(fd(p.tareaF), "</p>") : "", "</div>");
         var sh = qShow[l.id], R = quizEval(l, ans);
-        h += "<div class=\"card\"><div class=\"step\">Evaluaci\u00F3n \u00B7 aprueba con 4 de 5</div><p class=\"msg\">Comprueba que has entendido los conceptos. Pulsa una pregunta para ver su descripci\u00F3n.</p>";
+        h += "<div class=\"card\"><div class=\"step\">Evaluaci\u00F3n \u00B7 aprueba con " + Math.ceil(l.quiz.filter(function (q) { return q.op !== null; }).length * 0.75) + " de " + l.quiz.filter(function (q) { return q.op !== null; }).length + "</div><p class=\"msg\">Comprueba que has entendido los conceptos. Pulsa una pregunta para ver su descripci\u00F3n.</p>";
         l.quiz.forEach(function (q, i) {
+            if (q.op === null) return;
             var on = pnlQ && pnlQ[0] === l.id && pnlQ[1] === i;
             h += "<div class=\"qz ".concat(on ? "sel" : "", "\"><button class=\"qt\" data-igr-c=\"abrirPnl(").concat(l.id, ",").concat(i, ")\" title=\"Ver la descripci\u00F3n de la pregunta\">").concat(i + 1, ". ").concat(q.q, "<span class=\"ic\">i</span></button>");
             if (q.op === null)
@@ -25110,11 +25366,11 @@ var IGR = (function () {
         }
         var p = progOf(id);
         if (p.ej0 == null) {
-            toast("Indica antes de 0 a 10 tu gratitud al empezar");
+            toast("Indica antes de 0 a 100 % tu gratitud al empezar");
             return;
         }
         if (p.ej1 == null) {
-            toast("Indica de 0 a 10 tu gratitud al terminar");
+            toast("Indica de 0 a 100 % tu gratitud al terminar");
             return;
         }
         delete ejDr[id];
@@ -25285,7 +25541,7 @@ var IGR = (function () {
     }
     /* ============ 12. VISTA: DESCRIPCIÓN ============ */
     function vComo() {
-        return "<div class=\"card mdx\"><h2 style=\"margin-top:0\">Qu\u00E9 es este programa</h2>".concat(BIB.presentacion, "</div>\n  <div class=\"card\"><h2>La Espiral de la gratitud: cinco movimientos</h2><p class=\"sub\">La metodolog\u00EDa propia del programa. Pulsa cada uno para ver en qu\u00E9 se basa.</p>").concat(DIM.map(function (d) { return "<div class=\"res\" style=\"cursor:pointer\" data-igr-c=\"abrirDim(".concat(d.id, ")\"><div class=\"top\"><b>").concat(d.id, ". ").concat(d.n, "</b></div><p>").concat(d.desc, "</p></div>"); }).join(""), "</div>\n  <div class=\"card\"><h2>Seis m\u00F3dulos, doce lecciones</h2>").concat(ETA.map(function (e) { return "<div class=\"res\" style=\"border-color:".concat(e.col, "\"><div class=\"top\"><b>").concat(e.id, ". ").concat(e.n, "</b></div><p>").concat(e.obj, " <i>").concat(e.transf, "</i> Lecciones ").concat(e.lecs.join(", "), ". <b>Resultado:</b> ").concat(e.resultado, "</p></div>"); }).join(""), "\n    <p class=\"sub\" style=\"margin:10px 0 0\">Cada lecci\u00F3n se completa al escribir el ejercicio (midiendo de 0 a 10 tu gratitud antes y despu\u00E9s), registrar la tarea y aprobar la evaluaci\u00F3n (4 de 5).</p></div>\n  <div class=\"card\"><h2>C\u00F3mo se escribe una gratitud profunda</h2><p class=\"sub\">Tres pasos, en orden:</p>\n    <div class=\"res\" style=\"border-color:#b5652a\"><div class=\"top\"><b style=\"color:#b5652a\">1 \u00B7 A qui\u00E9n o a qu\u00E9</b></div><p>A qui\u00E9n o a qu\u00E9 est\u00E1s agradecido y por qu\u00E9 exactamente.</p></div>\n    <div class=\"res\" style=\"border-color:#6a5a9e\"><div class=\"top\"><b style=\"color:#6a5a9e\">2 \u00B7 Qu\u00E9 cambi\u00F3</b></div><p>Qu\u00E9 cambi\u00F3 en tu vida gracias a ello.</p></div>\n    <div class=\"res\" style=\"border-color:#2f6f62\"><div class=\"top\"><b style=\"color:#2f6f62\">3 \u00B7 C\u00F3mo lo expreso o devuelvo</b></div><p>Una de las 8 formas (carta, visita, mensaje, decirlo, reconocerlo ante otros, un gesto, devolverlo a otra persona o cuidarlo mejor) y qu\u00E9 har\u00E1s en concreto.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Cinco criterios de nitidez</b></div><p>").concat(GR.criterios.map(function (c) { return "<b>".concat(c.n, "</b>: ").concat(esc(c.desc)); }).join(" "), " Una gratitud es n\u00EDtida con 4 de 5.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Fuentes, cuadrantes y lectura</b></div><p>Cu\u00E1nto notas y cu\u00E1nto expresas en cada una de las 12 fuentes, de 1 a 10. La lectura distingue gratitudes vivas, dadas por hecho, calladas, por cortes\u00EDa, con herida y en camino, y propone hasta 3 fuentes para trabajar.</p></div></div>\n  <div class=\"card\"><h2>C\u00F3mo usar la app</h2>\n    <div class=\"res\"><div class=\"top\"><b>Inicio</b></div><p>Por d\u00F3nde vas en el programa y accesos directos a cada secci\u00F3n.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Meditaciones</b></div><p>Cuatro meditaciones guiadas: reconocer y agradecer lo que tengo; agradecer qui\u00E9n soy y mi camino; encontrar gratitud en las experiencias de la vida; vivir desde la gratitud y compartirla.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Test</b></div><p>Autoobservaci\u00F3n de los cinco movimientos con historial. Hazlo al empezar y rep\u00EDtelo al terminar.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Lecciones</b></div><p>Cada lecci\u00F3n incluye introducci\u00F3n, temas desarrollados (pulsa cada uno), ejercicio con ejemplo resuelto, preguntas de autoconocimiento, tarea, evaluaci\u00F3n y cierre.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Evaluaci\u00F3n</b></div><p><b>Evaluaci\u00F3n final</b>: ").concat(EVF.preguntas.length, " preguntas sobre todas las lecciones.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Ejercicios</b></div><p>Los ").concat(EJS.length, " ejercicios del programa con objetivo, pasos, ejemplo y precauciones.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Biblioteca</b></div><p><b>Las 12 fuentes</b> y las 8 formas de expresar, los fundamentos, el uso responsable y la bibliograf\u00EDa. Tu registro diario de gratitud est\u00E1 en <b>Tareas diarias \u203A Gratitud</b>.</p></div></div>\n  <div class=\"card\"><h2>Ten en cuenta</h2><ul style=\"margin:0;padding-left:18px;font-size:14px\">\n    <li style=\"margin-bottom:6px\">Es un programa de autoconocimiento, no una terapia. La gratitud no sustituye el tratamiento de la depresi\u00F3n o la ansiedad.</li>\n    <li style=\"margin-bottom:6px\">No hace falta agradecer un da\u00F1o ni callar una queja justa. Una fuente que tambi\u00E9n duele se marca y no se fuerza.</li>\n    <li style=\"margin-bottom:6px\">Lo que escribes se guarda en tu cuenta y solo lo ves t\u00FA. Es informaci\u00F3n personal.</li>\n    <li>Si aparece mucho malestar, habla con alguien de confianza o con un profesional. Ayuda: <b>024</b> (24 h) \u00B7 Tel\u00E9fono de la Esperanza <b>717 003 717</b> \u00B7 <b>016</b> \u00B7 emergencias <b>112</b>.</li></ul></div>");
+        return "<div class=\"card mdx\"><h2 style=\"margin-top:0\">Qu\u00E9 es este programa</h2>".concat(BIB.presentacion, "</div>\n  <div class=\"card\"><h2>La Espiral de la gratitud: cinco movimientos</h2><p class=\"sub\">La metodolog\u00EDa propia del programa. Pulsa cada uno para ver en qu\u00E9 se basa.</p>").concat(DIM.map(function (d) { return "<div class=\"res\" style=\"cursor:pointer\" data-igr-c=\"abrirDim(".concat(d.id, ")\"><div class=\"top\"><b>").concat(d.id, ". ").concat(d.n, "</b></div><p>").concat(d.desc, "</p></div>"); }).join(""), "</div>\n  <div class=\"card\"><h2>Seis m\u00F3dulos, doce lecciones</h2>").concat(ETA.map(function (e) { return "<div class=\"res\" style=\"border-color:".concat(e.col, "\"><div class=\"top\"><b>").concat(e.id, ". ").concat(e.n, "</b></div><p>").concat(e.obj, " <i>").concat(e.transf, "</i> Lecciones ").concat(e.lecs.join(", "), ". <b>Resultado:</b> ").concat(e.resultado, "</p></div>"); }).join(""), "\n    <p class=\"sub\" style=\"margin:10px 0 0\">Cada lecci\u00F3n se completa al escribir el ejercicio (midiendo de 0 a 100 % tu gratitud antes y despu\u00E9s), registrar la tarea y aprobar la evaluaci\u00F3n (3 de 4).</p></div>\n  <div class=\"card\"><h2>C\u00F3mo se escribe una gratitud profunda</h2><p class=\"sub\">Tres pasos, en orden:</p>\n    <div class=\"res\" style=\"border-color:#b5652a\"><div class=\"top\"><b style=\"color:#b5652a\">1 \u00B7 A qui\u00E9n o a qu\u00E9</b></div><p>A qui\u00E9n o a qu\u00E9 est\u00E1s agradecido y por qu\u00E9 exactamente.</p></div>\n    <div class=\"res\" style=\"border-color:#6a5a9e\"><div class=\"top\"><b style=\"color:#6a5a9e\">2 \u00B7 Qu\u00E9 cambi\u00F3</b></div><p>Qu\u00E9 cambi\u00F3 en tu vida gracias a ello.</p></div>\n    <div class=\"res\" style=\"border-color:#2f6f62\"><div class=\"top\"><b style=\"color:#2f6f62\">3 \u00B7 C\u00F3mo lo expreso o devuelvo</b></div><p>Una de las 8 formas (carta, visita, mensaje, decirlo, reconocerlo ante otros, un gesto, devolverlo a otra persona o cuidarlo mejor) y qu\u00E9 har\u00E1s en concreto.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Cinco criterios de nitidez</b></div><p>").concat(GR.criterios.map(function (c) { return "<b>".concat(c.n, "</b>: ").concat(esc(c.desc)); }).join(" "), " Una gratitud es n\u00EDtida con 4 de 5.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Fuentes, cuadrantes y lectura</b></div><p>Cu\u00E1nto notas y cu\u00E1nto expresas en cada una de las 12 fuentes, de 1 a 10. La lectura distingue gratitudes vivas, dadas por hecho, calladas, por cortes\u00EDa, con herida y en camino, y propone hasta 3 fuentes para trabajar.</p></div></div>\n  <div class=\"card\"><h2>C\u00F3mo usar la app</h2>\n    <div class=\"res\"><div class=\"top\"><b>Inicio</b></div><p>Por d\u00F3nde vas en el programa y accesos directos a cada secci\u00F3n.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Meditaciones</b></div><p>Cuatro meditaciones guiadas: reconocer y agradecer lo que tengo; agradecer qui\u00E9n soy y mi camino; encontrar gratitud en las experiencias de la vida; vivir desde la gratitud y compartirla.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Test</b></div><p>Autoobservaci\u00F3n de los cinco movimientos con historial. Hazlo al empezar y rep\u00EDtelo al terminar.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Lecciones</b></div><p>Cada lecci\u00F3n incluye introducci\u00F3n, temas desarrollados (pulsa cada uno), ejercicio con ejemplo resuelto, preguntas de autoconocimiento, tarea, evaluaci\u00F3n y cierre.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Evaluaci\u00F3n</b></div><p><b>Evaluaci\u00F3n final</b>: ").concat(EVF.preguntas.length, " preguntas sobre todas las lecciones.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Ejercicios</b></div><p>Los ").concat(EJS.length, " ejercicios del programa con objetivo, pasos, ejemplo y precauciones.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Biblioteca</b></div><p><b>Las 12 fuentes</b> y las 8 formas de expresar, los fundamentos, el uso responsable y la bibliograf\u00EDa. Tu registro diario de gratitud est\u00E1 en <b>Tareas diarias \u203A Gratitud</b>.</p></div></div>\n  <div class=\"card\"><h2>Ten en cuenta</h2><ul style=\"margin:0;padding-left:18px;font-size:14px\">\n    <li style=\"margin-bottom:6px\">Es un programa de autoconocimiento, no una terapia. La gratitud no sustituye el tratamiento de la depresi\u00F3n o la ansiedad.</li>\n    <li style=\"margin-bottom:6px\">No hace falta agradecer un da\u00F1o ni callar una queja justa. Una fuente que tambi\u00E9n duele se marca y no se fuerza.</li>\n    <li style=\"margin-bottom:6px\">Lo que escribes se guarda en tu cuenta y solo lo ves t\u00FA. Es informaci\u00F3n personal.</li>\n    <li>Si aparece mucho malestar, habla con alguien de confianza o con un profesional. Ayuda: <b>024</b> (24 h) \u00B7 Tel\u00E9fono de la Esperanza <b>717 003 717</b> \u00B7 <b>016</b> \u00B7 emergencias <b>112</b>.</li></ul></div>");
     }
     /* ============ 9. VISTA: EVALUACIÓN (Mi recorrido · Evaluación final) ============ */
     var evTab = "evo", evoForm = false, evoDr = {}, evA = {}, evShow = false;
@@ -26086,12 +26342,9 @@ var IAB = (function () {
     var capi = function (t) { return t.charAt(0).toUpperCase() + t.slice(1); };
     /* ============ 4. LÓGICA (funciones puras; ver logica/motor.js) ============ */
     var QUIZ_MIN = 4, OPEN_MIN = 10;
-    function quizEval(l, ans) { var ok = 0; l.quiz.forEach(function (q, i) { var a = ans ? ans[i] : null; if (q.op === null) {
-        if (a && String(a).trim().length >= OPEN_MIN)
-            ok++;
-    }
-    else if (a === q.ok)
-        ok++; }); return { ok: ok, total: l.quiz.length, aprobado: ok >= QUIZ_MIN }; }
+    /* 30 dic: la evaluación solo tiene preguntas de selección múltiple; la abierta (la 5) ya no se muestra ni cuenta.
+       Se aprueba con el 75 % de las que quedan (3 de 4). */
+    function quizEval(l, ans) { var ok = 0, n = 0; l.quiz.forEach(function (q, i) { if (q.op === null) return; n++; if ((ans ? ans[i] : null) === q.ok) ok++; }); return { ok: ok, total: n, aprobado: n > 0 && ok >= Math.ceil(n * 0.75) }; }
     function leccionCompleta(id) { var p = mem.prog[id]; return !!(p && p.fin); }
     function desbloqueada(id) { return id === 1 || leccionCompleta(id - 1); }
     function leccionActual() { return LEC.find(function (l) { return !leccionCompleta(l.id); }) || null; }
@@ -26251,7 +26504,7 @@ var IAB = (function () {
     function vProg() { return curL ? vLec(LEC[curL - 1]) : vListaProg(); }
     function vListaProg() {
         var hechas = LEC.filter(function (l) { return leccionCompleta(l.id); }).length;
-        var h = "<div class=\"card\"><h2>Programa de 12 lecciones</h2><p class=\"sub\">Seis m\u00F3dulos que se recorren en orden: de entender la mente de escasez a crear tu plan de abundancia. Cada lecci\u00F3n se completa al hacer el ejercicio, registrar la tarea y aprobar la evaluaci\u00F3n (4 de 5).</p>\n    <div class=\"prog\"><i style=\"width:".concat(hechas / 12 * 100, "%;background:var(--accent)\"></i></div><p class=\"msg\" style=\"margin:0\">").concat(hechas, " de 12 lecciones completadas</p></div>");
+        var h = "<div class=\"card\"><h2>Programa de 12 lecciones</h2><p class=\"sub\">Seis m\u00F3dulos que se recorren en orden: de entender la mente de escasez a crear tu plan de abundancia. Cada lecci\u00F3n se completa al hacer el ejercicio, registrar la tarea y aprobar la evaluaci\u00F3n (3 de 4).</p>\n    <div class=\"prog\"><i style=\"width:".concat(hechas / 12 * 100, "%;background:var(--accent)\"></i></div><p class=\"msg\" style=\"margin:0\">").concat(hechas, " de 12 lecciones completadas</p></div>");
         ETA.forEach(function (e) {
             h += "<div class=\"card\" style=\"border-left:4px solid ".concat(e.col, "\"><div class=\"step\" style=\"color:").concat(e.col, "\">M\u00F3dulo ").concat(e.id, " \u00B7 ").concat(e.n, "</div><p class=\"msg\">").concat(e.obj, " <b>Resultado:</b> ").concat(e.resultado, ".</p>");
             LEC.filter(function (l) { return l.etapa === e.id; }).forEach(function (l) {
@@ -26285,8 +26538,9 @@ var IAB = (function () {
         h += "<div class=\"card\"><div class=\"step\">Preguntas de autoconocimiento</div><p class=\"msg\">No hay respuestas correctas y puedes saltarte las que quieras. Se guarda solo.</p>".concat(l.reflexion.map(function (q, i) { return "<div class=\"qz\" style=\"border-top:".concat(i ? "1px solid var(--line)" : "0", "\"><b style=\"font-size:14px\">").concat(i + 1, ". ").concat(q, "</b><textarea class=\"txt\" style=\"min-height:56px;margin-top:6px;font-size:14px\" placeholder=\"Tu reflexi\u00F3n (opcional)\" data-iab-i=\"setRefl(").concat(l.id, ",").concat(i, ",this.value)\">").concat(esc(((p.refl || {})[i]) || ""), "</textarea></div>"); }).join(""), "</div>");
         h += "<div class=\"card\"><div class=\"step\">Tarea personal \u00B7 ".concat(l.tarea.dur, "</div><p style=\"font-size:14px;margin:4px 0\">").concat(l.tarea.instr, "</p>\n    <div class=\"ask\">Registra ").concat(l.tarea.registro, "</div>\n    <textarea class=\"txt\" id=\"tk-").concat(l.id, "\" placeholder=\"Qu\u00E9 hiciste, qu\u00E9 descubriste y c\u00F3mo te sentiste\">").concat(esc(p.tarea || ""), "</textarea>\n    <button class=\"btn\" style=\"width:auto\" data-iab-c=\"guardarTarea(").concat(l.id, ")\">").concat(p.tarea ? "Actualizar registro" : "Guardar registro de la tarea", "</button>").concat(p.tareaF ? "<p class=\"msg\" style=\"margin-top:6px\">Registrada el ".concat(fd(p.tareaF), "</p>") : "", "</div>");
         var sh = qShow[l.id], R = quizEval(l, ans);
-        h += "<div class=\"card\"><div class=\"step\">Evaluaci\u00F3n \u00B7 aprueba con 4 de 5</div><p class=\"msg\">Comprueba que has entendido los conceptos. Pulsa una pregunta para ver su descripci\u00F3n.</p>";
+        h += "<div class=\"card\"><div class=\"step\">Evaluaci\u00F3n \u00B7 aprueba con " + Math.ceil(l.quiz.filter(function (q) { return q.op !== null; }).length * 0.75) + " de " + l.quiz.filter(function (q) { return q.op !== null; }).length + "</div><p class=\"msg\">Comprueba que has entendido los conceptos. Pulsa una pregunta para ver su descripci\u00F3n.</p>";
         l.quiz.forEach(function (q, i) {
+            if (q.op === null) return;
             var on = pnlQ && pnlQ[0] === l.id && pnlQ[1] === i;
             h += "<div class=\"qz ".concat(on ? "sel" : "", "\"><button class=\"qt\" data-iab-c=\"abrirPnl(").concat(l.id, ",").concat(i, ")\" title=\"Ver la descripci\u00F3n de la pregunta\">").concat(i + 1, ". ").concat(q.q, "<span class=\"ic\">i</span></button>");
             if (q.op === null)
@@ -26373,11 +26627,11 @@ var IAB = (function () {
         }
         var p = progOf(id);
         if (p.ej0 == null) {
-            toast("Indica antes de 0 a 10 tu mirada al empezar");
+            toast("Indica antes de 0 a 100 % tu mirada al empezar");
             return;
         }
         if (p.ej1 == null) {
-            toast("Indica de 0 a 10 tu mirada al terminar");
+            toast("Indica de 0 a 100 % tu mirada al terminar");
             return;
         }
         delete ejDr[id];
@@ -26545,7 +26799,7 @@ var IAB = (function () {
     }
     /* ============ 12. VISTA: DESCRIPCIÓN ============ */
     function vComo() {
-        return "<div class=\"card mdx\"><h2 style=\"margin-top:0\">Qu\u00E9 es este programa</h2>".concat(BIB.presentacion, "</div>\n  <div class=\"card\"><h2>El C\u00EDrculo de la abundancia: cinco movimientos</h2><p class=\"sub\">La metodolog\u00EDa propia del programa. Pulsa cada uno para ver en qu\u00E9 se basa.</p>").concat(DIM.map(function (d) { return "<div class=\"res\" style=\"cursor:pointer\" data-iab-c=\"abrirDim(".concat(d.id, ")\"><div class=\"top\"><b>").concat(d.id, ". ").concat(d.n, "</b></div><p>").concat(d.desc, "</p></div>"); }).join(""), "</div>\n  <div class=\"card\"><h2>Seis m\u00F3dulos, doce lecciones</h2>").concat(ETA.map(function (e) { return "<div class=\"res\" style=\"border-color:".concat(e.col, "\"><div class=\"top\"><b>").concat(e.id, ". ").concat(e.n, "</b></div><p>").concat(e.obj, " <i>").concat(e.transf, "</i> Lecciones ").concat(e.lecs.join(", "), ". <b>Resultado:</b> ").concat(e.resultado, "</p></div>"); }).join(""), "\n    <p class=\"sub\" style=\"margin:10px 0 0\">Cada lecci\u00F3n se completa al escribir el ejercicio (midiendo de 0 a 10 tu mirada antes y despu\u00E9s), registrar la tarea y aprobar la evaluaci\u00F3n (4 de 5).</p></div>\n  <div class=\"card\"><h2>C\u00F3mo se escribe un cambio de creencia</h2><p class=\"sub\">Tres pasos, en orden:</p>\n    <div class=\"res\" style=\"border-color:#a94436\"><div class=\"top\"><b style=\"color:#a94436\">1 \u00B7 D\u00F3nde siento escasez</b></div><p>El \u00E1mbito, la situaci\u00F3n y lo que te dices.</p></div>\n    <div class=\"res\" style=\"border-color:#a8842c\"><div class=\"top\"><b style=\"color:#a8842c\">2 \u00B7 Qu\u00E9 s\u00ED tengo y qu\u00E9 puedo crear</b></div><p>Tus recursos y una mirada alternativa realista.</p></div>\n    <div class=\"res\" style=\"border-color:#2f6f62\"><div class=\"top\"><b style=\"color:#2f6f62\">3 \u00B7 Qu\u00E9 voy a hacer</b></div><p>Una de las 8 acciones de abundancia (compartir, colaborar, celebrar, invertir en crecer, pedir ayuda, crear valor, agradecer o dar) y un paso concreto.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Cinco criterios de nitidez</b></div><p>").concat(AB.criterios.map(function (c) { return "<b>".concat(c.n, "</b>: ").concat(esc(c.desc)); }).join(" "), " Un cambio es n\u00EDtido con 4 de 5.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>\u00C1mbitos, cuadrantes y lectura</b></div><p>Tu mirada y tu acci\u00F3n en cada uno de los 12 \u00E1mbitos, de 1 a 10. La lectura distingue abundancia, escasez fuerte, falta actuar, falta creer, necesidad real y en camino, y propone hasta 3 \u00E1mbitos para trabajar.</p></div></div>\n  <div class=\"card\"><h2>C\u00F3mo usar la app</h2>\n    <div class=\"res\"><div class=\"top\"><b>Inicio</b></div><p>Por d\u00F3nde vas en el programa y accesos directos a cada secci\u00F3n.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Meditaciones</b></div><p>Cuatro meditaciones guiadas: mi mente est\u00E1 llena de posibilidades; dise\u00F1ando la vida que quiero vivir; transformando mis deseos en realidad; la abundancia tambi\u00E9n est\u00E1 en mi capacidad de responder.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Test</b></div><p>Autoobservaci\u00F3n de los cinco movimientos con historial. Hazlo al empezar y rep\u00EDtelo al terminar.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Lecciones</b></div><p>Cada lecci\u00F3n incluye introducci\u00F3n, temas desarrollados (pulsa cada uno), ejercicio con ejemplo resuelto, preguntas de autoconocimiento, tarea, evaluaci\u00F3n y cierre.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Evaluaci\u00F3n</b></div><p><b>Evaluaci\u00F3n final</b>: ").concat(EVF.preguntas.length, " preguntas sobre todas las lecciones.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Ejercicios</b></div><p>Los ").concat(EJS.length, " ejercicios del programa con objetivo, pasos, ejemplo y precauciones.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Biblioteca</b></div><p><b>Los 12 \u00E1mbitos</b> y las 12 acciones, los fundamentos, el uso responsable y la bibliograf\u00EDa. Tu registro diario de abundancia est\u00E1 en <b>Tareas diarias \u203A Abundancia</b>.</p></div></div>\n  <div class=\"card\"><h2>Ten en cuenta</h2><ul style=\"margin:0;padding-left:18px;font-size:14px\">\n    <li style=\"margin-bottom:6px\">Abundancia no es magia: el programa descarta la ley de la atracci\u00F3n. Pensar distinto ayuda a decidir y actuar mejor.</li>\n    <li style=\"margin-bottom:6px\">Si falta lo necesario, no es un problema de mentalidad: pide orientaci\u00F3n en los servicios sociales, C\u00E1ritas, Cruz Roja o una asesor\u00EDa de deudas.</li>\n    <li style=\"margin-bottom:6px\">No es asesoramiento financiero. Antes de invertir o endeudarte, consulta con un profesional independiente.</li>\n    <li style=\"margin-bottom:6px\">Lo que escribes se guarda en tu cuenta y solo lo ves t\u00FA. No escribas n\u00FAmeros de cuenta ni claves.</li>\n    <li>Si aparece mucho malestar: <b>024</b> (24 h) \u00B7 Tel\u00E9fono de la Esperanza <b>717 003 717</b> \u00B7 emergencias <b>112</b>.</li></ul></div>");
+        return "<div class=\"card mdx\"><h2 style=\"margin-top:0\">Qu\u00E9 es este programa</h2>".concat(BIB.presentacion, "</div>\n  <div class=\"card\"><h2>El C\u00EDrculo de la abundancia: cinco movimientos</h2><p class=\"sub\">La metodolog\u00EDa propia del programa. Pulsa cada uno para ver en qu\u00E9 se basa.</p>").concat(DIM.map(function (d) { return "<div class=\"res\" style=\"cursor:pointer\" data-iab-c=\"abrirDim(".concat(d.id, ")\"><div class=\"top\"><b>").concat(d.id, ". ").concat(d.n, "</b></div><p>").concat(d.desc, "</p></div>"); }).join(""), "</div>\n  <div class=\"card\"><h2>Seis m\u00F3dulos, doce lecciones</h2>").concat(ETA.map(function (e) { return "<div class=\"res\" style=\"border-color:".concat(e.col, "\"><div class=\"top\"><b>").concat(e.id, ". ").concat(e.n, "</b></div><p>").concat(e.obj, " <i>").concat(e.transf, "</i> Lecciones ").concat(e.lecs.join(", "), ". <b>Resultado:</b> ").concat(e.resultado, "</p></div>"); }).join(""), "\n    <p class=\"sub\" style=\"margin:10px 0 0\">Cada lecci\u00F3n se completa al escribir el ejercicio (midiendo de 0 a 100 % tu mirada antes y despu\u00E9s), registrar la tarea y aprobar la evaluaci\u00F3n (3 de 4).</p></div>\n  <div class=\"card\"><h2>C\u00F3mo se escribe un cambio de creencia</h2><p class=\"sub\">Tres pasos, en orden:</p>\n    <div class=\"res\" style=\"border-color:#a94436\"><div class=\"top\"><b style=\"color:#a94436\">1 \u00B7 D\u00F3nde siento escasez</b></div><p>El \u00E1mbito, la situaci\u00F3n y lo que te dices.</p></div>\n    <div class=\"res\" style=\"border-color:#a8842c\"><div class=\"top\"><b style=\"color:#a8842c\">2 \u00B7 Qu\u00E9 s\u00ED tengo y qu\u00E9 puedo crear</b></div><p>Tus recursos y una mirada alternativa realista.</p></div>\n    <div class=\"res\" style=\"border-color:#2f6f62\"><div class=\"top\"><b style=\"color:#2f6f62\">3 \u00B7 Qu\u00E9 voy a hacer</b></div><p>Una de las 8 acciones de abundancia (compartir, colaborar, celebrar, invertir en crecer, pedir ayuda, crear valor, agradecer o dar) y un paso concreto.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Cinco criterios de nitidez</b></div><p>").concat(AB.criterios.map(function (c) { return "<b>".concat(c.n, "</b>: ").concat(esc(c.desc)); }).join(" "), " Un cambio es n\u00EDtido con 4 de 5.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>\u00C1mbitos, cuadrantes y lectura</b></div><p>Tu mirada y tu acci\u00F3n en cada uno de los 12 \u00E1mbitos, de 1 a 10. La lectura distingue abundancia, escasez fuerte, falta actuar, falta creer, necesidad real y en camino, y propone hasta 3 \u00E1mbitos para trabajar.</p></div></div>\n  <div class=\"card\"><h2>C\u00F3mo usar la app</h2>\n    <div class=\"res\"><div class=\"top\"><b>Inicio</b></div><p>Por d\u00F3nde vas en el programa y accesos directos a cada secci\u00F3n.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Meditaciones</b></div><p>Cuatro meditaciones guiadas: mi mente est\u00E1 llena de posibilidades; dise\u00F1ando la vida que quiero vivir; transformando mis deseos en realidad; la abundancia tambi\u00E9n est\u00E1 en mi capacidad de responder.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Test</b></div><p>Autoobservaci\u00F3n de los cinco movimientos con historial. Hazlo al empezar y rep\u00EDtelo al terminar.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Lecciones</b></div><p>Cada lecci\u00F3n incluye introducci\u00F3n, temas desarrollados (pulsa cada uno), ejercicio con ejemplo resuelto, preguntas de autoconocimiento, tarea, evaluaci\u00F3n y cierre.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Evaluaci\u00F3n</b></div><p><b>Evaluaci\u00F3n final</b>: ").concat(EVF.preguntas.length, " preguntas sobre todas las lecciones.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Ejercicios</b></div><p>Los ").concat(EJS.length, " ejercicios del programa con objetivo, pasos, ejemplo y precauciones.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Biblioteca</b></div><p><b>Los 12 \u00E1mbitos</b> y las 12 acciones, los fundamentos, el uso responsable y la bibliograf\u00EDa. Tu registro diario de abundancia est\u00E1 en <b>Tareas diarias \u203A Abundancia</b>.</p></div></div>\n  <div class=\"card\"><h2>Ten en cuenta</h2><ul style=\"margin:0;padding-left:18px;font-size:14px\">\n    <li style=\"margin-bottom:6px\">Abundancia no es magia: el programa descarta la ley de la atracci\u00F3n. Pensar distinto ayuda a decidir y actuar mejor.</li>\n    <li style=\"margin-bottom:6px\">Si falta lo necesario, no es un problema de mentalidad: pide orientaci\u00F3n en los servicios sociales, C\u00E1ritas, Cruz Roja o una asesor\u00EDa de deudas.</li>\n    <li style=\"margin-bottom:6px\">No es asesoramiento financiero. Antes de invertir o endeudarte, consulta con un profesional independiente.</li>\n    <li style=\"margin-bottom:6px\">Lo que escribes se guarda en tu cuenta y solo lo ves t\u00FA. No escribas n\u00FAmeros de cuenta ni claves.</li>\n    <li>Si aparece mucho malestar: <b>024</b> (24 h) \u00B7 Tel\u00E9fono de la Esperanza <b>717 003 717</b> \u00B7 emergencias <b>112</b>.</li></ul></div>");
     }
     /* ============ 9. VISTA: EVALUACIÓN (Mi recorrido · Evaluación final) ============ */
     var evTab = "evo", evoForm = false, evoDr = {}, evA = {}, evShow = false;
@@ -27351,12 +27605,9 @@ var IVZ = (function () {
     var capi = function (t) { return t.charAt(0).toUpperCase() + t.slice(1); };
     /* ============ 4. LÓGICA (funciones puras; ver logica/motor.js) ============ */
     var QUIZ_MIN = 4, OPEN_MIN = 10;
-    function quizEval(l, ans) { var ok = 0; l.quiz.forEach(function (q, i) { var a = ans ? ans[i] : null; if (q.op === null) {
-        if (a && String(a).trim().length >= OPEN_MIN)
-            ok++;
-    }
-    else if (a === q.ok)
-        ok++; }); return { ok: ok, total: l.quiz.length, aprobado: ok >= QUIZ_MIN }; }
+    /* 30 dic: la evaluación solo tiene preguntas de selección múltiple; la abierta (la 5) ya no se muestra ni cuenta.
+       Se aprueba con el 75 % de las que quedan (3 de 4). */
+    function quizEval(l, ans) { var ok = 0, n = 0; l.quiz.forEach(function (q, i) { if (q.op === null) return; n++; if ((ans ? ans[i] : null) === q.ok) ok++; }); return { ok: ok, total: n, aprobado: n > 0 && ok >= Math.ceil(n * 0.75) }; }
     function leccionCompleta(id) { var p = mem.prog[id]; return !!(p && p.fin); }
     function desbloqueada(id) { return id === 1 || leccionCompleta(id - 1); }
     function leccionActual() { return LEC.find(function (l) { return !leccionCompleta(l.id); }) || null; }
@@ -27518,7 +27769,7 @@ var IVZ = (function () {
     function vProg() { return curL ? vLec(LEC[curL - 1]) : vListaProg(); }
     function vListaProg() {
         var hechas = LEC.filter(function (l) { return leccionCompleta(l.id); }).length;
-        var h = "<div class=\"card\"><h2>Programa de 12 lecciones</h2><p class=\"sub\">Seis m\u00F3dulos que se recorren en orden: de entender qu\u00E9 es visualizar a crear tu propia pr\u00E1ctica. Cada lecci\u00F3n se completa al hacer el ejercicio, registrar la tarea y aprobar la evaluaci\u00F3n (4 de 5).</p>\n    <div class=\"prog\"><i style=\"width:".concat(hechas / 12 * 100, "%;background:var(--accent)\"></i></div><p class=\"msg\" style=\"margin:0\">").concat(hechas, " de 12 lecciones completadas</p></div>");
+        var h = "<div class=\"card\"><h2>Programa de 12 lecciones</h2><p class=\"sub\">Seis m\u00F3dulos que se recorren en orden: de entender qu\u00E9 es visualizar a crear tu propia pr\u00E1ctica. Cada lecci\u00F3n se completa al hacer el ejercicio, registrar la tarea y aprobar la evaluaci\u00F3n (3 de 4).</p>\n    <div class=\"prog\"><i style=\"width:".concat(hechas / 12 * 100, "%;background:var(--accent)\"></i></div><p class=\"msg\" style=\"margin:0\">").concat(hechas, " de 12 lecciones completadas</p></div>");
         ETA.forEach(function (e) {
             h += "<div class=\"card\" style=\"border-left:4px solid ".concat(e.col, "\"><div class=\"step\" style=\"color:").concat(e.col, "\">M\u00F3dulo ").concat(e.id, " \u00B7 ").concat(e.n, "</div><p class=\"msg\">").concat(e.obj, " <b>Resultado:</b> ").concat(e.resultado, ".</p>");
             LEC.filter(function (l) { return l.etapa === e.id; }).forEach(function (l) {
@@ -27552,8 +27803,9 @@ var IVZ = (function () {
         h += "<div class=\"card\"><div class=\"step\">Preguntas de autoconocimiento</div><p class=\"msg\">No hay respuestas correctas y puedes saltarte las que quieras. Se guarda solo.</p>".concat(l.reflexion.map(function (q, i) { return "<div class=\"qz\" style=\"border-top:".concat(i ? "1px solid var(--line)" : "0", "\"><b style=\"font-size:14px\">").concat(i + 1, ". ").concat(q, "</b><textarea class=\"txt\" style=\"min-height:56px;margin-top:6px;font-size:14px\" placeholder=\"Tu reflexi\u00F3n (opcional)\" data-ivz-i=\"setRefl(").concat(l.id, ",").concat(i, ",this.value)\">").concat(esc(((p.refl || {})[i]) || ""), "</textarea></div>"); }).join(""), "</div>");
         h += "<div class=\"card\"><div class=\"step\">Tarea personal \u00B7 ".concat(l.tarea.dur, "</div><p style=\"font-size:14px;margin:4px 0\">").concat(l.tarea.instr, "</p>\n    <div class=\"ask\">Registra ").concat(l.tarea.registro, "</div>\n    <textarea class=\"txt\" id=\"tk-").concat(l.id, "\" placeholder=\"Qu\u00E9 hiciste, qu\u00E9 descubriste y c\u00F3mo te sentiste\">").concat(esc(p.tarea || ""), "</textarea>\n    <button class=\"btn\" style=\"width:auto\" data-ivz-c=\"guardarTarea(").concat(l.id, ")\">").concat(p.tarea ? "Actualizar registro" : "Guardar registro de la tarea", "</button>").concat(p.tareaF ? "<p class=\"msg\" style=\"margin-top:6px\">Registrada el ".concat(fd(p.tareaF), "</p>") : "", "</div>");
         var sh = qShow[l.id], R = quizEval(l, ans);
-        h += "<div class=\"card\"><div class=\"step\">Evaluaci\u00F3n \u00B7 aprueba con 4 de 5</div><p class=\"msg\">Comprueba que has entendido los conceptos. Pulsa una pregunta para ver su descripci\u00F3n.</p>";
+        h += "<div class=\"card\"><div class=\"step\">Evaluaci\u00F3n \u00B7 aprueba con " + Math.ceil(l.quiz.filter(function (q) { return q.op !== null; }).length * 0.75) + " de " + l.quiz.filter(function (q) { return q.op !== null; }).length + "</div><p class=\"msg\">Comprueba que has entendido los conceptos. Pulsa una pregunta para ver su descripci\u00F3n.</p>";
         l.quiz.forEach(function (q, i) {
+            if (q.op === null) return;
             var on = pnlQ && pnlQ[0] === l.id && pnlQ[1] === i;
             h += "<div class=\"qz ".concat(on ? "sel" : "", "\"><button class=\"qt\" data-ivz-c=\"abrirPnl(").concat(l.id, ",").concat(i, ")\" title=\"Ver la descripci\u00F3n de la pregunta\">").concat(i + 1, ". ").concat(q.q, "<span class=\"ic\">i</span></button>");
             if (q.op === null)
@@ -27640,11 +27892,11 @@ var IVZ = (function () {
         }
         var p = progOf(id);
         if (p.ej0 == null) {
-            toast("Indica antes de 0 a 10 tu claridad al empezar");
+            toast("Indica antes de 0 a 100 % tu claridad al empezar");
             return;
         }
         if (p.ej1 == null) {
-            toast("Indica de 0 a 10 tu claridad al terminar");
+            toast("Indica de 0 a 100 % tu claridad al terminar");
             return;
         }
         delete ejDr[id];
@@ -27815,7 +28067,7 @@ var IVZ = (function () {
     }
     /* ============ 12. VISTA: DESCRIPCIÓN ============ */
     function vComo() {
-        return "<div class=\"card mdx\"><h2 style=\"margin-top:0\">Qu\u00E9 es este programa</h2>".concat(BIB.presentacion, "</div>\n  <div class=\"card\"><h2>El Puente de la visualizaci\u00F3n: cinco movimientos</h2><p class=\"sub\">La metodolog\u00EDa propia del programa. Pulsa cada uno para ver en qu\u00E9 se basa.</p>").concat(DIM.map(function (d) { return "<div class=\"res\" style=\"cursor:pointer\" data-ivz-c=\"abrirDim(".concat(d.id, ")\"><div class=\"top\"><b>").concat(d.id, ". ").concat(d.n, "</b></div><p>").concat(d.desc, "</p></div>"); }).join(""), "</div>\n  <div class=\"card\"><h2>Seis m\u00F3dulos, doce lecciones</h2>").concat(ETA.map(function (e) { return "<div class=\"res\" style=\"border-color:".concat(e.col, "\"><div class=\"top\"><b>").concat(e.id, ". ").concat(e.n, "</b></div><p>").concat(e.obj, " <i>").concat(e.transf, "</i> Lecciones ").concat(e.lecs.join(", "), ". <b>Resultado:</b> ").concat(e.resultado, "</p></div>"); }).join(""), "\n    <p class=\"sub\" style=\"margin:10px 0 0\">Cada lecci\u00F3n se completa al escribir el ejercicio (midiendo de 0 a 10 tu claridad antes y despu\u00E9s), registrar la tarea y aprobar la evaluaci\u00F3n (4 de 5).</p></div>\n  <div class=\"card\"><h2>C\u00F3mo se escribe una visualizaci\u00F3n</h2><p class=\"sub\">Tres pasos, en orden:</p>\n    <div class=\"res\" style=\"border-color:#6a5a9e\"><div class=\"top\"><b style=\"color:#6a5a9e\">1 \u00B7 Lo que visualizo</b></div><p>La escena que deseas, en primera persona y con los sentidos; cu\u00E1nto la deseas y cu\u00E1nto esperas lograrla.</p></div>\n    <div class=\"res\" style=\"border-color:#b5652a\"><div class=\"top\"><b style=\"color:#b5652a\">2 \u00B7 Lo que puede frenarme</b></div><p>El obst\u00E1culo que est\u00E1 en ti: una emoci\u00F3n, un h\u00E1bito o una creencia.</p></div>\n    <div class=\"res\" style=\"border-color:#2f6f62\"><div class=\"top\"><b style=\"color:#2f6f62\">3 \u00B7 Mi plan</b></div><p>\u00ABSi aparece ese obst\u00E1culo, entonces har\u00E9\u2026\u00BB, con un momento concreto.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Cinco criterios de nitidez</b></div><p>").concat(VI.criterios.map(function (c) { return "<b>".concat(c.n, "</b>: ").concat(esc(c.desc)); }).join(" "), " Una visualizaci\u00F3n es n\u00EDtida con 4 de 5.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>T\u00E9cnicas, cuadrantes y lectura</b></div><p>La claridad y la acci\u00F3n de cada una de las 10 t\u00E9cnicas, de 1 a 10. La lectura distingue las que te funcionan, las que est\u00E1n por estrenar, las que se quedan en fantas\u00EDa, las de imagen d\u00E9bil, las que te remueven y las que van en camino, y propone hasta 3 para trabajar.</p></div></div>\n  <div class=\"card\"><h2>C\u00F3mo usar la app</h2>\n    <div class=\"res\"><div class=\"top\"><b>Inicio</b></div><p>Por d\u00F3nde vas en el programa y accesos directos a cada secci\u00F3n.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Meditaciones</b></div><p>Las cuatro meditaciones de Tareas diarias \u203A Visualizaci\u00F3n: mi mente est\u00E1 llena de posibilidades; dise\u00F1ando la vida que quiero vivir; transformando mis deseos en realidad; la abundancia tambi\u00E9n est\u00E1 en mi capacidad de responder.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Test</b></div><p>Autoobservaci\u00F3n de los cinco movimientos con historial. Hazlo al empezar y rep\u00EDtelo al terminar.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Lecciones</b></div><p>Cada lecci\u00F3n incluye introducci\u00F3n, temas desarrollados (pulsa cada uno), ejercicio con ejemplo resuelto, preguntas de autoconocimiento, tarea, evaluaci\u00F3n y cierre.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Evaluaci\u00F3n</b></div><p><b>Evaluaci\u00F3n final</b>: ").concat(EVF.preguntas.length, " preguntas sobre todas las lecciones.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Ejercicios</b></div><p>Los ").concat(EJS.length, " ejercicios del programa con objetivo, pasos, ejemplo y precauciones.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Biblioteca</b></div><p><b>Las 10 t\u00E9cnicas</b>, las visualizaciones guiadas con guion, los fundamentos, el uso responsable y la bibliograf\u00EDa. Tu pr\u00E1ctica diaria est\u00E1 en <b>Tareas diarias \u203A Visualizaci\u00F3n</b>.</p></div></div>\n  <div class=\"card\"><h2>Ten en cuenta</h2><ul style=\"margin:0;padding-left:18px;font-size:14px\">\n    <li style=\"margin-bottom:6px\">Visualizar no es atraer: el programa descarta la ley de la atracci\u00F3n. Imaginar prepara para actuar; no hace que las cosas ocurran solas.</li>\n    <li style=\"margin-bottom:6px\">Si no ves im\u00E1genes, no te pasa nada malo: puedes visualizar con palabras, sonidos o sensaciones.</li>\n    <li style=\"margin-bottom:6px\">Si una imagen te remueve, abre los ojos y vuelve al presente. No es una terapia: si se repite, habla con un profesional.</li>\n    <li style=\"margin-bottom:6px\">Lo que escribes se guarda en tu cuenta y solo lo ves t\u00FA.</li>\n    <li>Si aparece mucho malestar: <b>024</b> (24 h) \u00B7 Tel\u00E9fono de la Esperanza <b>717 003 717</b> \u00B7 emergencias <b>112</b>.</li></ul></div>");
+        return "<div class=\"card mdx\"><h2 style=\"margin-top:0\">Qu\u00E9 es este programa</h2>".concat(BIB.presentacion, "</div>\n  <div class=\"card\"><h2>El Puente de la visualizaci\u00F3n: cinco movimientos</h2><p class=\"sub\">La metodolog\u00EDa propia del programa. Pulsa cada uno para ver en qu\u00E9 se basa.</p>").concat(DIM.map(function (d) { return "<div class=\"res\" style=\"cursor:pointer\" data-ivz-c=\"abrirDim(".concat(d.id, ")\"><div class=\"top\"><b>").concat(d.id, ". ").concat(d.n, "</b></div><p>").concat(d.desc, "</p></div>"); }).join(""), "</div>\n  <div class=\"card\"><h2>Seis m\u00F3dulos, doce lecciones</h2>").concat(ETA.map(function (e) { return "<div class=\"res\" style=\"border-color:".concat(e.col, "\"><div class=\"top\"><b>").concat(e.id, ". ").concat(e.n, "</b></div><p>").concat(e.obj, " <i>").concat(e.transf, "</i> Lecciones ").concat(e.lecs.join(", "), ". <b>Resultado:</b> ").concat(e.resultado, "</p></div>"); }).join(""), "\n    <p class=\"sub\" style=\"margin:10px 0 0\">Cada lecci\u00F3n se completa al escribir el ejercicio (midiendo de 0 a 100 % tu claridad antes y despu\u00E9s), registrar la tarea y aprobar la evaluaci\u00F3n (3 de 4).</p></div>\n  <div class=\"card\"><h2>C\u00F3mo se escribe una visualizaci\u00F3n</h2><p class=\"sub\">Tres pasos, en orden:</p>\n    <div class=\"res\" style=\"border-color:#6a5a9e\"><div class=\"top\"><b style=\"color:#6a5a9e\">1 \u00B7 Lo que visualizo</b></div><p>La escena que deseas, en primera persona y con los sentidos; cu\u00E1nto la deseas y cu\u00E1nto esperas lograrla.</p></div>\n    <div class=\"res\" style=\"border-color:#b5652a\"><div class=\"top\"><b style=\"color:#b5652a\">2 \u00B7 Lo que puede frenarme</b></div><p>El obst\u00E1culo que est\u00E1 en ti: una emoci\u00F3n, un h\u00E1bito o una creencia.</p></div>\n    <div class=\"res\" style=\"border-color:#2f6f62\"><div class=\"top\"><b style=\"color:#2f6f62\">3 \u00B7 Mi plan</b></div><p>\u00ABSi aparece ese obst\u00E1culo, entonces har\u00E9\u2026\u00BB, con un momento concreto.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Cinco criterios de nitidez</b></div><p>").concat(VI.criterios.map(function (c) { return "<b>".concat(c.n, "</b>: ").concat(esc(c.desc)); }).join(" "), " Una visualizaci\u00F3n es n\u00EDtida con 4 de 5.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>T\u00E9cnicas, cuadrantes y lectura</b></div><p>La claridad y la acci\u00F3n de cada una de las 10 t\u00E9cnicas, de 1 a 10. La lectura distingue las que te funcionan, las que est\u00E1n por estrenar, las que se quedan en fantas\u00EDa, las de imagen d\u00E9bil, las que te remueven y las que van en camino, y propone hasta 3 para trabajar.</p></div></div>\n  <div class=\"card\"><h2>C\u00F3mo usar la app</h2>\n    <div class=\"res\"><div class=\"top\"><b>Inicio</b></div><p>Por d\u00F3nde vas en el programa y accesos directos a cada secci\u00F3n.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Meditaciones</b></div><p>Las cuatro meditaciones de Tareas diarias \u203A Visualizaci\u00F3n: mi mente est\u00E1 llena de posibilidades; dise\u00F1ando la vida que quiero vivir; transformando mis deseos en realidad; la abundancia tambi\u00E9n est\u00E1 en mi capacidad de responder.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Test</b></div><p>Autoobservaci\u00F3n de los cinco movimientos con historial. Hazlo al empezar y rep\u00EDtelo al terminar.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Lecciones</b></div><p>Cada lecci\u00F3n incluye introducci\u00F3n, temas desarrollados (pulsa cada uno), ejercicio con ejemplo resuelto, preguntas de autoconocimiento, tarea, evaluaci\u00F3n y cierre.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Evaluaci\u00F3n</b></div><p><b>Evaluaci\u00F3n final</b>: ").concat(EVF.preguntas.length, " preguntas sobre todas las lecciones.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Ejercicios</b></div><p>Los ").concat(EJS.length, " ejercicios del programa con objetivo, pasos, ejemplo y precauciones.</p></div>\n    <div class=\"res\"><div class=\"top\"><b>Biblioteca</b></div><p><b>Las 10 t\u00E9cnicas</b>, las visualizaciones guiadas con guion, los fundamentos, el uso responsable y la bibliograf\u00EDa. Tu pr\u00E1ctica diaria est\u00E1 en <b>Tareas diarias \u203A Visualizaci\u00F3n</b>.</p></div></div>\n  <div class=\"card\"><h2>Ten en cuenta</h2><ul style=\"margin:0;padding-left:18px;font-size:14px\">\n    <li style=\"margin-bottom:6px\">Visualizar no es atraer: el programa descarta la ley de la atracci\u00F3n. Imaginar prepara para actuar; no hace que las cosas ocurran solas.</li>\n    <li style=\"margin-bottom:6px\">Si no ves im\u00E1genes, no te pasa nada malo: puedes visualizar con palabras, sonidos o sensaciones.</li>\n    <li style=\"margin-bottom:6px\">Si una imagen te remueve, abre los ojos y vuelve al presente. No es una terapia: si se repite, habla con un profesional.</li>\n    <li style=\"margin-bottom:6px\">Lo que escribes se guarda en tu cuenta y solo lo ves t\u00FA.</li>\n    <li>Si aparece mucho malestar: <b>024</b> (24 h) \u00B7 Tel\u00E9fono de la Esperanza <b>717 003 717</b> \u00B7 emergencias <b>112</b>.</li></ul></div>");
     }
     /* ============ 9. VISTA: EVALUACIÓN (Mi recorrido · Evaluación final) ============ */
     var evTab = "evo", evoForm = false, evoDr = {}, evA = {}, evShow = false;
@@ -60277,6 +60529,899 @@ renderTopbar = function(){
     if(sep && sep.parentNode) sep.parentNode.insertBefore(b, sep); else menu.appendChild(b);
   }
 };
+/* ==== 30 dic · Propósito conectado: test, Tareas diarias, Creencias, Diario, avisos y niveles ====
+   1. Lo que escribes en el test de ICP Propósito (experiencias, crecimiento, contribución) aparece en el
+      registro de Tareas diarias › Propósito, y lo que escribes allí aparece en el test. Una sola vez.
+   2. Las «reglas prestadas» del test se guardan como creencias propias en Tareas diarias › Creencias.
+   3. Registro: guía por área (vivir, crecer, aportar), «+ Añadir otra» capacidad y «Disciplina».
+   4. Registro diario: eliges una experiencia completa, escalas de 0 a 100 %, marcas de pregunta hecha,
+      aviso al día siguiente («¿lo cumpliste?») y compromisos «Lograda» o «Pendiente».
+   5. Mis áreas y Resultados en 0-100 %; las áreas sin datos dicen «Sin evaluar». Cada experiencia tiene
+      su avance de 0 a 100 % y «Mi plan para lograrla».
+   6. PDF con todo tu recorrido (lección 11 y Mi diario › Anexos) y recordatorio diario de tu frase 7 días.
+   7. Niveles: los EXP grandes de un programa ICP piden práctica acumulada en su Tareas diarias.
+   8. «Tu propósito»: una franja en cada módulo con tu frase, la experiencia en foco y tu perfil. */
+
+/* ---------- 0 · Utilidades ---------- */
+var PG3 = {busy:false, tick:null, obs:null, stripT:null, pdfUrl:null};
+function pg3Ready(){ return !state.db || (!!state.propositoModLoaded && !!state.propositoProgLoaded); }
+function pg3Uid(p){ return p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function pg3Pct(v){ return v==null || isNaN(v) ? "\u2014" : Math.round(v*10)+" %"; }
+function pg3To5(p){ return 1 + Math.round(Math.max(0, Math.min(100, +p||0))/25); }
+function pg3From5(v){ return v==null ? null : Math.round((Math.max(1, Math.min(5, +v))-1)*25); }
+function pg3AreaN(id){ return id && PP_AR[id] ? PP_AR[id].n : "Sin área"; }
+function tvPropGo(view){
+  state.diarioModuleViewBySubtab = state.diarioModuleViewBySubtab || {};
+  state.diarioModuleViewBySubtab["diarioSubtab:proposito"] = view || "inicio";
+  document.body.classList.remove("ipp-pnl-on");
+  tvGo("diario", {diarioSubtab:"proposito"});
+  window.scrollTo(0, 0);
+}
+function tvPropAvance(x){ return x.avance!=null ? Math.max(0, Math.min(100, +x.avance)) : (x.estado===3 ? 100 : x.estado===2 ? 50 : 0); }
+function pg3SetAvance(x, v){
+  v = Math.max(0, Math.min(100, Math.round(+v||0)));
+  var e = v>=100 ? 3 : v>0 ? 2 : 1;
+  if(x.avance!==v) ppLogCh(x, "avance", "cambiado", tvPropAvance(x), v);
+  if(x.estado!==e){ x.estado = e; }
+  x.avance = v;
+}
+function pg3LastCh(x, k){ var L = (x.log||[]).filter(function(l){ return l.campo===k; }); return L.length ? L[L.length-1].f : (x.creado || ""); }
+
+/* ---------- 1 · Test de ICP Propósito ⇄ registro de Tareas diarias ---------- */
+var PG3_K2P = {e:"exp", c:"crec", a:"apor"};
+function pg3Ipp(){
+  var m = state.propositoProg; if(!m || typeof m!=="object") return null;
+  m.pv = m.pv || {}; if(!Array.isArray(m.pv.ent)) m.pv.ent = []; if(!m.pv.reglas || typeof m.pv.reglas!=="object") m.pv.reglas = {};
+  return m;
+}
+function pg3IppPersist(){
+  var m = state.propositoProg; if(!m) return;
+  m.updatedAt = new Date().toISOString(); state.propositoProgLocalAt = Date.now();
+  if(state.db) uDoc("config/propositoPrograma").set(JSON.parse(JSON.stringify(m))).catch(function(x){ console.error("propositoPrograma write failed", x); });
+}
+/* Une los dos registros sin perder nada. Cada casilla enlazada recuerda el último texto común (ipps):
+   si solo cambió un lado, gana ese lado; si cambiaron los dos, gana el cambio más reciente. */
+function tvPropSync(){
+  if(PG3.busy || !pg3Ready()) return false;
+  var I = pg3Ipp(); if(!I) return false;
+  PG3.busy = true;
+  var mem = ppMem(), M = mem.mapa, E = I.pv.ent, chP = false, chI = false;
+  try{
+    var byE = {}; E.forEach(function(e){ if(e && e.id) byE[e.id] = e; });
+    /* a) experiencias del test que aún no están en el registro */
+    E.forEach(function(e){
+      if(!e || e.p!=="exp" || !String(e.t||"").trim()) return;
+      if(M.some(function(y){ return y.ipp && y.ipp.e===e.id; })) return;
+      var x = {id:pg3Uid("x"), e:String(e.t).trim(), c:"", a:"", acc:[], caps:[], area:PP_AR[e.a] ? e.a : null, estado:e.logrado ? 3 : 1, avance:e.logrado ? 100 : 0,
+        creado:e.f || ppNowISO(), log:[], ipp:{e:e.id}, ipps:{e:String(e.t).trim(), l:!!e.logrado}, src:"test"};
+      ppLogCh(x, "e", "creado", null, x.e); M.push(x); chP = true;
+    });
+    /* b) crecimientos y contribuciones del test → su experiencia en el registro */
+    E.forEach(function(e){
+      if(!e || (e.p!=="crec" && e.p!=="apor") || !String(e.t||"").trim()) return;
+      var k = e.p==="crec" ? "c" : "a";
+      if(M.some(function(y){ return y.ipp && y.ipp[k]===e.id; })) return;
+      var cand = M.filter(function(y){ return y.ipp && y.ipp.e && byE[y.ipp.e] && byE[y.ipp.e].a===e.a; }), x = null;
+      if(e.exp) x = cand.filter(function(y){ return y.ipp.e===e.exp; })[0] || null;
+      if(x && x[k] && !x.ipp[k]) x = null;          /* esa experiencia ya tiene texto propio: no se pisa */
+      if(!x && !e.exp) x = cand.filter(function(y){ return !y.ipp[k] && !String(y[k]||"").trim() && (k==="c" || String(y.c||"").trim()); })[0] || null;
+      if(!x) return;
+      if(x.ipp[k] && byE[x.ipp[k]]) return;
+      ppLogCh(x, k, "creado", null, String(e.t).trim()); x[k] = String(e.t).trim(); x.ipp[k] = e.id; x.ipps = x.ipps || {}; x.ipps[k] = x[k]; chP = true;
+    });
+    /* c) casillas enlazadas: mezclar cambios */
+    M.forEach(function(x){
+      if(!x.ipp) return; x.ipps = x.ipps || {};
+      ["e","c","a"].forEach(function(k){
+        var id = x.ipp[k]; if(!id) return;
+        var ent = byE[id];
+        if(!ent){ delete x.ipp[k]; delete x.ipps[k]; chP = true; return; }
+        var pv = String(x[k]||"").trim(), iv = String(ent.t||"").trim(), base = x.ipps[k];
+        if(x.area && ent.a!==x.area){ ent.a = x.area; chI = true; }
+        if(pv===iv){ x.ipps[k] = pv; return; }
+        var tomaTest;
+        if(base!==undefined && pv===base) tomaTest = true;
+        else if(base!==undefined && iv===base) tomaTest = false;
+        else tomaTest = String(ent.upd || ent.f || "") > String(pg3LastCh(x, k));
+        if(tomaTest && iv){ ppLogCh(x, k, pv ? "editado" : "creado", pv || null, iv); x[k] = iv; chP = true; }
+        else if(pv){ ent.t = pv; ent.upd = new Date().toISOString(); chI = true; }
+        x.ipps[k] = String(x[k]||"").trim();
+      });
+      var ee = x.ipp.e && byE[x.ipp.e];
+      if(ee){
+        if(!x.area && PP_AR[ee.a]){ x.area = ee.a; chP = true; }
+        var lI = !!ee.logrado, lP = tvPropAvance(x)>=100, bl = x.ipps.l;
+        if(lI!==lP){
+          if(bl===lP){ pg3SetAvance(x, lI ? 100 : Math.min(90, tvPropAvance(x)) || 0); chP = true; }
+          else { ee.logrado = lP ? new Date().toISOString() : null; ee.upd = new Date().toISOString(); chI = true; }
+        }
+        x.ipps.l = !!ee.logrado;
+      }
+    });
+    /* d) lo escrito en el registro (con área) → test */
+    M.forEach(function(x){
+      if(!x.area || !PP_AR[x.area]) return;
+      x.ipp = x.ipp || {}; x.ipps = x.ipps || {};
+      ["e","c","a"].forEach(function(k){
+        var t = String(x[k]||"").trim();
+        if(x.ipp[k] || !t) return;
+        if(k!=="e" && !x.ipp.e) return;
+        var now = new Date().toISOString();
+        var ent = {id:pg3Uid("en"), a:x.area, p:PG3_K2P[k], t:t, c:{}, emo:null, logrado:(k==="e" && tvPropAvance(x)>=100) ? now : null, f:now, upd:now, src:"registro"};
+        if(k!=="e") ent.exp = x.ipp.e;
+        E.push(ent); byE[ent.id] = ent; x.ipp[k] = ent.id; x.ipps[k] = t; if(k==="e") x.ipps.l = !!ent.logrado;
+        chI = true; chP = true;
+      });
+    });
+    if(chP) ppPersist();
+    if(chI) pg3IppPersist();
+  }catch(err){ console.error("tvPropSync", err); }
+  finally{ PG3.busy = false; }
+  if(chI && typeof IPP!=="undefined" && IPP.render) try{ IPP.render(); }catch(e){}
+  return chP || chI;
+}
+function tvPropExps(){ tvPropSync(); return ppMem().mapa.filter(function(x){ return String(x.e||"").trim(); }); }
+/* Cambia una casilla de una experiencia del registro (desde las lecciones) y la lleva al test. */
+function tvPropSetField(id, k, v){
+  var x = ppFind(id); if(!x) return false;
+  v = String(v==null ? "" : v).trim();
+  if(k==="plan"){ if(x.plan!==v){ ppLogCh(x, "plan", x.plan ? "editado" : "creado", x.plan || null, v); x.plan = v; } }
+  else if(k==="avance") pg3SetAvance(x, v);
+  else if(x[k]!==v){ ppLogCh(x, k, x[k] ? "editado" : "creado", x[k] || null, v); x[k] = v; }
+  ppPersist();
+  return true;
+}
+function tvPropAfterIppSave(){ tvPropSync(); tvPropReglas(); }
+var _pg3PpPersist = ppPersist;
+ppPersist = function(){
+  var r = _pg3PpPersist.apply(this, arguments);
+  if(!PG3.busy) setTimeout(function(){ tvPropSync(); }, 0);
+  return r;
+};
+PP_CAMPO.plan = "Plan"; PP_CAMPO.avance = "Avance";
+PP_TIPO.creado.plan = "escrito"; PP_TIPO.editado.plan = "editado"; PP_TIPO.cambiado.avance = "cambiado";
+
+/* ---------- 2 · Reglas prestadas del test → creencias propias ---------- */
+var PG3_CRE_CAT = {pareja:"amor", amistades:"amor", familia:"amor", comunidad:"sabiduria", salud:"identidad", intelectual:"disciplina", espiritual:"sabiduria", carrera:"mentalidad", habilidades:"disciplina", creativa:"identidad", aventuras:"identidad", entorno:"abundancia"};
+function tvPropReglas(){
+  if(state.db && !(state.creenciasModLoaded && state.propositoProgLoaded)) return;
+  var I = pg3Ipp(); if(!I || typeof crmMem!=="function") return;
+  var m = crmMem(), chC = false, chI = false, R = I.pv.reglas;
+  Object.keys(R).forEach(function(a){
+    var g = R[a] || {}, v = String(g.vieja||"").trim(), n = String(g.nueva||"").trim();
+    var c = m.mis.filter(function(x){ return x.src==="ipp:"+a; })[0];
+    if(!c){
+      if(!v) return;
+      m.mis.push({id:crmUid(), texto:v, cat:PG3_CRE_CAT[a] || "identidad", src:"ipp:"+a, origenTxt:"Test de Propósito · "+pg3AreaN(a), cree0:null, imp:3, nueva:n, nueva0:null, estado:"activa", resp:{}, log:[], created:nowISO(), ipps:{t:v, n:n}});
+      chC = true; return;
+    }
+    c.ipps = c.ipps || {};
+    [["texto","vieja","t"],["nueva","nueva","n"]].forEach(function(f){
+      var cv = String(c[f[0]]||"").trim(), iv = String(g[f[1]]||"").trim(), base = c.ipps[f[2]];
+      if(cv===iv){ c.ipps[f[2]] = cv; return; }
+      if(base!==undefined && iv===base && cv){ g[f[1]] = cv; R[a] = g; chI = true; }
+      else if(iv){ c[f[0]] = iv; chC = true; }
+      c.ipps[f[2]] = String(c[f[0]]||"").trim();
+    });
+  });
+  if(chC) crmPersist();
+  if(chI) pg3IppPersist();
+}
+
+/* ---------- 3 · Registro: capacidades propias y guía por área ---------- */
+PP_CAPDOMS.mias = {n:"Añadidas por ti", col:"#7a6a52"};
+if(!PP_CP.disciplina){
+  var _pg3Dis = {id:"disciplina", d:"tem", n:"Disciplina", def:"Hacer lo que te propusiste aunque no tengas ganas: mantener hábitos, cumplir lo acordado contigo y sostener el esfuerzo en el tiempo."};
+  var _pg3Ix = -1; PP_CAPAS.forEach(function(c, i){ if(c.d==="tem") _pg3Ix = i; });
+  PP_CAPAS.splice(_pg3Ix>=0 ? _pg3Ix+1 : PP_CAPAS.length, 0, _pg3Dis); PP_CP.disciplina = _pg3Dis;
+}
+function pg3CapsRefresh(){
+  var L = ppMem().capsMias = Array.isArray(ppMem().capsMias) ? ppMem().capsMias : [];
+  L.forEach(function(c){ if(c && c.id && !PP_CP[c.id]){ var o = {id:c.id, d:"mias", n:c.n, def:"Capacidad añadida por ti."}; PP_CAPAS.push(o); PP_CP[c.id] = o; } });
+}
+var _pg3CapBox = ppCapBox;
+ppCapBox = function(sel, act){
+  pg3CapsRefresh();
+  var key = act==="capwz" ? "wz" : String(act).replace(/^capr:/, "");
+  var h = _pg3CapBox(sel, act);
+  var add = '<div class="pg3-capadd"><label class="sr-only" for="pg3-capnew-'+key+'">Otra capacidad</label>'+
+    '<input type="text" class="fz-input" id="pg3-capnew-'+key+'" maxlength="40" placeholder="¿No está la que necesitas? Escríbela">'+
+    '<button type="button" class="btn" data-pp="pg3capnew:'+key+'">'+iconSVG('plus',14)+'<span>Añadir otra</span></button></div>';
+  return h.replace(/<\/div>$/, add+'</div>');
+};
+var PG3_DEF = {
+  e:{t:"Experiencias", d:"Qué quieres vivir en cada área de tu vida.", pista:"Qué vivirás, dónde, con quién y cómo te sentirás. Escribe en positivo y con tus palabras."},
+  c:{t:"Crecimiento", d:"Qué necesitas aprender, desarrollar o mejorar para vivir esas experiencias.", pista:"Qué aprenderás o quién serás, para qué experiencia y cómo notarás que avanzas."},
+  a:{t:"Contribución", d:"Qué quieres aportar a los demás a partir de lo vivido y aprendido.", pista:"A quién, qué y cómo: algo elegido por ti y realista."}
+};
+function pg3GuiaAreasHTML(sel){
+  return '<div class="pg3-guia">'+PP_FAM_ORDER.map(function(k){
+    var f = PP_FAMS[k];
+    return '<div class="pg3-fam" style="--fc:'+f.col+'"><span class="pg3-famn">'+esc(f.n)+'</span>'+PP_AREAS.filter(function(a){ return a.f===k; }).map(function(a){
+      var on = sel===a.id;
+      return '<button type="button" class="pg3-area'+(on ? ' is-on' : '')+'" data-pp="pg3area:'+a.id+'" aria-pressed="'+on+'"><b>'+esc(a.n)+'</b><span class="pg3-desc">'+esc(a.desc)+'</span>'+
+        '<span class="pg3-aq"><i>Vivir:</i> '+esc(a.exp)+'</span><span class="pg3-aq"><i>Crecer:</i> '+esc(a.crec)+'</span><span class="pg3-aq"><i>Aportar:</i> '+esc(a.apor)+'</span></button>';
+    }).join('')+'</div>';
+  }).join('')+'</div>';
+}
+ppRegistroHTML = function(){
+  tvPropSync(); pg3CapsRefresh();
+  var U = ppUi(), M = ppMem().mapa;
+  if(!U.ed) U.ed = {id:null, step:0, modo:"nuevo"};
+  var ed = U.ed, x = ed.id ? ppFind(ed.id) : null;
+  if(ed.id && !x){ U.ed = ed = {id:null, step:0, modo:"nuevo"}; }
+  var st = PP_MSTEP[ed.step], arSel = ed.area!==undefined ? ed.area : (x ? x.area : null), A = arSel && PP_AR[arSel] ? PP_AR[arSel] : null;
+  var h = '<section class="card"><h3>El registro de tu propósito</h3><p class="sub">Cada experiencia que quieres vivir te pide <b>crecer</b>, y ese crecimiento te permite <b>aportar</b>. Por eso se escribe en orden, en tres casillas:</p>'+
+    '<div class="pg3-defs">'+["e","c","a"].map(function(k, i){ return '<div class="pg3-def" style="--pc:'+PP_MSTEP[i].col+'"><b>'+(i+1)+'. '+PG3_DEF[k].t+'</b><span>'+PG3_DEF[k].d+'</span></div>'; }).join('')+'</div>'+
+    '<p class="sub pg3-sync">'+iconSVG('refresh',13)+'<span>Lo que escribes en el test de ICP Propósito aparece aquí solo, y lo que escribes aquí aparece en el test. Lo escribes una vez.</span></p></section>';
+  h += '<section class="card pp-wz" style="border-top:4px solid '+st.col+'">'+
+    '<div class="pp-steps">'+PP_MSTEP.map(function(s, i){
+      var hecho = x && x[s.k], act = i===ed.step, ok = ppPasoListo(x, i);
+      return '<span class="pp-step'+(act ? ' is-act' : hecho ? ' is-done' : '')+'" style="'+(act ? 'background:'+s.col+';' : '')+'">'+(hecho && !act ? '\u2713 ' : ok ? '' : '\uD83D\uDD12 ')+(i+1)+'. '+esc(s.n)+'</span>';
+    }).join('')+'</div>';
+  if(ed.step===0){
+    h += '<span class="fz-stepk" style="color:'+st.col+'">'+(!ed.id ? 'Nueva experiencia · ' : '')+'Paso 1 de 3 · Experiencia'+(ed.modo==="editar" ? ' · editando' : '')+'</span>'+
+      '<h3>Elige el área de tu vida</h3><p class="sub">Cada área te propone qué preguntarte para vivir, crecer y aportar. Pulsa la que quieras trabajar.</p>'+pg3GuiaAreasHTML(arSel);
+  } else h += '<span class="fz-stepk" style="color:'+st.col+'">Paso '+(ed.step+1)+' de 3 · '+esc(st.n)+(ed.modo==="editar" ? ' · editando' : '')+(A ? ' · '+esc(A.n) : '')+'</span>';
+  var kQ = st.k, areaQ = A ? A[{e:"exp", c:"crec", a:"apor"}[kQ]] : null;
+  h += '<div class="pg3-ask" style="--pc:'+st.col+'"><span class="pg3-ask-k">'+({e:"Vivir · Experiencias", c:"Crecer · Crecimiento", a:"Aportar · Contribución"}[kQ])+(A ? ' · '+esc(A.n) : '')+'</span>'+
+    '<h3>'+esc(areaQ || st.q)+'</h3><p class="sub">'+esc(areaQ ? PG3_DEF[kQ].pista : st.d)+'</p></div>';
+  if(ed.step>=1) h += '<div class="fz-res" style="border-left-color:'+PP_PCOL.exp+'"><div class="fz-lbl" style="margin-top:0">Experiencia</div><p>'+esc(x.e)+'</p></div>';
+  if(ed.step>=2) h += '<div class="fz-res" style="border-left-color:'+PP_PCOL.crec+';margin-top:8px"><div class="fz-lbl" style="margin-top:0">Crecimiento</div><p>'+esc(x.c)+'</p>'+ppCapTags(x)+'</div>';
+  var val = ed.draft!=null ? ed.draft : (x ? x[st.k] : "");
+  h += '<textarea class="fz-input pp-ta" id="pp-wz" rows="3" placeholder="'+esc(st.hint)+'">'+esc(val || "")+'</textarea>';
+  if(ed.step===0){
+    h += '<input type="hidden" id="pp-wzarea" value="'+esc(arSel || "")+'">'+
+      '<details class="pg3-nit"><summary>Para que sea nítida: 5 criterios</summary><ul>'+
+      '<li><b>Concreta.</b> Se puede ver: dice qué, dónde, con quién o cuándo.</li><li><b>Es un fin.</b> Vale por sí misma; si te preguntas «¿para qué?», la respuesta es «porque me hace sentir vivo».</li>'+
+      '<li><b>Propia.</b> La eliges tú, no es una regla prestada ni lo que otros esperan.</li><li><b>Emociona.</b> Al leerla sientes ganas de vivirla.</li><li><b>En positivo.</b> Dice lo que quieres, no lo que evitas.</li></ul></details>';
+  }
+  if(ed.step===1){
+    h += ppCapBox(ed.caps!=null ? ed.caps : ((x && x.caps) || []), "capwz");
+    if(x && x.c) h += '<p class="fz-q">Acciones concretas (opcional)</p>'+ppAccList(x, "pp-wzacc");
+    else h += '<p class="sub" style="margin-top:10px;">Cuando guardes tu crecimiento podrás añadir acciones concretas.</p>';
+  }
+  h += '<div class="row" style="gap:8px;margin-top:14px;flex-wrap:wrap;"><button type="button" class="btn primary" style="background:'+st.col+';border-color:'+st.col+'" data-pp="paso:0">'+esc(ed.modo==="editar" ? "Guardar cambios" : st.next)+'</button>'+
+    (ed.id ? '<button type="button" class="btn" data-pp="edclose:0">'+(ed.modo==="editar" ? 'Cancelar' : 'Terminar más tarde')+'</button>' : '')+'</div>';
+  if(ed.modo==="nuevo" && ed.step===2) h += '<p class="sub" style="margin-top:8px;">La contribución se habilita solo cuando has definido tu crecimiento.</p>';
+  h += '</section>';
+  if(M.length) h += '<p class="sub" style="text-align:center;">Tus experiencias guardadas están en <button type="button" class="fz-link" data-diario-module-tab="resultados">Biblioteca \u203A Resultados</button>.</p>';
+  return h;
+};
+
+/* ---------- 4 · Registro diario ---------- */
+var PG3_QA = "¿Cuánto te acercó a la vida que quieres?", PG3_QE = "¿Cómo te sentiste haciéndolo?";
+function pg3Completas(){ return ppMem().mapa.filter(function(x){ return String(x.e||"").trim() && String(x.c||"").trim() && String(x.a||"").trim(); }); }
+function pg3Keys(ck){ return (ck.xsel||[]).map(function(id){ return "x_"+id; }).concat(ck.sel||[]); }
+function pg3KeyInfo(key){
+  if(key.indexOf("x_")===0){ var x = ppFind(key.slice(2)); return x ? {exp:x, area:x.area, title:x.e} : null; }
+  return PP_AR[key] ? {exp:null, area:key, title:PP_AR[key].n} : null;
+}
+function corto0(t){ t = String(t||""); return t.length>48 ? t.slice(0, 46)+"…" : t; }
+function pg3Faltan(ck){
+  var out = [];
+  pg3Keys(ck).forEach(function(key){
+    var inf = pg3KeyInfo(key), d = ck.d[key] || {};
+    if(!inf) return;
+    var lab = corto0(inf.title);
+    if(inf.exp && !inf.area && !d.area) out.push([key, "area", "Elige el área de «"+lab+"»"]);
+    if(!d.m) out.push([key, "m", "¿Por qué lo hiciste? en «"+lab+"»"]);
+    if(d.ap==null) out.push([key, "ap", PG3_QA+" en «"+lab+"»"]);
+    if(d.ep==null) out.push([key, "ep", PG3_QE+" en «"+lab+"»"]);
+  });
+  return out;
+}
+function pg3Ok(done){ return done ? '<span class="pg3-ok" aria-label="Respondida">\u2713</span>' : ''; }
+function pg3IntentEstado(l){
+  var i = l.intent; if(!i || !i.t) return null;
+  if(i.v===1) return {k:"ok", t:"Lograda"};
+  if(i.v===3) return {k:"pend", t:"Pendiente"+(i.ret ? " · retomada" : "")};
+  if(i.v===2) return {k:"part", t:"En parte"};
+  return l.date===fzToday() ? {k:"next", t:"Para mañana"} : {k:"none", t:"Sin responder"};
+}
+function pg3IntentCardsHTML(){
+  var hoy = fzToday(), L = ppMem().logs.filter(function(l){ return l.date<hoy && fzDaysAgo(l.date, hoy)<=3 && l.intent && l.intent.t && !l.intent.v; })
+    .sort(function(a, b){ return a.date<b.date ? 1 : -1; });
+  var h = L.map(function(l){
+    var dA = fzDaysAgo(l.date, hoy);
+    return '<section class="card pg3-intent" id="pg3-int-'+l.date+'"><span class="fz-stepk">'+(dA===1 ? 'Ayer' : 'Hace '+dA+' días')+' te propusiste</span><h3>«'+esc(l.intent.t)+'»</h3><p class="sub">¿Lo cumpliste?</p>'+
+      '<div class="fz-pair"><button type="button" class="fz-pair-b" data-pp="pg3ans:'+l.date+':1">Sí, lo cumplí</button><button type="button" class="fz-pair-b" data-pp="pg3ans:'+l.date+':3">No</button></div></section>';
+  }).join('');
+  var P = ppMem().logs.filter(function(l){ return l.intent && l.intent.t && l.intent.v===3 && !l.intent.ret && fzDaysAgo(l.date, hoy)<=3; }).sort(function(a, b){ return a.date<b.date ? 1 : -1; })[0];
+  if(P) h += '<section class="card pg3-intent is-pend"><span class="fz-stepk">Pendiente</span><h3>«'+esc(P.intent.t)+'»</h3><p class="sub">Puedes retomarla para mañana o cambiarla por otra.</p>'+
+    '<div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn primary" data-pp="pg3ret:'+P.date+'">Retomarla mañana</button><button type="button" class="btn" data-pp="pg3chg:'+P.date+'">Cambiarla por otra</button></div></section>';
+  return h;
+}
+function pg3FechaCorta(d){ return String(d).slice(8, 10)+"/"+String(d).slice(5, 7); }
+function pg3CompromisosHTML(){
+  var L = ppMem().logs.filter(function(l){ return l.intent && l.intent.t; }).sort(function(a, b){ return a.date<b.date ? 1 : -1; }).slice(0, 8);
+  if(!L.length) return '';
+  return '<section class="card"><h3>Tus compromisos</h3><p class="sub">Lo que te propusiste para el día siguiente y si lo cumpliste.</p><ul class="pg3-comp">'+L.map(function(l){
+    var e = pg3IntentEstado(l);
+    return '<li><span class="pg3-comp-d">'+pg3FechaCorta(l.date)+'</span><span class="pg3-comp-t">'+esc(l.intent.t)+'</span><span class="pg3-tag is-'+e.k+'">'+e.t+'</span></li>';
+  }).join('')+'</ul></section>';
+}
+ppHoyHTML = function(){
+  tvPropSync();
+  var mem = ppMem(), ck = ppCk(), hoy = fzToday(), todayLog = mem.logs.find(function(l){ return l.date===hoy; });
+  ck.xsel = ck.xsel || []; ck.d = ck.d || {}; ck.sel = ck.sel || [];
+  var h = '<section class="card">'+ppKpisHTML(ppCompute())+'</section>'+pg3IntentCardsHTML();
+  var F = pg3Completas();
+  if(todayLog && !ck.editing){
+    var nm = todayLog.areas.map(function(i){ var x = i.exp ? ppFind(i.exp) : null; return x ? '«'+esc(corto0(x.e))+'»' : esc(PP_AR[i.id] ? emLow(PP_AR[i.id].n) : i.id); }).join(" y ");
+    return h+'<section class="card val-empty fz-done">'+iconSVG('check',30)+'<h3>Registro de hoy completado</h3>'+
+      '<p class="sub">Hoy pusiste tu energía en: '+nm+'.'+(todayLog.intent && todayLog.intent.t ? '<br>Mañana: «'+esc(todayLog.intent.t)+'». Te preguntaremos si lo cumpliste.' : '')+'</p>'+
+      '<div class="row" style="gap:8px;justify-content:center;flex-wrap:wrap;"><button type="button" class="btn primary" data-diario-module-tab="resultados">Ver mis resultados</button><button type="button" class="btn" data-pp="edit:0">Editar</button></div></section>'+pg3CompromisosHTML();
+  }
+  var miss = ck.miss || [], missK = {}; miss.forEach(function(m){ missK[m[0]+":"+m[1]] = 1; });
+  var keys = pg3Keys(ck);
+  h += '<section class="card pg3-step'+(keys.length ? ' is-done' : (missK["_:sel"] ? ' is-miss' : ''))+'"><span class="fz-stepk">Paso 1 de 3 '+pg3Ok(keys.length>0)+'</span><h3>¿A qué dedicaste hoy tu energía?</h3>';
+  if(F.length && !ck.porArea){
+    h += '<p class="sub">Elige una o dos experiencias de tu registro. Aquí salen las que tienen sus tres casillas completas: experiencia, crecimiento y contribución.</p><div class="pg3-xpicks">'+F.map(function(x){
+      var on = ck.xsel.indexOf(x.id)>=0, dis = !on && keys.length>=2;
+      return '<button type="button" class="pg3-xpick'+(on ? ' is-on' : '')+'" data-pp="pg3x:'+x.id+'" aria-pressed="'+on+'"'+(dis ? ' disabled' : '')+'><span>'+esc(x.e)+'</span><em>'+esc(pg3AreaN(x.area))+' · '+tvPropAvance(x)+' %</em></button>';
+    }).join('')+'</div><button type="button" class="fz-link" data-pp="pg3porarea:1">¿Hoy fue otra cosa? Registrar por área</button>';
+  } else {
+    if(!F.length) h += '<div class="val-notice pg3-notice">'+iconSVG('target',18)+'<div><b>Aún no tienes experiencias completas</b><p class="sub">Para registrar tu día eliges una experiencia que ya tenga sus tres casillas. Complétala en «Registro». Mientras tanto, puedes registrar por área.</p><button type="button" class="btn" data-diario-module-tab="registro" style="margin-top:8px;">Ir a Registro</button></div></div>';
+    else h += '<button type="button" class="fz-link" data-pp="pg3porarea:0">Volver a mis experiencias</button>';
+    h += '<p class="sub">Elige una o dos áreas de tu vida donde hiciste algo que importa.</p><label class="fz-search">'+iconSVG('search',15)+'<input type="search" id="pp-q" placeholder="Buscar un área…" value="'+esc(ck.q || "")+'" aria-label="Buscar un área"></label><div id="pp-chips-box">'+ppChipsListHTML()+'</div>';
+  }
+  h += '</section>';
+  if(keys.length){
+    var paso2 = keys.every(function(k){ var d = ck.d[k] || {}, inf = pg3KeyInfo(k); return inf && d.m && d.ap!=null && d.ep!=null && (!inf.exp || inf.area || d.area); });
+    h += '<section class="card pg3-step'+(paso2 ? ' is-done' : '')+'"><span class="fz-stepk">Paso 2 de 3 '+pg3Ok(paso2)+'</span><h3>¿Por qué lo hiciste y cómo te fue?</h3>';
+    keys.forEach(function(key){
+      var inf = pg3KeyInfo(key); if(!inf) return;
+      var d = ck.d[key] || (ck.d[key] = {t:""});
+      var mis = function(q){ return missK[key+":"+q] ? ' is-miss' : ''; };
+      h += '<div class="fz-rate pg3-rate" id="pg3-k-'+key+'"><h4>'+esc(inf.title)+'</h4>'+(inf.exp ? '<p class="pg3-rate-a">'+esc(inf.area ? pg3AreaN(inf.area) : 'Experiencia sin área')+'</p>' : '');
+      if(inf.exp && !inf.area){
+        h += '<div class="pg3-q'+mis("area")+'"><p class="fz-q">¿De qué área es? '+pg3Ok(!!d.area)+'</p><select class="fz-input" data-pg3-area="'+key+'"><option value="">Elige un área</option>'+PP_AREAS.map(function(a){ return '<option value="'+a.id+'"'+(d.area===a.id ? ' selected' : '')+'>'+esc(a.n)+'</option>'; }).join('')+'</select></div>';
+      }
+      h += '<input type="text" class="fz-input" data-pp-t="'+key+'" maxlength="200" placeholder="Qué hiciste, en una frase (opcional)" value="'+esc(d.t || "")+'">'+
+        '<div class="pg3-q'+mis("m")+'"><p class="fz-q">¿Por qué lo hiciste? '+pg3Ok(!!d.m)+'</p><div class="fz-chips">'+PP_MOT.map(function(m){
+          var on = d.m===m.id; return '<button type="button" class="val-fchip fz-chip'+(on ? ' is-on' : '')+(m.tipo==="medio" ? ' is-risk' : '')+'" data-pp="m:'+key+':'+m.id+'" title="'+esc(m.def)+'" aria-pressed="'+on+'">'+esc(m.n)+'</button>';
+        }).join('')+'</div>'+(d.m && PP_MO[d.m].tipo==="medio" ? '<p class="sub" style="margin-top:8px;">Es un medio, no un fin. No pasa nada: pregúntate para qué te sirve.</p>' : '')+'</div>'+
+        '<div class="pg3-q'+mis("ap")+'"><p class="fz-q">'+PG3_QA+' '+pg3Ok(d.ap!=null)+'</p>'+tvPctHTML('data-pg3-pct="ap:'+key+'"', d.ap, 'Nada', 'Muchísimo', PG3_QA)+'</div>'+
+        '<div class="pg3-q'+mis("ep")+'"><p class="fz-q">'+PG3_QE+' '+pg3Ok(d.ep!=null)+'</p>'+tvPctHTML('data-pg3-pct="ep:'+key+'"', d.ep, 'Vacío', 'Pleno', PG3_QE)+'</div></div>';
+    });
+    h += '</section>';
+    var it = String(ck.intent || "").trim();
+    h += '<section class="card pg3-step'+(it ? ' is-done' : '')+'"><span class="fz-stepk">Paso 3 de 3 · opcional '+pg3Ok(!!it)+'</span><h3>¿Qué harás mañana con propósito?</h3><p class="sub">Una sola cosa, pequeña y concreta. Mañana te llegará un aviso para preguntarte si la cumpliste.</p>'+
+      '<input type="text" class="fz-input" id="pp-intent" maxlength="200" placeholder="Ej.: llamar a mi madre sin prisas" value="'+esc(ck.intent || "")+'"></section>';
+    var fl = pg3Faltan(ck);
+    h += '<div class="fz-savebar pg3-savebar"><button type="button" class="btn primary" data-pp="save:0">'+iconSVG('check',15)+'<span>Guardar registro de hoy</span></button>'+
+      (fl.length ? '<span class="sub">'+(miss.length ? '<b>Falta:</b> ' : 'Te queda: ')+esc(fl[0][2])+(fl.length>1 ? ' y '+(fl.length-1)+' más' : '')+'</span>' : '<span class="sub">'+iconSVG('check',13)+' Todo respondido</span>')+'</div>';
+  }
+  return h+pg3CompromisosHTML();
+};
+function pg3Answer(date, v){
+  var mem = ppMem(), l = mem.logs.find(function(y){ return y.date===date; });
+  if(!l || !l.intent) return false;
+  l.intent.v = +v; l.intent.at = nowISO(); ppPersist();
+  tvToast(+v===1 ? "¡Bien hecho! Queda como «Lograda»" : "Queda como «Pendiente». Puedes retomarla mañana o cambiarla.", "ok");
+  return true;
+}
+function pg3Retomar(date, cambiar){
+  var mem = ppMem(), l = mem.logs.find(function(y){ return y.date===date; }); if(!l || !l.intent) return;
+  l.intent.ret = true; var ck = ppCk(), hoy = fzToday(), tl = mem.logs.find(function(y){ return y.date===hoy; });
+  if(cambiar){
+    ppPersist();
+    if(tl){ ppAct("edit", "0"); ck = ppCk(); }
+    ck.intent = ""; tvToast("Escribe la nueva en el paso 3", "ok");
+    setTimeout(function(){ var i = document.getElementById("pp-intent"); if(i){ i.scrollIntoView({behavior:"smooth", block:"center"}); try{ i.focus(); }catch(e){} } }, 160);
+    return;
+  }
+  if(tl){ tl.intent = {t:l.intent.t, v:null, de:date}; ppPersist(); tvToast("La tienes como compromiso para mañana", "ok"); }
+  else { ck.intent = l.intent.t; ppPersist(); tvToast("La tienes en el paso 3. Guarda tu registro de hoy.", "ok"); }
+}
+var _pg3PpAct = ppAct;
+ppAct = function(a, b, c){
+  var ck = ppCk(), U = ppUi(), sel = '[data-pp="'+[a, b, c].filter(function(x){ return x!==undefined; }).join(':')+'"]';
+  switch(a){
+    case "pg3x":
+      ppSyncDraft(); ck.xsel = ck.xsel || []; var i = ck.xsel.indexOf(b);
+      if(i>=0){ ck.xsel.splice(i, 1); delete ck.d["x_"+b]; } else if(pg3Keys(ck).length<2) ck.xsel.push(b);
+      ck.miss = null; return ppRerender(sel);
+    case "pg3porarea": ck.porArea = b==="1"; return ppRerender();
+    case "pg3ans": pg3Answer(b, c); return ppRerender();
+    case "pg3ret": pg3Retomar(b, false); return ppRerender();
+    case "pg3chg": pg3Retomar(b, true); return ppRerender();
+    case "pg3area": ppSyncDraft(); if(U.ed) U.ed.area = U.ed.area===b ? null : b; return ppRerender(sel);
+    case "pg3capnew":
+      ppSyncDraft();
+      var inp = document.getElementById("pg3-capnew-"+b), n = String((inp && inp.value) || "").trim().replace(/\s+/g, " ");
+      if(n.length<3){ tvToast("Escribe el nombre de la capacidad"); return; }
+      var m = ppMem(); m.capsMias = Array.isArray(m.capsMias) ? m.capsMias : [];
+      var ex = PP_CAPAS.filter(function(cp){ return fzNorm(cp.n)===fzNorm(n); })[0], cid0;
+      if(ex) cid0 = ex.id; else { cid0 = "mia_"+Date.now().toString(36); m.capsMias.push({id:cid0, n:n.charAt(0).toUpperCase()+n.slice(1), f:nowISO()}); pg3CapsRefresh(); }
+      if(b==="wz"){ var xx = U.ed && U.ed.id ? ppFind(U.ed.id) : null, cur = (U.ed.caps!=null ? U.ed.caps : ((xx && xx.caps) || [])).slice(); if(cur.indexOf(cid0)<0) cur.push(cid0); U.ed.caps = cur; }
+      else { var x2 = ppFind(b); if(x2 && x2.caps.indexOf(cid0)<0){ x2.caps.push(cid0); ppLogCh(x2, "caps", "añadida", null, cid0); } }
+      ppPersist(); tvToast(ex ? "Ya estaba en la lista: la he marcado" : "Añadida a tu lista. La tendrás también en futuros registros.", "ok");
+      return ppRerender();
+    case "pg3av":
+      var xa = ppFind(b); if(!xa) return; pg3SetAvance(xa, c); ppPersist(); if(+c>=100) tvToast("¡Experiencia lograda!", "ok"); return ppRerender();
+    case "pg3plan":
+      var xp = ppFind(b), ta = document.getElementById("pg3-plan-"+b); if(!xp || !ta) return;
+      tvPropSetField(b, "plan", ta.value); tvToast("Plan guardado", "ok"); return ppRerender();
+    case "edit":
+      _pg3PpAct("edit", b, c);
+      var l = ppMem().logs.find(function(y){ return y.date===fzToday(); }); ck = ppCk();
+      if(l){ ck.xsel = []; ck.sel = []; l.areas.forEach(function(y){
+        var xe = y.exp ? ppFind(y.exp) : null, key = xe ? "x_"+y.exp : y.id;
+        if(xe) ck.xsel.push(y.exp); else ck.sel.push(y.id);
+        ck.d[key] = {t:y.t || "", m:y.m, ap:y.ap!=null ? y.ap : pg3From5(y.a), ep:y.ep!=null ? y.ep : pg3From5(y.e), area:xe && !xe.area ? y.id : undefined};
+      }); }
+      return ppRerender();
+    case "save":
+      var fl = pg3Faltan(ck);
+      if(!pg3Keys(ck).length){ ck.miss = [["_", "sel", ""]]; tvToast("Elige a qué dedicaste hoy tu energía (paso 1)"); return ppRerender(); }
+      if(fl.length){
+        ck.miss = fl; tvToast("Falta: "+fl[0][2]); ppRerender();
+        setTimeout(function(){ var el = document.querySelector(".pg3-q.is-miss, .pg3-step.is-miss"); if(el) el.scrollIntoView({behavior:"smooth", block:"center"}); }, 60);
+        return;
+      }
+      var mem = ppMem(), hoy = fzToday(), prev = mem.logs.find(function(y){ return y.date===hoy; }), t = String(ck.intent || "").trim();
+      var areas = pg3Keys(ck).map(function(key){
+        var inf = pg3KeyInfo(key), d = ck.d[key];
+        if(inf.exp && !inf.area && d.area){ ppLogCh(inf.exp, "area", "cambiado", null, d.area); inf.exp.area = d.area; inf.area = d.area; }
+        var o = {id:inf.area, t:String(d.t || "").trim(), m:d.m, a:pg3To5(d.ap), e:pg3To5(d.ep), ap:Math.round(d.ap), ep:Math.round(d.ep)};
+        if(inf.exp) o.exp = inf.exp.id;
+        return o;
+      });
+      mem.logs = mem.logs.filter(function(y){ return y.date!==hoy; });
+      mem.logs.push({date:hoy, areas:areas, intent:t ? {t:t, v:(prev && prev.intent && prev.intent.t===t) ? prev.intent.v : null} : null});
+      mem.logs.sort(function(p, q){ return p.date<q.date ? -1 : p.date>q.date ? 1 : 0; });
+      ppPersist(); state.ppCk = ppCkNew(); tvToast("Registro guardado", "ok");
+      renderPropositoDiario(); window.scrollTo(0, 0); return;
+    case "tog": case "m": ck.miss = null; break;
+  }
+  return _pg3PpAct.apply(this, arguments);
+};
+var _pg3Wire = wirePropositoMod;
+wirePropositoMod = function(){
+  _pg3Wire.apply(this, arguments);
+  var root = document.querySelector('.pp-page'); if(!root) return;
+  root.querySelectorAll('[data-pg3-pct]').forEach(function(r){
+    var on = function(final){ var p = r.getAttribute('data-pg3-pct').split(':'), ck = ppCk(), key = p.slice(1).join(':'); (ck.d[key] = ck.d[key] || {t:""})[p[0]] = +r.value; if(final){ ck.miss = (ck.miss || []).filter(function(m){ return !(m[0]===key && m[1]===p[0]); }); ppRerender(); } };
+    r.addEventListener('input', function(){ on(false); });
+    r.addEventListener('change', function(){ on(true); });
+  });
+  root.querySelectorAll('[data-pg3-area]').forEach(function(s){ s.addEventListener('change', function(){ var key = s.getAttribute('data-pg3-area'), ck = ppCk(); (ck.d[key] = ck.d[key] || {t:""}).area = s.value || undefined; ppRerender(); }); });
+  root.querySelectorAll('[data-pg3-avr]').forEach(function(r){ r.addEventListener('change', function(){ ppAct("pg3av", r.getAttribute('data-pg3-avr'), r.value); }); });
+  root.querySelectorAll('[data-pg3-planta]').forEach(function(t){ t.addEventListener('input', function(){ var b = t.parentNode.querySelector('[data-pp^="pg3plan:"]'); if(b){ b.disabled = false; b.textContent = "Guardar plan"; } }); });
+};
+
+/* ---------- 5 · Notas en 0-100 %: Mis áreas, índice y Resultados ---------- */
+ppNota = function(it){
+  var m = PP_MO[it.m], pen = (m && m.tipo==="medio") ? PP_P.PEN_MEDIO : 0;
+  if(it.ap!=null && it.ep!=null) return Math.min(10, Math.max(0, (.5*it.ap + .5*it.ep)/10 - pen));
+  return Math.min(10, Math.max(1, .5*fzTo10(it.a) + .5*fzTo10(it.e) - pen));
+};
+/* La nota de cada área sale solo de tus respuestas (media ponderada por lo reciente). Sin datos: «Sin evaluar». */
+var _pg3Compute = ppCompute;
+ppCompute = function(){
+  var R = _pg3Compute.apply(this, arguments), mem = ppMem(), hoy = fzToday(), o = {};
+  PP_AREAS.forEach(function(a){ o[a.id] = {sw:0, sg:0}; });
+  mem.logs.forEach(function(l){ var w = Math.pow(.5, fzDaysAgo(l.date, hoy)/PP_P.HALF); (l.areas||[]).forEach(function(it){ var x = o[it.id]; if(x){ x.sw += w; x.sg += w*ppNota(it); } }); });
+  var H = mem.hist || {};
+  Object.keys(H.scan||{}).forEach(function(id){ var s = PP_SCAN[H.scan[id]]; if(s && s.g && o[id]){ o[id].sw += 1; o[id].sg += s.g; } });
+  (H.moments||[]).forEach(function(mo){ var x = o[mo.area]; if(!x) return; if(mo.k==="sentido"){ x.sw += 1.5; x.sg += 13.5; } if(mo.k==="regla"){ x.sw += 1.5; x.sg += 6; } if(mo.k==="gratis"){ x.sw += 1; x.sg += 9; } });
+  R.areas.forEach(function(a){
+    var x = o[a.id];
+    if(a.ev>=1 && x && x.sw>0){ a.C = x.sg/x.sw; a.cls = a.C>=7 ? "bien" : a.C>=5 ? "camino" : "cuesta"; }
+    a.sinEval = !(a.ev>=1);
+  });
+  return R;
+};
+function pg3WithPct(fn){ var o = fzNum; fzNum = function(v){ return pg3Pct(v); }; try{ return fn(); } finally{ fzNum = o; } }
+var _pg3Kpis = ppKpisHTML;
+ppKpisHTML = function(R){ return pg3WithPct(function(){ return _pg3Kpis(R); }); };
+ppAreasHTML = function(){
+  if(!ppHasData()) return ppEmptyHTML("Haz tu primer registro en «Tareas diarias» o define una experiencia en «Registro» para ver tus 12 áreas con su porcentaje.");
+  var R = ppCompute(), sort = state.ppSort || "nota", M = ppMem().mapa;
+  function row(a){
+    var col = PP_FAMS[a.f].col, nm = M.filter(function(x){ return x.area===a.id; }).length;
+    return '<div class="fz-cap'+(a.sinEval ? ' pg3-sin' : '')+'">'+
+      '<div class="fz-cap-h"><span class="fz-dot" style="background:'+col+'"></span><b>'+esc(a.n)+'</b><span class="fz-score'+(a.sinEval ? ' is-muted' : '')+'">'+(a.sinEval ? 'Sin evaluar' : pg3Pct(a.C))+'</span></div>'+
+      '<p class="sub">'+esc(a.desc)+'</p>'+
+      '<div class="fz-bars"><span>Propósito</span><div class="fz-bar"><i style="width:'+(a.sinEval ? 0 : Math.round(a.C*10))+'%;background:'+col+'"></i></div></div>'+
+      '<div class="fz-tags">'+(nm ? '<span class="fz-tag is-dorm">'+nm+' en tu registro</span>' : '')+(a.sinEval ? '<span class="fz-tag is-conf">Aún no la has registrado</span>' : '<span class="fz-tag '+PP_CLS[a.cls][1]+'">'+PP_CLS[a.cls][0]+'</span>')+
+        (a.noPri ? '<span class="fz-tag is-conf">No es prioridad ahora</span>' : '')+
+        (a.f30 ? '<span class="fz-tag is-conf">'+a.f30+' '+(a.f30===1 ? 'vez' : 'veces')+' este mes</span>' : '')+
+        (a.ev ? '<span class="fz-tag is-conf">'+a.conf+'</span>' : '')+'</div></div>';
+  }
+  var body;
+  if(sort==="nota") body = '<div class="fz-cap-grid">'+R.areas.slice().sort(function(a, b){ return ((b.ev>0)-(a.ev>0)) || (b.C-a.C); }).map(row).join('')+'</div>';
+  else body = PP_FAM_ORDER.map(function(k){ var f = PP_FAMS[k]; return '<div class="fz-dom"><span class="fz-dot" style="background:'+f.col+'"></span>'+esc(f.n)+'</div><div class="fz-cap-grid">'+R.areas.filter(function(a){ return a.f===k; }).map(row).join('')+'</div>'; }).join('');
+  var nEv = R.areas.filter(function(a){ return !a.sinEval; }).length;
+  return '<section class="card"><div class="row between" style="gap:12px;flex-wrap:wrap;align-items:flex-end;"><div><h3>Tus 12 áreas de vida</h3><p class="sub">El porcentaje, de 0 a 100 %, mide cuánto vives con propósito en cada área: cuánto te acerca a la vida que quieres y cómo te sientes. Sale solo de tus registros: las áreas que aún no has registrado dicen «Sin evaluar» y no cuentan en tus resultados. Llevas '+nEv+' de 12.</p></div>'+
+    '<div class="seg fz-seg" role="group" aria-label="Ordenar"><button type="button" class="fz-seg-b'+(sort==="nota" ? ' is-on' : '')+'" data-pp="sort:nota">Por porcentaje</button><button type="button" class="fz-seg-b'+(sort==="grupo" ? ' is-on' : '')+'" data-pp="sort:grupo">Por grupo</button></div></div>'+body+'</section>';
+};
+/* Resultados: tu propósito en tres columnas con avance de 0 a 100 % y «Mi plan para lograrla». */
+ppColsHTML = function(){
+  var U = ppUi(), mem = ppMem();
+  var M = mem.mapa.slice().sort(function(p, q){ return (p.id===U.recien ? -1 : q.id===U.recien ? 1 : 0) || ((tvPropAvance(p)>=100)-(tvPropAvance(q)>=100)) || (ppUltimo(q)<ppUltimo(p) ? -1 : 1); });
+  var h = '<section class="card"><h3>Tu propósito en tres columnas</h3><p class="sub">Cada experiencia que quieres vivir te pide crecer, y ese crecimiento te permite aportar. Marca cuánto has avanzado y escribe tu plan para lograrla.</p>';
+  if(!M.length) return h+'<p class="sub">Aún no has definido ninguna experiencia.</p><button type="button" class="fz-link" data-diario-module-tab="registro">Ir a Registro '+iconSVG('chevronRight',13)+'</button></section>';
+  h += '<div class="pp-cols pp-colhead">'+PP_MSTEP.map(function(s){ return '<div class="pp-colh" style="background:'+s.col+'">'+esc(s.n)+'</div>'; }).join('')+'</div>';
+  M.forEach(function(x){
+    var nuevo = x.id===U.recien, nAcc = (x.acc||[]).length, av = tvPropAvance(x);
+    h += '<div class="pp-exp'+(nuevo ? ' is-new' : '')+'" id="pp-row-'+x.id+'"><div class="pp-cols">'+PP_MSTEP.map(function(s, i){
+      var cambios = x.log.filter(function(l){ return l.campo===s.k; }), ult = cambios[cambios.length-1];
+      if(U.colEd && U.colEd.id===x.id && U.colEd.k===s.k) return '<div class="pp-colc is-edit" style="border-top-color:'+s.col+'"><span class="pp-colk" style="color:'+s.col+'">'+esc(s.n)+'</span><textarea class="fz-input pp-ta" id="pp-ce-'+x.id+'-'+s.k+'" rows="4">'+esc(x[s.k] || "")+'</textarea>'+
+        '<button type="button" class="btn primary" style="background:'+s.col+';border-color:'+s.col+'" data-pp="cellsave:'+x.id+':'+s.k+'">Guardar</button><button type="button" class="fz-link" data-pp="cellcancel:0">Cancelar</button></div>';
+      if(!x[s.k]){ var ok = ppPasoListo(x, i); return '<div class="pp-colc is-empty"><span class="pp-colk">'+esc(s.n)+'</span>'+(ok ? 'Pendiente<br><button type="button" class="fz-link" data-pp="celled:'+x.id+':'+s.k+'">Definir</button>' : '\uD83D\uDD12 Se habilita al definir '+(i===2 ? 'el crecimiento' : 'la experiencia'))+'</div>'; }
+      return '<div class="pp-colc" style="border-top-color:'+s.col+'"><span class="pp-colk" style="color:'+s.col+'">'+esc(s.n)+'</span><p>'+esc(x[s.k])+'</p>'+
+        (i===0 ? '<div class="fz-tags">'+(x.area && PP_AR[x.area] ? '<span class="fz-tag is-conf">'+esc(PP_AR[x.area].n)+'</span>' : '')+(x.ipp && x.ipp.e ? '<span class="fz-tag is-dorm">También en tu test</span>' : '')+'</div>' : '')+
+        (i===1 ? ppCapTags(x) : '')+(i===1 && nAcc ? '<p class="pp-cmeta">'+x.acc.filter(function(a){ return a.ok; }).length+'/'+nAcc+' acciones</p>' : '')+
+        '<p class="pp-cmeta">'+(cambios.length>1 ? (cambios.length-1)+' '+(cambios.length===2 ? 'cambio' : 'cambios')+' · último '+ppFdt(ult.f) : ult ? 'Definido el '+ppFdt(ult.f) : '')+'</p>'+
+        '<button type="button" class="fz-link" data-pp="celled:'+x.id+':'+s.k+'">Editar</button></div>';
+    }).join('')+'</div>'+
+    (nuevo ? '<p class="pp-new">'+iconSVG('check',13)+' Acabas de completar esta experiencia</p>' : '')+
+    '<div class="pg3-av"><div class="pg3-av-h"><b>Avance de esta experiencia</b>'+(av>=100 ? '<span class="pg3-tag is-ok">Lograda</span>' : '')+'</div>'+tvPctHTML('data-pg3-avr="'+x.id+'"', av, 'Sin empezar', 'Lograda', 'Avance de esta experiencia')+'</div>'+
+    '<div class="pg3-plan"><label for="pg3-plan-'+x.id+'"><b>Mi plan para lograrla</b></label><textarea class="fz-input pp-ta" id="pg3-plan-'+x.id+'" rows="2" data-pg3-planta placeholder="Ej.: si llego cansado, entonces me pongo la ropa de deporte al entrar. Primer paso: apuntarme hoy.">'+esc(x.plan || "")+'</textarea>'+
+      '<div class="row" style="gap:10px;align-items:center;flex-wrap:wrap;"><button type="button" class="btn" data-pp="pg3plan:'+x.id+'"'+(x.plan ? ' disabled' : '')+'>'+(x.plan ? 'Guardado' : 'Guardar plan')+'</button>'+(x.plan ? '' : '<span class="sub">También puedes escribirlo en la lección 9 de ICP Propósito.</span>')+'</div></div>'+
+    '<div class="pp-links">'+
+      (x.c ? '<button type="button" class="fz-link" data-pp="tcap:'+x.id+'">'+(U.capOpen[x.id] ? 'Ocultar' : 'Ver')+' capacidades ('+(x.caps||[]).length+')</button>' : '')+
+      (x.c ? '<button type="button" class="fz-link" data-pp="tacc:'+x.id+'">'+(U.accOpen[x.id] ? 'Ocultar' : 'Ver')+' acciones ('+nAcc+')</button>' : '')+
+      '<button type="button" class="fz-link" data-pp="thist:'+x.id+'">'+(U.histOpen[x.id] ? 'Ocultar' : 'Ver')+' historial ('+x.log.length+')</button>'+
+      '<button type="button" class="fz-link is-danger" data-pp="delexp:'+x.id+'">'+(U.delPend===x.id ? '¿Seguro? Pulsa otra vez' : 'Eliminar')+'</button>'+
+    '</div>'+
+    (U.accOpen[x.id] && x.c ? '<div class="fz-res" style="border-left-color:'+PP_PCOL.crec+'"><div class="fz-lbl" style="margin-top:0">Acciones de crecimiento</div>'+(nAcc ? '' : '<p class="sub">Aún no hay acciones.</p>')+ppAccList(x, "pp-acc-"+x.id)+'</div>' : '')+
+    (U.capOpen[x.id] && x.c ? ppCapBox(x.caps||[], "capr:"+x.id) : '')+
+    (U.histOpen[x.id] ? ppHistHTML(x) : '')+
+    '</div>';
+  });
+  var inc = M.filter(function(x){ return !(x.e && x.c && x.a); }).length;
+  return h+(inc ? '<p class="sub" style="margin-top:8px;">'+(inc===1 ? 'Una experiencia está' : inc+' experiencias están')+' sin completar.</p>' : '')+'<button type="button" class="fz-link" data-diario-module-tab="registro">Ir a Registro '+iconSVG('chevronRight',13)+'</button></section>';
+};
+var _pg3Res = ppResultadosHTML;
+ppResultadosHTML = function(){
+  tvPropSync();
+  return pg3WithPct(function(){ return _pg3Res(); })
+    .replace('<p class="sub">Cuánto vives con propósito en tus áreas, contando más las que ocupan tus días.</p>', '<p class="sub">De 0 a 100 %: cuánto vives con propósito en las áreas que has registrado, contando más las que ocupan tus días. Las áreas sin evaluar no cuentan.</p>');
+};
+var _pg3Render = renderPropositoDiario;
+renderPropositoDiario = function(){ if(state.propositoModLoaded || !state.db){ try{ tvPropSync(); pg3CapsRefresh(); }catch(e){ console.error(e); } } return _pg3Render.apply(this, arguments); };
+
+/* ---------- 6 · Avisos: «¿lo cumpliste?» y tu frase durante 7 días ---------- */
+function pg3BrowserNotif(text, tag){ try{ if(document.hidden && ("Notification" in window) && Notification.permission==="granted") new Notification("The Value", {body:text, tag:tag}); }catch(e){} }
+function pg3Coach(text, actions){ try{ if(typeof tvCoachSay==="function" && typeof tvCoachActive==="function" && tvCoachActive()) tvCoachSay(text, {banner:true, actions:actions || []}); }catch(e){} }
+function tvPropFraseRecordar(t){
+  var I = pg3Ipp(); if(!I) return;
+  t = String(t || "").trim(); if(!t) return;
+  I.pv.recFrase = {t:t, from:addDaysISO(todayISO(), 1), days:7, sent:{}, at:nowISO()};
+  pg3IppPersist();
+  /* La frase de la lección 11 pasa a «Tu propósito en construcción» de Resultados si aún no tienes una. */
+  var m = ppMem(); if(!String(m.proposito || "").trim()){ m.proposito = t; _pg3PpPersist(); }
+}
+function tvPropFraseRecInfo(){
+  var I = pg3Ipp(), r = I && I.pv.recFrase; if(!r || !r.from) return "";
+  var fin = addDaysISO(r.from, (r.days||7)-1);
+  if(todayISO()>fin) return "";
+  return "Recordatorio diario activo hasta el "+pg3FechaCorta(fin)+".";
+}
+function pg3Tick(){
+  if(!myUid() || !pg3Ready()) return;
+  var hoy = todayISO(), h = new Date().getHours();
+  /* a) compromiso de ayer sin responder: un aviso que pregunta si lo cumpliste */
+  var mem = ppMem(), chP = false;
+  mem.logs.forEach(function(l){
+    if(!l.intent || !l.intent.t || l.intent.v || l.intent.notif || l.date>=hoy || fzDaysAgo(l.date, hoy)>2) return;
+    l.intent.notif = hoy; chP = true;
+    var txt = "¿Cumpliste lo que te propusiste "+(fzDaysAgo(l.date, hoy)===1 ? "ayer" : "el "+pg3FechaCorta(l.date))+"? «"+l.intent.t+"»";
+    if(typeof gamNotifySelf==="function") gamNotifySelf("pp_intent", txt, "target", "pp_intent_"+l.date);
+    state.diarioModuleViewBySubtab = state.diarioModuleViewBySubtab || {}; state.diarioModuleViewBySubtab["diarioSubtab:proposito"] = "hoy";
+    pg3Coach("\uD83C\uDFAF "+txt, [{l:"Responder en Propósito", go:"diario:proposito"}]);
+    pg3BrowserNotif(txt, "pp_intent_"+l.date);
+  });
+  if(chP) _pg3PpPersist();
+  /* b) frase de propósito: un aviso al día durante 7 días, desde el día siguiente */
+  var I = pg3Ipp(), r = I && I.pv.recFrase;
+  if(r && r.t && r.from && hoy>=r.from && h>=7){
+    var n = fzDaysAgo(r.from, hoy)+1;
+    if(n>=1 && n<=(r.days||7) && !(r.sent||{})[hoy]){
+      r.sent = r.sent || {}; r.sent[hoy] = 1; pg3IppPersist();
+      var t2 = "Tu frase de propósito (día "+n+" de "+(r.days||7)+"): «"+r.t+"». Léela en voz alta.";
+      if(typeof gamNotifySelf==="function") gamNotifySelf("ipp_frase", t2, "sun", "ipp_frase_"+hoy);
+      pg3Coach("\u2600\uFE0F "+t2, [{l:"Abrir Propósito", go:"icp:proposito"}]);
+      pg3BrowserNotif(t2, "ipp_frase_"+hoy);
+    }
+  }
+}
+var _pg3NotifRow = communityNotifRowHTML;
+communityNotifRowHTML = function(n){
+  if(n && n.type==="pp_intent" && n.refId){
+    var date = String(n.refId).replace("pp_intent_", ""), l = ppMem().logs.find(function(y){ return y.date===date; }), e = l ? pg3IntentEstado(l) : null;
+    var del = '<button type="button" class="post-util-btn" data-notif-'+(n.deleted ? 'restore' : 'del')+'="'+esc(n.id)+'" aria-label="'+(n.deleted ? 'Restaurar' : 'Eliminar')+'" title="'+(n.deleted ? 'Restaurar' : 'Eliminar')+'">'+iconSVG(n.deleted ? 'check' : 'trash',15)+'</button>';
+    var acts = !e ? '' : (e.k==="none" || e.k==="next") ?
+      '<div class="pg3-nacts"><button type="button" class="btn primary" data-pg3-intent="'+date+':1">Sí, lo cumplí</button><button type="button" class="btn" data-pg3-intent="'+date+':3">No</button></div>' :
+      '<span class="pg3-tag is-'+e.k+'">'+e.t+'</span>';
+    return '<div class="notif-row gam-notif'+(n.read ? '' : ' unread')+'"><span class="notif-dot'+(n.read ? ' read' : '')+'"></span><span class="avatar sm gam-notif-icon">'+iconSVG('target',16)+'</span>'+
+      '<div style="flex:1;"><div style="font-size:13.5px;">'+esc(n.text || "")+'</div>'+acts+'<div class="comment-meta">'+fmtDateTimeShort(n.createdAt)+'</div></div>'+del+'</div>';
+  }
+  return _pg3NotifRow.apply(this, arguments);
+};
+document.addEventListener("click", function(e){
+  var b = e.target && e.target.closest ? e.target.closest("[data-pg3-intent]") : null; if(!b) return;
+  var p = b.getAttribute("data-pg3-intent").split(":");
+  if(pg3Answer(p[0], p[1])){ if(state.activeTab==="notificaciones" && typeof renderNotificaciones==="function") renderNotificaciones(); else if(typeof renderAll==="function") renderAll(); }
+});
+setInterval(function(){ try{ pg3Tick(); }catch(e){ console.error("pg3Tick", e); } }, 60000);
+setTimeout(function(){ try{ pg3Tick(); }catch(e){} }, 9000);
+
+/* ---------- 7 · PDF de tu recorrido (se genera en el dispositivo, sin servicios externos) ---------- */
+var PG3_HW = [278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
+var PG3_WIN = {"\u20AC":128,"\u201A":130,"\u201E":132,"\u2026":133,"\u2018":145,"\u2019":146,"\u201C":147,"\u201D":148,"\u2022":149,"\u2013":150,"\u2014":151,"\u203A":155};
+function pg3PdfChar(ch){
+  var c = ch.charCodeAt(0);
+  if(c>=32 && c<127) return c;
+  if(c>=160 && c<=255) return c;
+  if(PG3_WIN[ch]) return PG3_WIN[ch];
+  if(ch==="\u2713" || ch==="\u2714") return 0x2D;
+  if(ch==="\t") return 32;
+  var b = ch.normalize ? ch.normalize("NFD").charAt(0) : ""; var cb = b ? b.charCodeAt(0) : 0;
+  return cb>=32 && cb<127 ? cb : null;
+}
+function pg3PdfClean(s){ var out = []; String(s==null ? "" : s).replace(/\r/g, "").split("").forEach(function(ch){ var c = pg3PdfChar(ch); if(c!=null) out.push(c); }); return out; }
+function pg3PdfW(codes, size, bold){
+  var w = 0; codes.forEach(function(c){
+    var base = c>=32 && c<127 ? PG3_HW[c-32] : 556;
+    if(c===237 || c===236 || c===239 || c===238 || c===205 || c===204) base = 278;
+    if(c>=192 && c<=222 && c!==205 && c!==204) base = 690;
+    w += base;
+  });
+  return w*size/1000*(bold ? 1.07 : 1);
+}
+function pg3PdfWrap(text, size, bold, maxW){
+  var lines = [];
+  String(text==null ? "" : text).split(/\n/).forEach(function(par){
+    var words = par.split(/\s+/).filter(Boolean), cur = "";
+    if(!words.length){ lines.push(""); return; }
+    words.forEach(function(w){
+      var t = cur ? cur+" "+w : w;
+      if(pg3PdfW(pg3PdfClean(t), size, bold)<=maxW){ cur = t; return; }
+      if(cur) lines.push(cur);
+      cur = w;
+      while(pg3PdfW(pg3PdfClean(cur), size, bold)>maxW && cur.length>8){ var k = cur.length-1; while(k>1 && pg3PdfW(pg3PdfClean(cur.slice(0, k)), size, bold)>maxW) k--; lines.push(cur.slice(0, k)); cur = cur.slice(k); }
+    });
+    if(cur) lines.push(cur);
+  });
+  return lines;
+}
+function pg3PdfStr(s){
+  var codes = pg3PdfClean(s), o = "(";
+  codes.forEach(function(c){ if(c===40 || c===41 || c===92) o += "\\"+String.fromCharCode(c); else if(c<32 || c>126) o += "\\"+("00"+c.toString(8)).slice(-3); else o += String.fromCharCode(c); });
+  return o+")";
+}
+function pg3Rgb(hex){ var m = /^#?([0-9a-f]{6})$/i.exec(hex || ""); if(!m) return "0 0 0"; var n = parseInt(m[1], 16); return [(n>>16)&255, (n>>8)&255, n&255].map(function(v){ return (v/255).toFixed(3); }).join(" "); }
+/* blocks: {t:"title"|"h2"|"h3"|"p"|"small"|"lbl"|"bar"|"sp"|"rule", text, col, pct, ind} */
+function pg3PdfBuild(blocks, title){
+  var W = 595.28, H = 841.89, ML = 56, MR = 56, MT = 64, MB = 60, maxW = W-ML-MR, pages = [], cur = null, y = 0;
+  function newPage(){ cur = []; pages.push(cur); y = H-MT; }
+  function need(h){ if(!cur || y-h<MB) newPage(); }
+  function text(str, size, bold, col, x){ cur.push("BT /"+(bold ? "F2" : "F1")+" "+size+" Tf "+pg3Rgb(col || "#1f1d24")+" rg "+(x || ML).toFixed(2)+" "+y.toFixed(2)+" Td "+pg3PdfStr(str)+" Tj ET"); }
+  newPage();
+  blocks.forEach(function(b){
+    if(b.t==="sp"){ y -= b.h || 8; return; }
+    if(b.t==="rule"){ need(12); cur.push(pg3Rgb(b.col || "#d9d3e6")+" RG 0.8 w "+ML+" "+y.toFixed(2)+" m "+(W-MR)+" "+y.toFixed(2)+" l S"); y -= 14; return; }
+    if(b.t==="bar"){
+      need(20); var bw = maxW-210, pct = Math.max(0, Math.min(100, b.pct||0)), bx = ML+(b.ind||0)+110;
+      y -= 10;
+      text(b.text || "", 9.5, true, "#5b5468", ML+(b.ind||0));
+      cur.push(pg3Rgb("#ece8f3")+" rg "+bx.toFixed(2)+" "+(y-1).toFixed(2)+" "+bw.toFixed(2)+" 8 re f");
+      if(pct>0) cur.push(pg3Rgb(b.col || "#6a47b8")+" rg "+bx.toFixed(2)+" "+(y-1).toFixed(2)+" "+(bw*pct/100).toFixed(2)+" 8 re f");
+      text(Math.round(pct)+" %", 9.5, true, "#1f1d24", bx+bw+8);
+      y -= 8; return;
+    }
+    var S = {title:[22, true, 28], h2:[14.5, true, 20], h3:[11, true, 16], p:[10.5, false, 14.5], small:[9, false, 12.5], lbl:[8.2, true, 12.5]}[b.t] || [10.5, false, 14.5];
+    var indent = b.ind || 0, lines = pg3PdfWrap(b.text, S[0], S[1], maxW-indent-(b.t==="h2" ? 12 : 0));
+    if(b.t==="h2"){ need(S[2]*lines.length+40); y -= 10; }
+    if(b.t==="h3") need(S[2]+34);
+    if(b.t==="title") y -= 4;
+    lines.forEach(function(ln){
+      need(S[2]);
+      var asc = S[0]*0.82; y -= asc;
+      if(b.t==="h2") cur.push(pg3Rgb(b.col || "#6a47b8")+" rg "+ML+" "+(y-4).toFixed(2)+" 4 "+(S[0]+4).toFixed(2)+" re f");
+      var col = b.t==="h2" ? "#1f1d24" : b.col ? b.col : (b.t==="small" || b.t==="lbl" ? "#6b6478" : "#1f1d24");
+      text(ln, S[0], S[1], col, ML+indent+(b.t==="h2" ? 12 : 0)); y -= (S[2]-asc);
+    });
+    y -= b.t==="title" ? 8 : b.t==="h2" ? 4 : b.t==="p" ? 4 : 1;
+  });
+  pages.forEach(function(pg, i){ pg.push("BT /F1 8.5 Tf "+pg3Rgb("#8b8597")+" rg "+ML+" 32 Td "+pg3PdfStr((title || "The Value")+" \u00B7 página "+(i+1)+" de "+pages.length)+" Tj ET"); });
+  var objs = [], off = [];
+  function add(s){ objs.push(s); return objs.length; }
+  add("<< /Type /Catalog /Pages 2 0 R >>"); add("");
+  var f1 = add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
+  var f2 = add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
+  var kids = [];
+  pages.forEach(function(pg){
+    var stream = pg.join("\n");
+    var c = add("<< /Length "+stream.length+" >>\nstream\n"+stream+"\nendstream");
+    var p = add("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+W+" "+H+"] /Resources << /Font << /F1 "+f1+" 0 R /F2 "+f2+" 0 R >> >> /Contents "+c+" 0 R >>");
+    kids.push(p+" 0 R");
+  });
+  objs[1] = "<< /Type /Pages /Kids ["+kids.join(" ")+"] /Count "+kids.length+" >>";
+  var info = add("<< /Title "+pg3PdfStr(title || "The Value")+" /Producer (The Value) >>");
+  var out = "%PDF-1.4\n%\u00E2\u00E3\u00CF\u00D3\n";
+  objs.forEach(function(o, i){ off.push(out.length); out += (i+1)+" 0 obj\n"+o+"\nendobj\n"; });
+  var xref = out.length;
+  out += "xref\n0 "+(objs.length+1)+"\n0000000000 65535 f \n"+off.map(function(o){ return ("0000000000"+o).slice(-10)+" 00000 n \n"; }).join("");
+  out += "trailer\n<< /Size "+(objs.length+1)+" /Root 1 0 R /Info "+info+" 0 R >>\nstartxref\n"+xref+"\n%%EOF";
+  var bytes = new Uint8Array(out.length); for(var i=0; i<out.length; i++) bytes[i] = out.charCodeAt(i) & 255;
+  return new Blob([bytes], {type:"application/pdf"});
+}
+function pg3RecorridoBlocks(){
+  tvPropSync(); pg3CapsRefresh();
+  var I = pg3Ipp() || {pv:{ent:[], reglas:{}, rueda:{}}}, pv = I.pv, M = ppMem().mapa, prog = I.prog || {};
+  var acct = (typeof tvAcct==="function" ? tvAcct() : {}) || {}, name = [acct.name, acct.last].filter(Boolean).join(" ") || (typeof profileDisplayName==="function" ? profileDisplayName() : "");
+  var B = [{t:"small", text:"The Value \u00B7 ICP Propósito"}, {t:"title", text:"Mi recorrido en Propósito"}];
+  if(name) B.push({t:"p", text:name});
+  B.push({t:"small", text:"Generado el "+(typeof fmtDateLong==="function" ? fmtDateLong(todayISO()) : todayISO())+" con todo lo que has escrito en el programa y en Tareas diarias."}, {t:"rule"});
+  var frase = pg3Frase();
+  if(frase){ B.push({t:"lbl", text:"MI FRASE DE PROPÓSITO"}, {t:"p", text:frase}, {t:"sp", h:6}); }
+  var tot = M.filter(function(x){ return x.e; }), comp = tot.filter(function(x){ return x.c && x.a; });
+  B.push({t:"small", text:tot.length+(tot.length===1 ? " experiencia" : " experiencias")+" \u00B7 "+comp.length+" con sus tres partes \u00B7 "+tot.filter(function(x){ return tvPropAvance(x)>=100; }).length+" logradas"});
+  var hay = false;
+  PP_FAM_ORDER.forEach(function(fk){
+    var fam = PP_FAMS[fk];
+    PP_AREAS.filter(function(a){ return a.f===fk; }).forEach(function(a){
+      var X = M.filter(function(x){ return x.area===a.id && x.e; }), r = (pv.rueda||{})[a.id] || {}, g = (pv.reglas||{})[a.id] || {};
+      var sueltas = (pv.ent||[]).filter(function(e){ return e.a===a.id && String(e.t||"").trim() && !M.some(function(x){ return x.ipp && x.ipp[{exp:"e", crec:"c", apor:"a"}[e.p]]===e.id; }); });
+      if(!X.length && r.S==null && r.I==null && !g.vieja && !g.nueva && !sueltas.length) return;
+      hay = true;
+      B.push({t:"h2", text:a.n, col:fam.col}, {t:"small", text:fam.n+" \u00B7 "+a.desc});
+      if(r.S!=null) B.push({t:"bar", text:"Satisfacción", pct:r.S*10, col:"#b5652a"});
+      if(r.I!=null) B.push({t:"bar", text:"Importancia", pct:r.I*10, col:"#6a5a9e"});
+      if(g.vieja || g.nueva){ B.push({t:"lbl", text:"REGLA PRESTADA"}); if(g.vieja) B.push({t:"p", text:"La que aprendí: "+g.vieja, ind:10}); if(g.nueva) B.push({t:"p", text:"Mi regla nueva: "+g.nueva, ind:10}); }
+      X.forEach(function(x, i){
+        B.push({t:"sp", h:4}, {t:"h3", text:"Experiencia "+(i+1)+(X.length>1 ? " de "+X.length : "")});
+        B.push({t:"lbl", text:"EXPERIENCIA", col:PP_PCOL.exp}, {t:"p", text:x.e, ind:10});
+        B.push({t:"lbl", text:"CRECIMIENTO", col:PP_PCOL.crec}, {t:"p", text:x.c || "Sin escribir todavía.", ind:10});
+        if((x.caps||[]).length) B.push({t:"small", text:"Capacidades: "+x.caps.map(function(c){ return PP_CP[c] ? PP_CP[c].n : c; }).join(", "), ind:10});
+        B.push({t:"lbl", text:"CONTRIBUCIÓN", col:PP_PCOL.apor}, {t:"p", text:x.a || "Sin escribir todavía.", ind:10});
+        B.push({t:"lbl", text:"PLAN PARA LOGRARLA"}, {t:"p", text:x.plan || "Sin plan todavía.", ind:10});
+        B.push({t:"bar", text:"Avance", pct:tvPropAvance(x), col:"#2f6f62", ind:10});
+      });
+      if(sueltas.length){ B.push({t:"lbl", text:"OTRAS RESPUESTAS DEL TEST"}); sueltas.forEach(function(e){ B.push({t:"p", text:({exp:"Vivir", crec:"Crecer", apor:"Aportar"}[e.p] || "")+": "+e.t, ind:10}); }); }
+    });
+  });
+  if(!hay) B.push({t:"sp", h:10}, {t:"p", text:"Todavía no has escrito nada por áreas. Cuando escribas tus experiencias en el test o en Tareas diarias, aparecerán aquí."});
+  var L = (typeof IPP_CATALOG!=="undefined" ? IPP_CATALOG.lecciones : []).filter(function(l){ var p = prog[l.id] || {}; return p.ejTxt || p.tarea || (p.refl && Object.keys(p.refl).length); });
+  if(L.length){
+    B.push({t:"sp", h:6}, {t:"h2", text:"Lo que escribiste en las lecciones", col:"#4a6fa5"});
+    L.forEach(function(l){
+      var p = prog[l.id] || {};
+      B.push({t:"h3", text:"Lección "+l.id+" \u00B7 "+l.titulo});
+      if(p.ejTxt) B.push({t:"lbl", text:"EJERCICIO \u00B7 "+String(l.ejercicio.n).toUpperCase()}, {t:"p", text:p.ejTxt, ind:10});
+      if(p.tarea) B.push({t:"lbl", text:"TAREA PERSONAL"}, {t:"p", text:p.tarea, ind:10});
+      Object.keys(p.refl || {}).forEach(function(k){ B.push({t:"small", text:(l.reflexion[k] || "Reflexión"), ind:10}, {t:"p", text:p.refl[k], ind:10}); });
+    });
+  }
+  return B;
+}
+function tvPropPdfBlob(){ return pg3PdfBuild(pg3RecorridoBlocks(), "Mi recorrido en Propósito"); }
+function tvPropPdf(mode){
+  var blob;
+  try{ blob = tvPropPdfBlob(); }catch(e){ console.error("pdf", e); tvToast("No se pudo crear el PDF. Inténtalo de nuevo."); return; }
+  if(PG3.pdfUrl) try{ URL.revokeObjectURL(PG3.pdfUrl); }catch(e){}
+  var url = PG3.pdfUrl = URL.createObjectURL(blob), fname = "mi-recorrido-proposito.pdf";
+  if(mode==="download"){
+    var a = document.createElement("a"); a.href = url; a.download = fname; document.body.appendChild(a); a.click(); a.remove();
+    tvToast("PDF descargado", "ok"); return;
+  }
+  var el = document.getElementById("pg3-pdf"); if(el) el.remove();
+  el = document.createElement("div"); el.id = "pg3-pdf"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Mi recorrido en Propósito");
+  el.innerHTML = '<div class="pg3-pdf-box"><div class="pg3-pdf-h"><b>Mi recorrido en Propósito</b><div class="pg3-pdf-acts">'+
+    '<a class="btn" href="'+url+'" download="'+fname+'">'+iconSVG('download',14)+'<span>Descargar</span></a><a class="btn ghost" href="'+url+'" target="_blank" rel="noopener">Abrir en otra pestaña</a>'+
+    '<button type="button" class="pg3-pdf-x" data-pg3-pdfx aria-label="Cerrar">\u00D7</button></div></div><iframe src="'+url+'" title="Mi recorrido en Propósito (PDF)"></iframe></div>';
+  document.body.appendChild(el);
+  el.addEventListener("click", function(e){ if(e.target===el || (e.target.closest && e.target.closest("[data-pg3-pdfx]"))) el.remove(); });
+  var onKey = function(ev){ if(ev.key==="Escape"){ var x = document.getElementById("pg3-pdf"); if(x) x.remove(); document.removeEventListener("keydown", onKey); } };
+  document.addEventListener("keydown", onKey);
+  var xb = el.querySelector("[data-pg3-pdfx]"); if(xb) try{ xb.focus(); }catch(e){}
+}
+/* Mi diario › Anexos */
+if(!JOURNAL_SUBTABS.some(function(t){ return t.id==="anexos"; })) JOURNAL_SUBTABS.push({id:"anexos", label:"Anexos"});
+function pg3AnexosHTML(){
+  var I = pg3Ipp(), up = I && I.updatedAt ? String(I.updatedAt).slice(0, 10) : null, M = ppMem().mapa.filter(function(x){ return x.e; });
+  return '<section class="card pg3-anexos"><h3>Anexos</h3><p class="sub">Documentos que se crean con lo que escribes en otras secciones. Siempre están al día.</p>'+
+    '<div class="pg3-anexo"><span class="pg3-anexo-ic">'+iconSVG('book',20)+'</span><div class="pg3-anexo-t"><b>Mi recorrido en Propósito</b><span>PDF por área de vida: experiencia, crecimiento, contribución, plan y avance. '+M.length+(M.length===1 ? ' experiencia' : ' experiencias')+(up ? ' · última edición el '+up.slice(8,10)+'/'+up.slice(5,7)+'/'+up.slice(0,4) : '')+'.</span></div>'+
+    '<div class="pg3-anexo-a"><button type="button" class="btn" data-pg3-pdf="open">Ver</button><button type="button" class="btn ghost" data-pg3-pdf="download">'+iconSVG('download',14)+'<span>Descargar</span></button></div></div></section>';
+}
+var _pg3RJ = renderJournal;
+renderJournal = function(){
+  if(state.journalSubtab!=="anexos") return _pg3RJ.apply(this, arguments);
+  $("#main").innerHTML = journalHeadHTML() + pg3AnexosHTML();
+  $all('[data-journal-subtab]').forEach(function(btn){ btn.addEventListener('click', function(){ state.journalSubtab = btn.getAttribute('data-journal-subtab'); renderJournal(); }); });
+};
+document.addEventListener("click", function(e){ var b = e.target && e.target.closest ? e.target.closest("[data-pg3-pdf]") : null; if(b) tvPropPdf(b.getAttribute("data-pg3-pdf")); });
+
+/* ---------- 8 · Niveles: los EXP grandes de un programa piden práctica en Tareas diarias ----------
+   Días acumulados (no seguidos) con registro en la Tareas diarias de ese programa:
+   evaluación final 7 días, programa completo 21 días. Lo ya ganado no se quita. */
+var PG3_PRACTICA = {gratitud:"agradecimiento", abundancia:"abundanciaMod", visualizacion:"visualizacionMod", valores:"valoresDiario", capacidades:"fortalezas", emociones:"emocionesMem", proposito:"propositoMod"};
+var PG3_DIAS = {eval:7, programa:21};
+function tvPracticeDays(key){
+  var st = PG3_PRACTICA[key]; if(!st) return null;
+  var m = state[st]; if(!m || !Array.isArray(m.logs)) return 0;
+  var s = {}; m.logs.forEach(function(l){ if(l && /^\d{4}-\d{2}-\d{2}$/.test(l.date || "")) s[l.date] = 1; });
+  return Object.keys(s).length;
+}
+var _pg3ScanIcp = expScanIcpProgram;
+expScanIcpProgram = function(P){
+  var d = tvPracticeDays(P.key);
+  if(d==null) return _pg3ScanIcp.apply(this, arguments);
+  var orig = expAward;
+  expAward = function(action){
+    if((action==="icp_eval_final" || action==="icp_eval_excelente") && d<PG3_DIAS.eval) return false;
+    if(action==="icp_programa" && d<PG3_DIAS.programa) return false;
+    return orig.apply(this, arguments);
+  };
+  try{ return _pg3ScanIcp.apply(this, arguments); } finally{ expAward = orig; }
+};
+
+/* ---------- 9 · «Tu propósito» en cada módulo, conectado con tu perfil ---------- */
+var PG3_STRIP_AREA = {cuerpo:"salud", meditaciones:"espiritual", comunidad:"comunidad"};
+var PG3_STRIP_TABS = {home:1, icp:1, diario:1, meditaciones:1, retos:1, cuerpo:1, analisis:1, evolucion:1, journal:1, comunidad:1};
+function pg3Frase(){
+  var I = pg3Ipp(), F = (I && I.pv.frase) || {};
+  if(["vivir","crecer","aportar"].every(function(k){ return String(F[k]||"").trim(); })) return "Quiero vivir "+F.vivir.trim().replace(/[.]$/, "")+", crecer "+F.crecer.trim().replace(/[.]$/, "")+" y aportar "+F.aportar.trim().replace(/[.]$/, "")+".";
+  if(state.propositoMod && String(state.propositoMod.proposito || "").trim()) return String(state.propositoMod.proposito).trim();
+  var r = I && I.pv.recFrase; if(r && String(r.t || "").trim()) return String(r.t).trim();
+  var t = I && I.prog && I.prog[11] && I.prog[11].tarea; return t ? String(t).trim() : "";
+}
+function pg3Foco(tab){
+  var M = (state.propositoMod && Array.isArray(state.propositoMod.mapa) ? state.propositoMod.mapa : []).filter(function(x){ return x && x.e && tvPropAvance(x)<100; });
+  var ar = PG3_STRIP_AREA[tab];
+  if(ar){ var A = M.filter(function(x){ return x.area===ar || (ar==="comunidad" && x.area==="amistades"); }); if(A.length) M = A; }
+  return M.slice().sort(function(a, b){ return ((b.plan ? 1 : 0) - (a.plan ? 1 : 0)) || (tvPropAvance(b) - tvPropAvance(a)) || (String(ppUltimo(b)) > String(ppUltimo(a)) ? 1 : -1); })[0] || null;
+}
+function pg3StripHTML(tab){
+  var fr = pg3Frase(), x = pg3Foco(tab), pct = typeof pgPct==="function" ? pgPct() : 100;
+  var hint = {cuerpo:"Tu cuerpo, al servicio de lo que quieres vivir", meditaciones:"Medita con tu propósito presente", retos:"Tus retos empujan tus experiencias", journal:"Escribe sobre lo que quieres vivir", comunidad:"Comparte lo que quieres aportar", evolucion:"Cada nivel te acerca a tu propósito", analisis:"Tus datos, junto a tu propósito"}[tab] || "Tu propósito, en todo lo que haces";
+  if(!fr && !x){
+    return '<div class="pg3-strip is-empty" data-pg3-strip><span class="pg3-strip-ic">'+iconSVG('compass',16)+'</span><div class="pg3-strip-b"><b>Tu propósito</b><span>Todavía no lo has escrito. Empieza por una experiencia que quieras vivir.</span></div>'+
+      '<div class="pg3-strip-a">'+(pct<100 ? '<button type="button" class="pg3-chip" data-pg3-go="perfil">Perfil '+pct+' %</button>' : '')+'<button type="button" class="pg3-chip is-main" data-pg3-go="registro">Definir mi propósito</button></div></div>';
+  }
+  var av = x ? tvPropAvance(x) : 0;
+  return '<div class="pg3-strip" data-pg3-strip><span class="pg3-strip-ic">'+iconSVG('compass',16)+'</span><div class="pg3-strip-b"><span class="pg3-strip-k">'+esc(hint)+'</span>'+
+    (fr ? '<b class="pg3-strip-f">«'+esc(fr.length>150 ? fr.slice(0, 148)+"…" : fr)+'»</b>' : '<b class="pg3-strip-f">Aún sin frase de propósito: la escribes en ICP Propósito, lección 11.</b>')+
+    (x ? '<span class="pg3-strip-x"><span>En foco: '+esc(x.e.length>90 ? x.e.slice(0, 88)+"…" : x.e)+'</span><i class="pg3-strip-bar" aria-hidden="true"><i style="width:'+av+'%"></i></i><span>'+av+' %'+(x.plan ? '' : ' · sin plan')+'</span></span>' : '')+'</div>'+
+    '<div class="pg3-strip-a">'+(pct<100 ? '<button type="button" class="pg3-chip" data-pg3-go="perfil">Perfil '+pct+' %</button>' : '')+'<button type="button" class="pg3-chip is-main" data-pg3-go="resultados">Ver mi propósito</button></div></div>';
+}
+function pg3StripPlace(){
+  var main = document.getElementById("main"); if(!main) return;
+  var tab = state.activeTab, au = document.getElementById("tv-auth"), old = main.querySelector("[data-pg3-strip]");
+  var off = !myUid() || !PG3_STRIP_TABS[tab] || (tab==="icp" && state.icpSubtab==="proposito") || (tab==="diario" && state.diarioSubtab==="proposito") || (au && !au.classList.contains("tv-auth-leave")) || (state.db && !state.propositoModLoaded);
+  if(off){ if(old) old.remove(); return; }
+  var html = pg3StripHTML(tab), k = tab+"|"+html.length;
+  if(old && old.getAttribute("data-k")===k && old.parentNode===main) return;
+  var tmp = document.createElement("div"); tmp.innerHTML = html; var node = tmp.firstChild; node.setAttribute("data-k", k);
+  if(old) old.remove();
+  var first = main.firstElementChild;
+  if(first && first.nextSibling && /\b(card|section-title|icp-greeting-card|purpose-head-card)\b/.test(first.className || "")) main.insertBefore(node, first.nextSibling);
+  else if(first) main.insertBefore(node, first); else main.appendChild(node);
+}
+function pg3StripSoon(){ clearTimeout(PG3.stripT); PG3.stripT = setTimeout(function(){ try{ pg3StripPlace(); }catch(e){ console.error("pg3Strip", e); } }, 140); }
+(function(){
+  var main = document.getElementById("main");
+  if(!main || !("MutationObserver" in window)) return;
+  PG3.obs = new MutationObserver(function(muts){
+    for(var i=0; i<muts.length; i++){
+      var add = muts[i].addedNodes;
+      for(var j=0; j<add.length; j++){ if(!(add[j].nodeType===1 && add[j].hasAttribute("data-pg3-strip"))){ pg3StripSoon(); return; } }
+    }
+  });
+  PG3.obs.observe(main, {childList:true});
+})();
+document.addEventListener("click", function(e){
+  var b = e.target && e.target.closest ? e.target.closest("[data-pg3-go]") : null; if(!b) return;
+  var g = b.getAttribute("data-pg3-go");
+  if(g==="perfil"){ if(typeof pgOpenProfile==="function") pgOpenProfile(); else tvGo("config", {}); return; }
+  tvPropGo(g);
+});
 /* ---- Planes: cada módulo comprueba el acceso también cuando se pinta desde dentro
    (botones internos que llaman a su render sin pasar por renderTab). ---- */
 function tvGateWrap(fn, tab){
